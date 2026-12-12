@@ -30,14 +30,26 @@ EXTRA = {
     "ece-100/hodos/index.html": "#stoa-bar{position:fixed;top:0;left:0;right:0;z-index:70}body{padding-top:46px!important;box-sizing:border-box}.hodos-intro{top:46px!important}",
 }
 
-CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.45em;flex-wrap:wrap;box-sizing:border-box;width:100%;
-padding:0 18px;min-height:46px;background:#F3F1EA;border-bottom:3px double #2A2420;color:#706A65;
-font:15px/1.3 "Libre Caslon Text",Georgia,serif;position:relative;z-index:50}
-#stoa-bar a{color:#1F3D7A;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{text-decoration:underline}#stoa-bar a:focus-visible{outline:2px solid #1F3D7A;outline-offset:2px}
-#stoa-bar b{font:400 19px "Libre Caslon Display",Georgia,serif;color:#2A2420}#stoa-bar span[aria-current]{color:#2A2420}
-#stoa-bar i{font-style:normal;color:#AEB9CA}
+CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.5em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 16px;min-height:50px;background:#FFFBF2;border-bottom:2px solid #EEE7D8;color:#8A8398;
+font:800 15px/1.3 Nunito,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#1E1B2E;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{text-decoration:underline;text-decoration-thickness:2px}#stoa-bar a:focus-visible{outline:3px solid #1E1B2E;outline-offset:2px;border-radius:8px}
+#stoa-bar b{font:900 21px Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#1E1B2E}#stoa-bar span[aria-current]{color:#8A8398}
+#stoa-bar i{font-style:normal;color:#CFC6B4}
 html.stoa-framed #stoa-bar{display:none}"""
+
+# Chalk & colour theme for the six hand-made labs (12 Dec 2026): the generated labs' style.css, in the chapter's colours
+OLD_LABS = {
+    "math-101/labs/logic-lab.html": "--chap:#C9B8FF;--acc:#7357F0",
+    "math-101/labs/proofs-lab.html": "--chap:#A8D8FF;--acc:#2C86E0",
+    "math-101/labs/direct-contradiction-lab.html": "--chap:#A8D8FF;--acc:#2C86E0",
+    "math-101/labs/graphs-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
+    "math-101/labs/graphs3-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
+    "math-101/labs/algorithms-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
+}
+FONT = '<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">'
+
 
 def block(name, body):
     return f"<!--stoa:{name}-->{body}<!--/stoa:{name}-->"
@@ -48,7 +60,7 @@ def strip(s, name):
 def apply(rel, trail, title, desc):
     p = ROOT / rel
     s = p.read_bytes().decode("utf-8")  # bytes: keep the file's own line endings
-    for n in ("head", "bar"):
+    for n in ("head", "bar", "theme"):
         s = strip(s, n)
     depth = rel.count("/")
     home = "../" * depth or "./"
@@ -57,7 +69,7 @@ def apply(rel, trail, title, desc):
     bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
-            f'<link rel="icon" href="{home}favicon.svg">']
+            f'<link rel="icon" href="{home}favicon.svg">', FONT]
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:
@@ -75,6 +87,11 @@ def apply(rel, trail, title, desc):
     s = s[:m.end()] + headblk + s[m.end():]
     m = re.search(r"<body[^>]*>\n?", s)
     s = s[:m.end()] + bar + s[m.end():]
+    if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
+        css = (ROOT / "src" / "labs" / "style.css").read_text()
+        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}</style>") + "\n"
+        i = s.index("</head>")
+        s = s[:i] + theme + s[i:]
     p.write_bytes(s.encode("utf-8"))
     print("shell:", rel)
 

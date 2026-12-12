@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.45em;flex-wrap:wrap;box-sizing:border-box;width:100%;
-padding:0 18px;min-height:46px;background:#F3F1EA;border-bottom:3px double #2A2420;color:#706A65;
-font:15px/1.3 "Libre Caslon Text",Georgia,serif;position:relative;z-index:50}
-#stoa-bar a{color:#1F3D7A;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{text-decoration:underline}#stoa-bar a:focus-visible{outline:2px solid #1F3D7A;outline-offset:2px}
-#stoa-bar b{font:400 19px "Libre Caslon Display",Georgia,serif;color:#2A2420}#stoa-bar span[aria-current]{color:#2A2420}
-#stoa-bar i{font-style:normal;color:#AEB9CA}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><meta name="description" content="Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."><meta property="og:title" content="Graphs · Stoa"><meta property="og:description" content="Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/graphs-lab.html"><!--/stoa:head-->
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.5em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 16px;min-height:50px;background:#FFFBF2;border-bottom:2px solid #EEE7D8;color:#8A8398;
+font:800 15px/1.3 Nunito,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#1E1B2E;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{text-decoration:underline;text-decoration-thickness:2px}#stoa-bar a:focus-visible{outline:3px solid #1E1B2E;outline-offset:2px;border-radius:8px}
+#stoa-bar b{font:900 21px Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#1E1B2E}#stoa-bar span[aria-current]{color:#8A8398}
+#stoa-bar i{font-style:normal;color:#CFC6B4}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."><meta property="og:title" content="Graphs · Stoa"><meta property="og:description" content="Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/graphs-lab.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Graphs lab</title>
 <meta name="claude:search" content="A tap-through graph theory revision lab for a discrete maths midterm. Complete graphs Kn, the handshake lemma, Euler and Hamilton graphs with Dirac's theorem, and planarity with Euler's formula, each solved one tap at a time while the worked answer writes itself below a drawing of the graph. Phone-friendly quiz with instant feedback.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, plain, one decision at a time for a student revising before an exam
    IDEA: the exam answer sheet, each tap writes the next line of working
@@ -75,32 +74,78 @@ th.last,td.last{border-left:3px solid var(--ink)}
 .part{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:800;margin-right:6px}
 .katex{font-size:1.08em}.opts button .katex{font-size:1.05em}.sheet p{overflow-x:auto;overflow-y:hidden}
 </style><style>
-/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
-body{font-family:"Libre Caslon Text",Georgia,serif}
-h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
-button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
-*{border-radius:0!important}
-.card{border:3px double var(--ink);background:var(--card)}
-.menu button,.opts button,.fb{border-radius:0}
-.menu button{border-color:var(--ink)}
-.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
-.opts button:active{transform:translateY(1px)}
-.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
-.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
-.top button{color:var(--acc)}
-@media (prefers-reduced-motion:no-preference){
- .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
- .fb:not(:empty){animation:fbin .36s ease-out}
- .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
- .card svg circle,.card svg rect{transition:fill .3s}
-}
-@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
-@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-</style><style>
 /* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
 :root,:root[data-theme=dark]{color-scheme:light}
 .sub,.facts,.menu small{display:none}
-</style></head><body><!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Graphs</span></nav><!--/stoa:bar-->
+</style><!--stoa:theme--><style>/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Chalk & colour (12 Dec 2026): cream paper #FFFBF2, ink #1E1B2E, the chapter's pastel (--chap) and its strong tone (--acc), green #3BC4A0 for right; Nunito
+   LAYOUT: one column: chunky progress bar, figure on a white tile, answer so far, question, big round buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#FFFBF2;--card:#fff;--ink:#1E1B2E;--mut:#8A8398;--chap:#FFB4A2;--acc:#F0654A;--ok:#3BC4A0;--okbg:#D5F5EA;--bad:#FF6B5B;--badbg:#FFE3DB;--line:#EEE7D8;--edge:#E7DFCF;--use:#FFF0BF;--cur:var(--chap)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Nunito,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+h1{font:900 34px/1.05 Nunito,system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 16px;display:flex;align-items:center;gap:12px}
+h1::before{content:"";width:34px;height:34px;border-radius:12px;background:var(--chap);box-shadow:0 3px 0 rgba(30,27,46,.12);flex:none}
+.menu{display:grid;gap:10px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 18px;border:2px solid var(--edge);border-radius:20px;background:var(--card);color:var(--ink);font:800 17px/1.3 Nunito,system-ui,sans-serif;min-height:60px;cursor:pointer;box-shadow:0 4px 0 var(--edge);transition:transform .12s,box-shadow .12s}
+.menu button:hover{border-color:var(--chap);box-shadow:0 4px 0 var(--chap)}
+.menu button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.menu .done{font-weight:800;font-size:14px;white-space:nowrap}
+.menu .done:not(:empty){background:var(--okbg);color:#167a5e;padding:3px 10px;border-radius:99px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top button{border:0;background:none;color:var(--mut);font:900 16px Nunito,system-ui,sans-serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.bar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .35s cubic-bezier(.3,1.4,.5,1)}
+.cnt{color:var(--mut);font-size:14px;font-weight:800;white-space:nowrap}
+.card{background:none;border:0;padding:0}
+.fig{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font-size:21px;font-weight:900;line-height:1.25;margin:18px 2px 12px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:58px;padding:12px 16px;border:2px solid var(--edge);border-radius:18px;background:var(--card);color:var(--ink);font:800 19px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;text-align:center;box-shadow:0 4px 0 var(--edge);transition:background-color .18s,border-color .18s,transform .12s,box-shadow .12s}
+.opts.long button{font-size:16.5px;font-weight:700;text-align:left}
+.opts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.opts button.right{background:var(--okbg);border-color:var(--ok);box-shadow:0 4px 0 var(--ok);color:var(--ink)}
+.opts button.right::before{content:"✓ ";color:#167a5e}
+.opts button.wrong{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
+.opts button.wrong::before{content:"✗ ";color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:16px;font-size:16px;min-height:24px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb:empty{display:none}
+.next{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--ink);color:#fff;font:900 18px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(30,27,46,.25)}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,27,46,.25)}
+.score{font:900 56px/1 Nunito,system-ui,sans-serif;margin-top:16px;color:var(--ink)}
+.sheet{margin-top:12px;padding:10px 14px;font-size:17px;background:var(--card);border-radius:18px;border:2px dashed var(--edge)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--chap);color:var(--ink);padding:0 10px;border-radius:99px;font-weight:900;margin-right:8px}
+table.t{border-collapse:separate;border-spacing:3px;margin:8px auto;font-size:15px}
+table.t th,table.t td{background:var(--bg);border-radius:8px;padding:5px 9px;text-align:center}
+table.t th{font-weight:900;font-size:13px;color:var(--mut);background:none}
+table.t td.cur{background:var(--chap);outline:3px solid var(--ink);outline-offset:-3px}
+table.t td.ok{font-weight:900}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+ .opts button.right{animation:pr .45s cubic-bezier(.3,1.6,.5,1)}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes pr{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:none}}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+:root{--chap:#FFCF9E;--acc:#E8761A}
+.sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}</style><!--/stoa:theme-->
+</head><body><!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Graphs</span></nav><!--/stoa:bar-->
 <div class="wrap" id="app"></div>
 <script>
 {

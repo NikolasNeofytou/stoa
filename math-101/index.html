@@ -3,113 +3,111 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MATH-101 · Stoa</title>
 <link rel="icon" href="../favicon.svg">
-<meta name="description" content="Tap-through drills and step-by-step animations for MATH-101 Discrete Mathematics, chapters 4–7.">
-<meta name="claude:search" content="A light, low-text revision hub for MATH-101 Discrete Mathematics, set like an engraved mathematical plate: a live Dijkstra animation up top, then each Midterm 2 question as a small drawing with a Drill button and Diakrita animation buttons (truth tables, induction, Euclid, Euler, Dijkstra, Kruskal, isomorphism, pigeonhole).">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="description" content="Tap-through drills and step-by-step animations for MATH-101 Discrete Mathematics, chapters 1–9.">
+<meta name="claude:search" content="A light, low-text, colourful revision hub for MATH-101 Discrete Mathematics: a live Dijkstra animation up top, then one coloured tile per topic with a progress ring as a small drawing with a Drill button and Diakrita animation buttons (truth tables, induction, Euclid, Euler, Dijkstra, Kruskal, isomorphism, pigeonhole).">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFFBF2">
 <style>
-/* VOICE: calm, exact, a well-made study book
-   IDEA: Diakrita's "Euler's plate": rag paper, iron-gall ink, one Prussian blue on the subject
-   PICTURE: a live plate running Dijkstra, boxes filling and the route inked by a runner
-   LIGHT ONLY, MINIMAL TEXT (12 Dec): drawings and buttons carry it
-   COLOUR and TYPE: paper #F3F1EA, ink #2A2420, Prussian blue #1F3D7A; Libre Caslon Display + Text
-   LAYOUT: masthead, plate + title, the paper's questions as numbered entries with a drawn glyph, rules, colophon */
-:root{color-scheme:light;--bg:#F3F1EA;--sf:#EBE9E2;--ink:#2A2420;--mut:#706A65;--one:#1F3D7A;--faint:#D9D4C8;--halo:#AEB9CA;--on:#F3F1EA}
-:root[data-theme=dark]{color-scheme:light}
+/* VOICE: friendly, plain, one tap to start
+   IDEA: Chalk & colour (12 Dec 2026): a colour per chapter, round chunky tiles, a progress ring per drill
+   PICTURE: a live Dijkstra run on a white tile up top, then one coloured tile per topic
+   LIGHT ONLY, MINIMAL TEXT: drawings, colours and buttons carry it
+   COLOUR and TYPE: cream #FFFBF2, ink #1E1B2E, chapter pastels, green #3BC4A0 for progress; Nunito 600/800/900 */
+:root{color-scheme:light;--bg:#FFFBF2;--card:#fff;--ink:#1E1B2E;--mut:#8A8398;--line:#EEE7D8;--edge:#E7DFCF;--ok:#3BC4A0;--hot:#FF7A59}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Caslon Text",Georgia,serif;overflow-x:clip}
-a{color:var(--one)}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
-.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 10px;border-bottom:3px double var(--ink)}
-.mast b{font:400 22px "Libre Caslon Display",Georgia,serif}
-.mast span{font-size:13px;color:var(--mut);text-align:right}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;padding:26px 0 8px}
-h1{font:400 clamp(36px,5.4vw,56px)/1.04 "Libre Caslon Display",Georgia,serif;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
-h1 em{color:var(--one)}
-.lede{margin:0;color:var(--mut);font-size:15px}
-.how{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:48ch}
-.how li{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:15.5px}
-.how li i{font:italic 18px "Libre Caslon Display",Georgia,serif;color:var(--one)}
-.plate{border:3px double var(--ink);padding:3px;background:var(--bg)}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 4px}
+.mast b{font:900 23px Nunito,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+@media(max-width:420px){.mast span{display:none}}
+.mast a.home{color:inherit;text-decoration:none;display:inline-block;padding:8px 0;margin:-8px 0}.mast .sep{color:#CFC6B4;margin:0 4px}
+.mast span{font:800 13px Nunito,sans-serif;background:var(--line);padding:6px 12px;border-radius:99px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:18px 0 6px}
+h1{font:900 clamp(32px,5.4vw,54px)/1.06 Nunito,sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--hot)}
+.lede{margin:0;color:var(--mut);font-size:17px;font-weight:800}
+.plate{background:var(--card);border-radius:28px;padding:8px;box-shadow:0 5px 0 var(--line)}
 .plate svg{display:block;width:100%;height:auto}
-.cap{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mut);margin-top:8px;font-style:italic}
-.cap a{font-style:normal;white-space:nowrap;display:inline-block;padding:12px 0;margin:-12px 0}
-.mast a.home{color:inherit;text-decoration:none;display:inline-block;padding:10px 0;margin:-10px 0}.mast .sep{color:var(--mut)}
-.q.soon{opacity:.62}.q.soon h3 .pts{font-style:italic}
-svg text{font-family:"Libre Caslon Text",Georgia,serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-.hg .ln{stroke:var(--ink);stroke-width:1.1;fill:none}
-.hg .ln.t{stroke:var(--one);stroke-width:2.6}
-.hg .ln.u{stroke:var(--one);stroke-width:1.6;stroke-dasharray:4 3}
-.hg .wt{font-size:12.5px;font-style:italic;fill:var(--mut)}
-.hg .dot{fill:var(--ink)}.hg .dot.p{fill:var(--one)}
-.hg .lab{font-size:19px;font-style:italic;fill:var(--ink)}
-.hg .bx rect{fill:var(--bg);stroke:var(--one);stroke-width:.9}.hg .bx text{font-size:13px;font-weight:700;fill:var(--one)}
-.hg .tmp{font-size:13px;font-style:italic;fill:var(--mut)}
-.hg .now{fill:none;stroke:var(--one);stroke-width:1.8;transform-box:fill-box;transform-origin:center}
-.hg .route{fill:none;stroke:var(--one);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.25}
-.hg .run{fill:var(--one);stroke:var(--bg);stroke-width:2}
-.say{font-size:14.5px;min-height:3.2em;margin:8px 2px 0}
-.say b{color:var(--one)}
-h2{font:400 30px/1.1 "Libre Caslon Display",Georgia,serif;margin:38px 0 4px}
-.h2s{color:var(--mut);margin:0 0 16px;font-size:15px}
-.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;border-top:1px solid var(--ink)}
-.q{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--faint)}
-.q .g{grid-row:span 2;width:62px;height:62px;color:var(--ink)}
-.q .g .k{stroke:var(--one);color:var(--one)}
-.q .g text,.q .g text.k{stroke:none;paint-order:normal}
-.q h3{margin:0;font:400 20px/1.2 "Libre Caslon Display",Georgia,serif;display:flex;gap:8px;align-items:baseline}
-.q h3 .n{color:var(--one);font-style:italic;flex:none}
-.q h3 .pts{margin-left:auto;font:13px "Libre Caslon Text",Georgia,serif;color:var(--mut);white-space:nowrap}
-.q p{margin:0;font-size:14.5px;color:var(--mut)}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.acts button{font:15px "Libre Caslon Text",Georgia,serif;min-height:44px;padding:6px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
-.acts .drill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--one);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:1px}
-button:focus-visible,a:focus-visible{outline:2px solid var(--one);outline-offset:2px}
-.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.rules div{border:3px double var(--faint);padding:10px 14px;font-size:15px}
-.rules b{display:block;font:italic 400 17px "Libre Caslon Display",Georgia,serif;color:var(--one);margin-bottom:2px}
-.foot{color:var(--mut);font-size:13.5px;margin-top:34px;border-top:3px double var(--ink);padding-top:12px;max-width:72ch}
-@media(max-width:780px){.hero{grid-template-columns:1fr;gap:18px;padding-top:18px}.hero .pic{order:-1}h1{margin-bottom:10px}}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:800;color:var(--mut);margin-top:10px;padding:0 6px}
+.cap a{white-space:nowrap;display:inline-block;padding:10px 14px;background:var(--ink);color:#fff;border-radius:99px;text-decoration:none}
+svg text{font-family:Nunito,sans-serif;font-weight:800;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.hg .ln{stroke:#D9D1C1;stroke-width:3;fill:none;stroke-linecap:round}
+.hg .ln.t{stroke:var(--ink);stroke-width:5}
+.hg .ln.u{stroke:var(--hot);stroke-width:3;stroke-dasharray:6 6}
+.hg .wt{font-size:13px;fill:var(--mut)}
+.hg .dot{fill:var(--card);stroke:var(--ink);stroke-width:3;r:7px}.hg .dot.p{fill:#FFB4A2}
+.hg .lab{font-size:19px;font-weight:900;fill:var(--ink)}
+.hg .bx rect{fill:#D5F5EA;stroke:var(--ok);stroke-width:2;rx:7px}.hg .bx text{font-size:13px;font-weight:900;fill:var(--ink);stroke:none}
+.hg .tmp{font-size:13px;fill:var(--hot)}
+.hg .now{fill:none;stroke:var(--hot);stroke-width:3;transform-box:fill-box;transform-origin:center}
+.hg .route{fill:none;stroke:var(--ok);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+.hg .run{fill:var(--hot);stroke:var(--card);stroke-width:3}
+h2{font:900 26px/1.1 Nunito,sans-serif;margin:34px 0 14px;letter-spacing:-.01em}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.q{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 46px;gap:4px 14px;align-items:center;padding:14px 16px;border-radius:24px;background:var(--chap);box-shadow:0 5px 0 rgba(30,27,46,.12)}
+.q .g{grid-row:span 2;width:64px;height:64px;color:var(--ink);background:rgba(255,255,255,.7);border-radius:18px;padding:4px}
+.q .g path,.q .g circle,.q .g rect{stroke-width:2.6px}
+.q .g .k{color:var(--ink)}
+.q .g text,.q .g text.k{stroke:none;paint-order:normal;font-weight:900}
+.q h3{margin:0;font:900 19px/1.2 Nunito,sans-serif;display:flex;gap:8px;align-items:baseline}
+.q h3 .n{font-size:13px;font-weight:900;background:rgba(255,255,255,.7);border-radius:99px;padding:1px 8px;flex:none}
+.q .ring{grid-row:span 2;grid-column:3;width:46px;height:46px}
+.q .ring .bg{fill:none;stroke:rgba(255,255,255,.75);stroke-width:7}
+.q .ring .fg{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .8s cubic-bezier(.3,1.2,.5,1)}
+.q .ring text{font:900 12px Nunito,sans-serif;fill:var(--ink);stroke:none}
+.q.soon{background:none;box-shadow:none;border:3px dashed var(--edge)}.q.soon .g{background:var(--line)}
+.q.soon h3 .pts{font-size:13px;color:var(--mut);margin-left:auto;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.acts button{font:800 14.5px Nunito,sans-serif;min-height:44px;padding:6px 14px;border:0;border-radius:99px;background:rgba(255,255,255,.75);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(30,27,46,.12)}
+.acts button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,27,46,.12)}
+.acts .drill{background:var(--ink);color:#fff;padding:6px 18px}
+.acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-right:7px;vertical-align:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.foot{color:var(--mut);font-size:14px;margin-top:30px;max-width:72ch}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:12px}.hero .pic{order:2}h1{margin-bottom:6px}}
 /* the full-screen view */
 #view{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
 #view.on{display:flex}
 @media(prefers-reduced-motion:no-preference){#view.on{animation:vin .28s cubic-bezier(.2,.8,.2,1)}}
-.vbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:3px double var(--ink)}
-.vbar button{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:15px "Libre Caslon Text",Georgia,serif;padding:8px 12px;min-height:44px;cursor:pointer;border-radius:0}
-.vbar span{font:400 19px "Libre Caslon Display",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seg{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--faint);scrollbar-width:none;align-items:center}
-.seg button{flex:none;border:1px solid var(--faint);background:transparent;color:var(--ink);font:14.5px "Libre Caslon Text",Georgia,serif;padding:7px 12px;min-height:40px;cursor:pointer;border-radius:0}
-.seg button[aria-pressed=true]{border-color:var(--one);color:var(--one);box-shadow:inset 0 -3px 0 var(--one)}
-.seg i{color:var(--mut);font-size:13.5px;flex:none}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--vc,var(--line))}
+.vbar button{border:0;background:var(--ink);color:#fff;font:900 15px Nunito,sans-serif;padding:8px 16px;min-height:44px;cursor:pointer;border-radius:99px}
+.vbar span{font:900 19px Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:2px solid var(--line);scrollbar-width:none;align-items:center}
+.seg button{flex:none;border:2px solid var(--edge);background:var(--card);color:var(--ink);font:800 14.5px Nunito,sans-serif;padding:6px 14px;min-height:40px;cursor:pointer;border-radius:99px}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg i{color:var(--mut);font-size:13.5px;font-weight:800;font-style:normal;flex:none}
 iframe{flex:1;width:100%;border:0;background:var(--bg)}
-/* glyphs draw in when they scroll into view */
+/* tiles pop in, glyphs draw in, when they scroll into view */
 @media(prefers-reduced-motion:no-preference){
+ .q:not(.in){opacity:0;transform:translateY(14px) scale(.98)}
+ .q{transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1)}
  .q .g .dr{stroke-dasharray:1 1;stroke-dashoffset:1}
- .q.in .g .dr{animation:gdraw .9s cubic-bezier(.3,.7,.2,1) forwards}
- .q.in .g .dr.k{animation-delay:.35s}
+ .q.in .g .dr{animation:gdraw .9s .15s cubic-bezier(.3,.7,.2,1) forwards}
+ .q.in .g .dr.k{animation-delay:.45s}
  .q .g .pop{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .5s cubic-bezier(.3,1.5,.5,1)}
  .q.in .g .pop{opacity:1;transform:none}
  .hg .draw{stroke-dasharray:1 1;animation:draw .6s cubic-bezier(.3,.7,.2,1) both}
  .hg .now{animation:rip .7s cubic-bezier(.2,.8,.2,1) both}
- .hg .bx.nw,.hg .tmp.f{animation:ink .4s ease-out both}
+ .hg .bx.nw,.hg .tmp.f{animation:ink .4s cubic-bezier(.3,1.6,.5,1) both}
  .hg .route{stroke-dasharray:1 1;animation:draw var(--d,2s) cubic-bezier(.45,0,.25,1) both}
 }
 @keyframes gdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes draw{from{stroke-dashoffset:var(--o,1)}to{stroke-dashoffset:0}}
 @keyframes rip{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
-@keyframes ink{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes ink{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes vin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div class="wrap">
-<header class="mast"><b><a href="../" class="home">Stoa</a> <span class="sep">›</span> MATH-101</b><span>Discrete Mathematics</span></header>
+<header class="mast"><b><a href="../" class="home">stoa</a> <span class="sep">›</span> MATH-101</b><span>Final · ch 1–9</span></header>
 <section class="hero">
  <div>
-  <h1>Drill it. <em>Watch</em> it.</h1>
-  <p class="lede">For the final · chapters 1–9</p>
+  <h1>Discrete maths.<br>Drill it. <em>Watch</em> it.</h1>
+  <p class="lede">Tap a colour to start.</p>
  </div>
  <figure class="pic" style="margin:0">
   <div class="plate"><svg class="hg" id="hg" viewBox="0 0 360 230" role="img" aria-label="Dijkstra's algorithm running on a small road map, from A to F"></svg></div>
-  <figcaption class="cap"><span>Dijkstra, A → F</span><a href="#q6-w0">Q11 in full ›</a></figcaption>
+  <figcaption class="cap"><span>Dijkstra, A → F</span><a href="#q6-w0">Watch ›</a></figcaption>
  </figure>
 </section>
 
@@ -137,6 +135,15 @@ const T=[
  ['7','Matrices, isomorphism, trees','planar counting too','more2','graphs3-lab','mx',[['Matrices, Q13(i)','graphs/matrix/q13i'],['Isomorphic, Q15(b)','graphs/iso/q15b'],['Not isomorphic, Q15(d)','graphs/iso/q15d'],['Faces, Q19','graphs/planar/q19']]],
  ['8','Statistics','charts, mean, median, spread','soon:31 Dec','','bars',[]],
  ['9','Calculus','continuity, derivative, integral','soon:31 Dec','','curve',[]]];
+/* chapter colours (pastel tile) */
+const CH={1:'#FFB4A2',2:'#9EE6CF',3:'#FFE08A',4:'#C9B8FF',5:'#A8D8FF',6:'#FFC6E2',7:'#FFCF9E',8:'#D2EFA0',9:'#A6E3E9'};
+/* progress ring per tile: [storage key, activity ids] (activities finished in that lab) */
+const RING={sets:['setslab',['rules','expr','incex','express','laws']],relations:['rellab',['rules','four','classify','closures','hasse']],functions:['fnlab',['rules','arrows','injsurj','rational','compose']],more3:['fnlab',['pigeon']],
+ q1:['logiclab',['quick','exam','taut','eq','eq3','paper']],q2:['prooflab',['s1','s2','s3']],more1:['dclab',['qf','d1','d2','c1','c2','c3']],q3:['prooflab',['eu']],
+ q4:['graphlab',['planar','quick','q4']],q5:['graphlab',['q5a','q5b']],q6:['algolab',['dij']],q7:['algolab',['kr','int','kc']],more2:['graph3lab',['adj','iso','not','tree','px']]};
+const ring=k=>{const r=RING[k];if(!r)return'';let d={};try{d=JSON.parse(localStorage.getItem(r[0])||'{}')}catch(e){}
+ const n=r[1].filter(x=>d[x]).length,f=n/r[1].length,C=113.1;
+ return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${r[1].length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27.5" text-anchor="middle">${n?(f==1?'✓':n+'/'+r[1].length):''}</text></svg>`};
 /* small drawn glyphs, one per topic; strokes with pathLength draw in, .pop items pop in */
 const P='class="dr" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 const G={
@@ -158,20 +165,22 @@ const G={
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=i=>T[i][3];
 const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
-qs.innerHTML=T.map((t,i)=>`<article class="q${t[3].startsWith('soon:')?' soon':''}"><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3].startsWith('soon:')?'Coming '+t[3].slice(5):''}</span></h3><div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});
 qs.querySelectorAll('.q').forEach(q=>io.observe(q));
+const draw=()=>{qs.innerHTML=T.map((t,i)=>`<article class="q${t[3].startsWith('soon:')?' soon':''}" style="--chap:${CH[t[0]]}"><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3].startsWith('soon:')?t[3].slice(5):''}</span></h3>${t[3].startsWith('soon:')?'':ring(t[3])}<div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
+ qs.querySelectorAll('.q').forEach(q=>io.observe(q))};
+draw();
 
 /* the full-screen view: drill or one Diakrita example */
 let cur=-1,curW=null;
 const show=(i,w)=>{const t=T[i];cur=i;curW=w;
  fr.src=w<0?'labs/'+t[4].replace(/(#|$)/,'.html$1'):'diakrita.html#'+t[6][w][1]; // Diakrita reloads itself when only its hash changes
- vt.textContent=t[1];
+ vt.textContent=t[1];view.style.setProperty('--vc',CH[t[0]]);
  seg.innerHTML=(t[4]?`<button type="button" data-w="-1" aria-pressed="${w<0}">Drill</button>`:'')+(t[6].length?`<i>Watch</i>`:'')+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>go(i,+b.dataset.w));
  view.classList.add('on');document.body.style.overflow='hidden';
  seg.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});};
-const hide=()=>{view.classList.remove('on');fr.src='about:blank';document.body.style.overflow='';};
+const hide=()=>{view.classList.remove('on');fr.src='about:blank';document.body.style.overflow='';draw();qs.querySelectorAll('.q').forEach(q=>q.classList.add('in'))};
 const go=(i,w)=>{const h=key(i)+(w<0?'':'-w'+w);if(location.hash.slice(1)===h)show(i,w);else location.hash=h};
 qs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i,+b.dataset.w)});
 document.getElementById('home').onclick=()=>{const i=cur;hide();cur=-1;curW=null;history.replaceState(null,'',location.pathname+location.search);qs.querySelector(`button[data-i="${i}"]`)?.focus()};
