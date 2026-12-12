@@ -78,6 +78,28 @@ def apply(rel, trail, title, desc):
     p.write_bytes(s.encode("utf-8"))
     print("shell:", rel)
 
+# Small fixes to built files we copy in (re-applied on every run, harmless when already applied)
+PATCHES = {
+    # Hodos plays its launch art only on a browser's first-ever visit (localStorage). Stoa shares the origin with the
+    # old hodos-app site, so returning students never saw it again. Once per visit instead, like Stoa's own launch.
+    "ece-100/hodos/index.html": [
+        ("localStorage.getItem(`hodos.launch`)", "sessionStorage.getItem(`hodos.launch`)"),
+        ("localStorage.setItem(Cm,`1`)", "sessionStorage.setItem(Cm,`1`)"),
+    ],
+}
+
+def patch(rel, pairs):
+    p = ROOT / rel
+    s = p.read_bytes().decode("utf-8")
+    for old, new in pairs:
+        if old in s:
+            s = s.replace(old, new)
+        elif new not in s:
+            print(f"patch: {rel}: pattern not found, check the new build: {old[:50]}")
+    p.write_bytes(s.encode("utf-8"))
+
 if __name__ == "__main__":
+    for rel, pairs in PATCHES.items():
+        patch(rel, pairs)
     for rel, (trail, title, desc) in PAGES.items():
         apply(rel, trail, title, desc)
