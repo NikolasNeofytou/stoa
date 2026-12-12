@@ -118,14 +118,14 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 
 <p class="foot">Student-made. Check against the lecture notes.</p>
 </div>
-<div id="view"><div class="vbar"><button id="home" type="button">‹ All questions</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Drill or animation"></div><iframe id="fr" title="Drill or animation"></iframe></div>
+<div id="view"><div class="vbar"><button id="home" type="button">‹ All chapters</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Drill or animation"></div><iframe id="fr" title="Drill or animation"></iframe></div>
 <script>
 {
 const T=[
- ['1','Sets','expressions, Venn regions, inclusion–exclusion','soon:20 Dec','','venn',[]],
- ['2','Relations','four forms, properties, closures, Hasse','soon:20 Dec','','hasse',[]],
- ['3','Functions','one-to-one, onto, inverse, composition','soon:20 Dec','','fn',[]],
- ['3','Pigeonhole','animations; drill coming 20 Dec','more3','','pig',[['Two dice, Q12(d)','pigeonhole/watch/q12d'],['Birthdays, Q14(b)','pigeonhole/watch/q14b'],['The party proof','pigeonhole/write/ex12']]],
+ ['1','Sets','expressions, Venn regions, inclusion–exclusion','sets','sets-lab','venn',[]],
+ ['2','Relations','four forms, properties, closures, Hasse','relations','relations-lab','hasse',[]],
+ ['3','Functions','one-to-one, onto, inverse, composition','functions','functions-lab','fn',[]],
+ ['3','Pigeonhole','socks, birthdays, remainders','more3','functions-lab#pigeon','pig',[['Two dice, Q12(d)','pigeonhole/watch/q12d'],['Birthdays, Q14(b)','pigeonhole/watch/q14b'],['The party proof','pigeonhole/write/ex12']]],
  ['4','Logic: truth tables','not, and, or, ⇒; tautology, equivalence','q1','logic-lab','tt',[['Example 5 table','logic/watch/ex5'],['Equivalence, HW Q2','logic/watch/q2'],['Your turn, Q3(d)','logic/turn/q3d']]],
  ['5','Induction','sums and divisibility','q2','proofs-lab','dom',[['Sum, Q10(a)','proofs/watch/q10a'],['Divisibility, Ex 9','proofs/watch/ex9'],['Your turn, Q10(c)','proofs/turn/q10c']]],
  ['5','Direct proof, contradiction','in the notes’ phrasing','more1','direct-contradiction-lab','qed',[['Direct, Q3','proofs/write/q3'],['Contradiction, √3','proofs/write/q8b']]],
@@ -165,9 +165,9 @@ qs.querySelectorAll('.q').forEach(q=>io.observe(q));
 /* the full-screen view: drill or one Diakrita example */
 let cur=-1,curW=null;
 const show=(i,w)=>{const t=T[i];cur=i;curW=w;
- fr.src=w<0?'labs/'+t[4]+'.html':'diakrita.html#'+t[6][w][1]; // Diakrita reloads itself when only its hash changes
+ fr.src=w<0?'labs/'+t[4].replace(/(#|$)/,'.html$1'):'diakrita.html#'+t[6][w][1]; // Diakrita reloads itself when only its hash changes
  vt.textContent=t[1];
- seg.innerHTML=(t[4]?`<button type="button" data-w="-1" aria-pressed="${w<0}">Drill</button>`:'')+`<i>Watch</i>`+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
+ seg.innerHTML=(t[4]?`<button type="button" data-w="-1" aria-pressed="${w<0}">Drill</button>`:'')+(t[6].length?`<i>Watch</i>`:'')+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>go(i,+b.dataset.w));
  view.classList.add('on');document.body.style.overflow='hidden';
  seg.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});};

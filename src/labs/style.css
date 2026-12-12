@@ -1,0 +1,56 @@
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Euler's plate: rag paper #F3F1EA, iron-gall ink #2A2420, one Prussian blue #1F3D7A; Libre Caslon
+   LAYOUT: one column: figure, answer so far, question, big buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,serif;overflow-x:clip}
+button{font-family:"Libre Caslon Text",Georgia,serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font:400 34px/1.05 "Libre Caslon Display",Georgia,serif;letter-spacing:-.01em;margin:8px 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 16px/1.3 "Libre Caslon Text",Georgia,serif;min-height:56px;cursor:pointer}
+.menu .done{color:var(--ok);font-weight:700;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:700 16px "Libre Caslon Text",Georgia,serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:3px double var(--ink);padding:14px}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font-size:18px;font-weight:700;margin:14px 0 10px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 18px/1.3 "Libre Caslon Text",Georgia,serif;cursor:pointer;text-align:center;transition:background-color .18s,color .18s,transform .12s}
+.opts.long button{font-size:16px;font-weight:400;text-align:left}
+.opts button:active{transform:translateY(1px)}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));text-decoration:line-through;text-decoration-color:var(--bad)}
+.opts button.wrong::before{content:"✗ ";color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,serif;cursor:pointer}
+.score{font:400 44px/1 "Libre Caslon Display",Georgia,serif;margin-top:12px}
+.sheet{margin-top:6px;padding:8px 12px;font-size:17px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);padding:0 8px;font-weight:700;margin-right:6px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+table.t th{font-weight:700;font-size:13px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:700}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:"Libre Caslon Text",Georgia,serif}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
