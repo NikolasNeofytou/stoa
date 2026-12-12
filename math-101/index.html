@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MATH-101 revision · Diakrita</title>
+<title>MATH-101 · Stoa</title>
 <link rel="icon" href="../favicon.svg">
 <meta name="description" content="Tap-through drills and step-by-step animations for MATH-101 Discrete Mathematics, chapters 4–7.">
 <meta name="claude:search" content="A light, low-text revision hub for MATH-101 Discrete Mathematics, set like an engraved mathematical plate: a live Dijkstra animation up top, then each Midterm 2 question as a small drawing with a Drill button and Diakrita animation buttons (truth tables, induction, Euclid, Euler, Dijkstra, Kruskal, isomorphism, pigeonhole).">
@@ -32,7 +32,9 @@ h1 em{color:var(--one)}
 .plate{border:3px double var(--ink);padding:3px;background:var(--bg)}
 .plate svg{display:block;width:100%;height:auto}
 .cap{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mut);margin-top:8px;font-style:italic}
-.cap a{font-style:normal;white-space:nowrap}
+.cap a{font-style:normal;white-space:nowrap;display:inline-block;padding:12px 0;margin:-12px 0}
+.mast a.home{color:inherit;text-decoration:none;display:inline-block;padding:10px 0;margin:-10px 0}.mast .sep{color:var(--mut)}
+.q.soon{opacity:.62}.q.soon h3 .pts{font-style:italic}
 svg text{font-family:"Libre Caslon Text",Georgia,serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .hg .ln{stroke:var(--ink);stroke-width:1.1;fill:none}
 .hg .ln.t{stroke:var(--one);stroke-width:2.6}
@@ -59,7 +61,7 @@ h2{font:400 30px/1.1 "Libre Caslon Display",Georgia,serif;margin:38px 0 4px}
 .q h3 .pts{margin-left:auto;font:13px "Libre Caslon Text",Georgia,serif;color:var(--mut);white-space:nowrap}
 .q p{margin:0;font-size:14.5px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.acts button{font:15px "Libre Caslon Text",Georgia,serif;min-height:40px;padding:6px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+.acts button{font:15px "Libre Caslon Text",Georgia,serif;min-height:44px;padding:6px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
 .acts .drill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--one);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:1px}
 button:focus-visible,a:focus-visible{outline:2px solid var(--one);outline-offset:2px}
@@ -99,11 +101,11 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 @keyframes vin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div class="wrap">
-<header class="mast"><b><a href="../" style="color:inherit;text-decoration:none">Stoa</a> · Diakrita</b><span>MATH-101 Discrete Mathematics · revision</span></header>
+<header class="mast"><b><a href="../" class="home">Stoa</a> <span class="sep">›</span> MATH-101</b><span>Discrete Mathematics</span></header>
 <section class="hero">
  <div>
   <h1>Drill it. <em>Watch</em> it.</h1>
-  <p class="lede">MATH-101 · chapters 4–7</p>
+  <p class="lede">For the final · chapters 1–9</p>
  </div>
  <figure class="pic" style="margin:0">
   <div class="plate"><svg class="hg" id="hg" viewBox="0 0 360 230" role="img" aria-label="Dijkstra's algorithm running on a small road map, from A to F"></svg></div>
@@ -111,7 +113,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
  </figure>
 </section>
 
-<h2>Questions</h2>
+<h2>Chapters</h2>
 <div class="qs" id="qs"></div>
 
 <p class="foot">Student-made. Check against the lecture notes.</p>
@@ -120,19 +122,29 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 <script>
 {
 const T=[
- ['Q1','Logic: truth tables','not, and, or, ⇒; tautology, equivalence','12','logic-lab','tt',[['Example 5 table','logic/watch/ex5'],['Equivalence, HW Q2','logic/watch/q2'],['Your turn, Q3(d)','logic/turn/q3d']]],
- ['Q2','Induction','sums and divisibility','15','proofs-lab','dom',[['Sum, Q10(a)','proofs/watch/q10a'],['Divisibility, Ex 9','proofs/watch/ex9'],['Your turn, Q10(c)','proofs/turn/q10c']]],
- ['Q3','Euclid’s algorithm + s, t','new numbers every time','16','proofs-lab','euc',[['gcd(78, 216)','euclid/watch/ex1'],['gcd(1568, 890)','euclid/watch/ex2'],['Your turn, Q1(c)','euclid/turn/q1c']]],
- ['Q4','Complete graphs Kₙ','Euler, Hamilton, planar','15','graphs-lab','k5',[['K5 is not planar','graphs/planar/k5'],['K6 bound','graphs/planar/q16'],['K5 Hamilton cycle','graphs/hamilton/k5']]],
- ['Q5','Degrees, Euler, Dirac, faces','handshake and 3f ≤ 2e','14','graphs-lab','eul',[['Euler path, Q1(a)','graphs/euler/q1a'],['Fleury, Q1(b)','graphs/euler/q1b'],['Dirac, Q9(a)','graphs/hamilton/q9a'],['Faces, Q18','graphs/planar/q18']]],
- ['Q6','Dijkstra','box = order | label','14','algorithms-lab','dij',[['Q11','graphs/dijkstra/q11'],['Q12','graphs/dijkstra/q12']]],
- ['Q7','Kruskal + interval for x','plus lines already installed','14','algorithms-lab','tree',[['Q21','graphs/kruskal/q21'],['Forced edge, Q22','graphs/kruskal/q22']]],
- ['+','Direct proof, contradiction','chapter 5, in the notes’ phrasing','','direct-contradiction-lab','qed',[['Direct, Q3','proofs/write/q3'],['Contradiction, √3','proofs/write/q8b']]],
- ['+','Matrices, isomorphism, trees','chapter 7, planar counting too','','graphs3-lab','mx',[['Matrices, Q13(i)','graphs/matrix/q13i'],['Isomorphic, Q15(b)','graphs/iso/q15b'],['Not isomorphic, Q15(d)','graphs/iso/q15d'],['Faces, Q19','graphs/planar/q19']]],
- ['+','Pigeonhole','for the final; animation only','','','pig',[['Two dice, Q12(d)','pigeonhole/watch/q12d'],['Birthdays, Q14(b)','pigeonhole/watch/q14b'],['The party proof','pigeonhole/write/ex12']]]];
+ ['1','Sets','expressions, Venn regions, inclusion–exclusion','soon:20 Dec','','venn',[]],
+ ['2','Relations','four forms, properties, closures, Hasse','soon:20 Dec','','hasse',[]],
+ ['3','Functions','one-to-one, onto, inverse, composition','soon:20 Dec','','fn',[]],
+ ['3','Pigeonhole','animations; drill coming 20 Dec','more3','','pig',[['Two dice, Q12(d)','pigeonhole/watch/q12d'],['Birthdays, Q14(b)','pigeonhole/watch/q14b'],['The party proof','pigeonhole/write/ex12']]],
+ ['4','Logic: truth tables','not, and, or, ⇒; tautology, equivalence','q1','logic-lab','tt',[['Example 5 table','logic/watch/ex5'],['Equivalence, HW Q2','logic/watch/q2'],['Your turn, Q3(d)','logic/turn/q3d']]],
+ ['5','Induction','sums and divisibility','q2','proofs-lab','dom',[['Sum, Q10(a)','proofs/watch/q10a'],['Divisibility, Ex 9','proofs/watch/ex9'],['Your turn, Q10(c)','proofs/turn/q10c']]],
+ ['5','Direct proof, contradiction','in the notes’ phrasing','more1','direct-contradiction-lab','qed',[['Direct, Q3','proofs/write/q3'],['Contradiction, √3','proofs/write/q8b']]],
+ ['6','Euclid’s algorithm + s, t','new numbers every time','q3','proofs-lab','euc',[['gcd(78, 216)','euclid/watch/ex1'],['gcd(1568, 890)','euclid/watch/ex2'],['Your turn, Q1(c)','euclid/turn/q1c']]],
+ ['7','Complete graphs Kₙ','Euler, Hamilton, planar','q4','graphs-lab','k5',[['K5 is not planar','graphs/planar/k5'],['K6 bound','graphs/planar/q16'],['K5 Hamilton cycle','graphs/hamilton/k5']]],
+ ['7','Degrees, Euler, Dirac, faces','handshake and 3f ≤ 2e','q5','graphs-lab','eul',[['Euler path, Q1(a)','graphs/euler/q1a'],['Fleury, Q1(b)','graphs/euler/q1b'],['Dirac, Q9(a)','graphs/hamilton/q9a'],['Faces, Q18','graphs/planar/q18']]],
+ ['7','Dijkstra','box = order | label','q6','algorithms-lab','dij',[['Q11','graphs/dijkstra/q11'],['Q12','graphs/dijkstra/q12']]],
+ ['7','Kruskal + interval for x','plus lines already installed','q7','algorithms-lab','tree',[['Q21','graphs/kruskal/q21'],['Forced edge, Q22','graphs/kruskal/q22']]],
+ ['7','Matrices, isomorphism, trees','planar counting too','more2','graphs3-lab','mx',[['Matrices, Q13(i)','graphs/matrix/q13i'],['Isomorphic, Q15(b)','graphs/iso/q15b'],['Not isomorphic, Q15(d)','graphs/iso/q15d'],['Faces, Q19','graphs/planar/q19']]],
+ ['8','Statistics','charts, mean, median, spread','soon:31 Dec','','bars',[]],
+ ['9','Calculus','continuity, derivative, integral','soon:31 Dec','','curve',[]]];
 /* small drawn glyphs, one per topic; strokes with pathLength draw in, .pop items pop in */
 const P='class="dr" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 const G={
+ venn:`<circle ${P} cx="24" cy="30" r="16"/><circle ${P} cx="38" cy="30" r="16"/>`,
+ hasse:`<path ${P} d="M31 8L14 30L31 52L48 30Z"/>`,
+ fn:`<path ${P} d="M10 14V48M52 14V48M12 20L50 26M12 32L50 26M12 44L50 40"/>`,
+ bars:`<path ${P} d="M8 54H56M12 54V40M22 54V24M32 54V14M42 54V30M52 54V44"/>`,
+ curve:`<path ${P} d="M6 54H58M8 48C20 46 30 34 36 22S50 8 56 8"/>`,
  tt:`<path ${P} d="M8 14H54M22 6V56M38 6V56"/>${['T','F','T','T','F','F','T','F','T'].map((t,i)=>`<text class="pop${i%3==2?' k':''}" x="${15+(i%3)*16}" y="${27+Math.floor(i/3)*12}" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" style="transition-delay:${i*60}ms">${t}</text>`).join('')}`,
  dom:[0,1,2,3].map(i=>`<rect class="pop${i==3?' k':''}" x="${8+i*12}" y="18" width="7" height="30" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(${[-38,-30,-18,0][i]} ${15+i*12} 48)" style="transition-delay:${i*110}ms"/>`).join('')+`<path ${P} d="M4 50H58"/>`,
  euc:[44,32,22,12,6].map((h,i)=>`<rect class="pop${i==3?' k':''}" x="${7+i*10}" y="${54-h}" width="7" height="${h}" fill="${i==3?'currentColor':'none'}" stroke="currentColor" stroke-width="1.4" style="transition-delay:${i*90}ms"/>`).join(''),
@@ -144,9 +156,9 @@ const G={
  mx:`<path ${P} d="M12 8Q6 8 6 14V48Q6 54 12 54M50 8Q56 8 56 14V48Q56 54 50 54"/>${[0,1,1,1,0,1,1,1,0].map((t,i)=>`<text class="pop${t?' k':''}" x="${18+(i%3)*13}" y="${21+Math.floor(i/3)*14}" font-size="11" text-anchor="middle" fill="currentColor" stroke="none" style="transition-delay:${200+i*50}ms">${t}</text>`).join('')}`,
  pig:[0,1,2].map(i=>`<path ${P} d="M${6+i*18} 26V50H${20+i*18}V26"/>`).join('')+[[13,44],[31,44],[49,44],[13,36]].map((q,i)=>`<circle class="pop${i==3?' k':''}" cx="${q[0]}" cy="${q[1]}" r="3.6" fill="currentColor" style="transition-delay:${400+i*120}ms"/>`).join('')};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const key=i=>T[i][0]==='+'?'more'+(i-6):'q'+(i+1);
+const key=i=>T[i][3];
 const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
-qs.innerHTML=T.map((t,i)=>`<article class="q"><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3]?t[3]+' pts':''}</span></h3><div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
+qs.innerHTML=T.map((t,i)=>`<article class="q${t[3].startsWith('soon:')?' soon':''}"><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3].startsWith('soon:')?'Coming '+t[3].slice(5):''}</span></h3><div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});
 qs.querySelectorAll('.q').forEach(q=>io.observe(q));
 
@@ -154,7 +166,7 @@ qs.querySelectorAll('.q').forEach(q=>io.observe(q));
 let cur=-1,curW=null;
 const show=(i,w)=>{const t=T[i];cur=i;curW=w;
  fr.src=w<0?'labs/'+t[4]+'.html':'diakrita.html#'+t[6][w][1]; // Diakrita reloads itself when only its hash changes
- vt.textContent=(t[0]==='+'?'':t[0]+' · ')+t[1];
+ vt.textContent=t[1];
  seg.innerHTML=(t[4]?`<button type="button" data-w="-1" aria-pressed="${w<0}">Drill</button>`:'')+`<i>Watch</i>`+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>go(i,+b.dataset.w));
  view.classList.add('on');document.body.style.overflow='hidden';
