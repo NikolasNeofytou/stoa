@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direct proof and contradiction</title>
+<meta name="claude:search" content="A tap-through lab for direct proofs and proofs by contradiction about even, odd and divisible integers, written line by line in the lecturer's phrasing. Quick-fire questions on openings, negations and traps, then full proofs built one tap at a time with instant feedback.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line of the proof
+   PICTURE: the proof itself, growing line by line in large type
+   COLOUR and TYPE: stone paper, black ink, brick accent; green right, red wrong; Schibsted Grotesk
+   LAYOUT: one column: statement, proof so far, question, big buttons, a line saying why */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;min-height:56px;cursor:pointer}
+.menu small{color:var(--mut);font-weight:400;display:block}
+.menu .done{color:var(--ok);font-weight:800;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:600 16px "Libre Caslon Text",Georgia,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.prop{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{font-weight:600;font-size:13px;line-height:1.2;vertical-align:bottom}
+td.v{font-weight:600;color:var(--mut)}
+td.use,th.use{background:var(--use)}
+td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+td.ok{color:var(--ink);font-weight:800}
+td.fix{color:var(--bad);font-weight:800}
+th.last,td.last{border-left:3px solid var(--ink)}
+.q{font-size:18px;font-weight:600;margin:14px 0 10px}
+.q .m{font-weight:400;color:var(--mut);font-size:15px;display:block;margin-top:4px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer;text-align:center}
+.opts.long button{font-size:16px;text-align:left}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.rule{font-size:15px;color:var(--mut);margin:8px 0 0}
+.tog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.tog button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.score{font-size:40px;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+@media(max-width:600px){table{font-size:14px}th{font-size:11px}th,td{padding:5px 3px}.tog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sheet{margin-top:4px;padding:8px 12px;font-size:17px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:10px}
+.sheet p{margin:4px 0}.sheet b{color:var(--ok)}
+.fig svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.facts{display:grid;gap:6px;margin:14px 0}.facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.facts b{display:inline-block;min-width:96px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:800;margin-right:6px}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}.opts button .katex{font-size:1.05em}.sheet p{overflow-x:auto;overflow-y:hidden}
+</style><style>
+/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
+body{font-family:"Libre Caslon Text",Georgia,serif}
+h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
+*{border-radius:0!important}
+.card{border:3px double var(--ink);background:var(--card)}
+.menu button,.opts button,.fb{border-radius:0}
+.menu button{border-color:var(--ink)}
+.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
+.opts button:active{transform:translateY(1px)}
+.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
+.top button{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
+ .card svg circle,.card svg rect{transition:fill .3s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style><style>
+/* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
+:root,:root[data-theme=dark]{color-scheme:light}
+.sub,.facts,.menu small{display:none}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const tex=()=>{if(!window.renderMathInElement)return;mo.disconnect();try{renderMathInElement(app,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}mo.observe(app,{childList:true,subtree:true})};
+const mo=new MutationObserver(tex);mo.observe(app,{childList:true,subtree:true});window.addEventListener('load',tex);
+
+let done={};try{done=JSON.parse(localStorage.getItem('dclab')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dclab',JSON.stringify(done))}catch(e){}};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=(t)=>`<p class="prop">${t}</p>`;
+const QF={title:'Quick-fire: openings and negations',fig:'',quick:1,steps:[
+ {q:'How do we write “$a$ is odd”?',o:['$a=2k+1$ for some integer $k$','$a=2k-1$ only','$a=k+1$'],w:'The lecture-notes convention: even $2k$, odd $2k+1$, divisible by $b$: $kb$.'},
+ {q:'$x$ is even and $y$ is odd. Opening line?',o:['$x=2m$ and $y=2n+1$ for some integers $m$ and $n$','$x=2k$ and $y=2k+1$ for some integer $k$','$x=2$ and $y=3$'],w:'Two different numbers get two different letters.'},
+ {q:'A direct proof of “if $P$ then $Q$” starts from…',o:['$P$, and ends at $Q$','$Q$, and ends at $P$','examples'],w:'Assume $P$, show $Q$.'},
+ {q:'Contradiction for “if $n^2$ is odd then $n$ is odd”. You assume…',o:['$n^2$ is odd AND $n$ is even','$n^2$ is even','$n$ is odd'],w:'Keep $P$, add not $Q$.'},
+ {q:'Negation of “there is no largest even number”?',o:['There is a largest even number','Every number is even','There is a smallest even number'],w:'Assume the thing exists and give it a name, $E$ (like Example 3 in the notes).'},
+ {q:'Checking $x=3,5,7$ works. Is that a proof?',o:['No: examples never prove “for all”','Yes, three cases is enough'],w:'$n^2+n+41$ is prime for $n=0,\\dots,39$ and fails at $40$.'},
+ {q:'You reached $2(3m^2+2n)$ for “a multiple of $4$”. Done?',o:['No: that only shows even. Need $4(\\dots)$','Yes'],w:'The factor out front must be the one asked for.'},
+ {q:'The closing for a contradiction proof:',o:['Hence, our initial assumption must be wrong. Hence, we conclude that …','So it is true.'],w:'Two sentences, and name what it contradicts.'}]};
+const D1={title:'Direct · odd',fig:P('Use a direct method of proof to show that if $x$ is odd and $y$ is even, then $x^2+3xy+y$ is odd.'),steps:[
+ {part:'1',q:'Opening line:',o:['Since $x$ is odd and $y$ is even we write $x=2m+1$ and $y=2n$ for some integers $m$ and $n$.','Since $x$ is odd and $y$ is even we write $x=2k+1$ and $y=2k$.','Suppose $x^2+3xy+y=2k+1$.'],w:'Two letters; start from $P$ (the given), never from $Q$.',line:'Since $x$ is odd and $y$ is even we write $x=2m+1$ and $y=2n$ for some integers $m$ and $n$. Then,'},
+ {part:'2',q:'Substitute:',o:['$(2m+1)^2+3(2m+1)(2n)+2n$','$(2m+1)^2+3(2m+1)(2n+1)+2n$','$2m^2+1+6mn+2n$'],w:'Replace every $x$ by $(2m+1)$ and every $y$ by $(2n)$, brackets kept.',line:'$x^2+3xy+y=(2m+1)^2+3(2m+1)(2n)+2n$'},
+ {part:'3',q:'Expand:',o:['$4m^2+4m+1+12mn+6n+2n$','$4m^2+1+12mn+6n+2n$','$4m^2+4m+1+6mn+2n$'],w:'$(2m+1)^2=4m^2+4m+1$ and $3(2m+1)(2n)=12mn+6n$.',line:'$=4m^2+4m+1+12mn+6n+2n$'},
+ {part:'4',q:'Collect and take out $2$, leaving the $1$:',o:['$=2(2m^2+2m+6mn+4n)+1$','$=2(2m^2+2m+6mn+4n+1)$','$=4(m^2+m+3mn+2n)+1$, so it is even'],w:'For odd you need $2k+1$: the plain $1$ stays outside.',line:'$=2(2m^2+2m+6mn+4n)+1=2k+1$'},
+ {part:'5',q:'Finish:',o:['where $k=2m^2+2m+6mn+4n$. Hence, $x^2+3xy+y$ is odd.','Hence it is true for $x=3$, $y=2$.'],w:'Name $k$, then “Hence, …”.',line:'where $k=2m^2+2m+6mn+4n$. <b>Hence, $x^2+3xy+y$ is odd.</b>'}]};
+const D2={title:'Direct · multiple of 6',fig:P('Use a direct method of proof to show that if $x$ is even and $y$ is a multiple of $3$, then $3xy+2y^2-6x+12$ is a multiple of $6$.'),steps:[
+ {part:'1',q:'Opening line:',o:['Since $x$ is even and $y$ is a multiple of $3$ we write $x=2m$ and $y=3n$ for some integers $m$ and $n$.','we write $x=2m$ and $y=3m$','we write $x=6m$ and $y=6n$'],w:'Even: $2m$. Multiple of $3$: $3n$. Different letters.',line:'Since $x$ is even and $y$ is a multiple of $3$ we write $x=2m$ and $y=3n$ for some integers $m$ and $n$. Then,'},
+ {part:'2',q:'Substitute:',o:['$3(2m)(3n)+2(3n)^2-6(2m)+12$','$3(2m)(3n)+2(3n^2)-6(2m)+12$','$3(2m)(3n)+2(3n)^2-6m+12$'],w:'Square the whole bracket: $(3n)^2=9n^2$.',line:'$=3(2m)(3n)+2(3n)^2-6(2m)+12$'},
+ {part:'3',q:'Expand:',o:['$18mn+18n^2-12m+12$','$18mn+6n^2-12m+12$','$18mn+18n^2-12m+2$'],w:'$2\\times9n^2=18n^2$, $6\\times2m=12m$.',line:'$=18mn+18n^2-12m+12$'},
+ {part:'4',q:'Take out $6$:',o:['$=6(3mn+3n^2-2m+2)=6k$','$=6(3mn+3n^2-2m)+12$','$=2(9mn+9n^2-6m+6)$, so a multiple of $6$'],w:'Every term, the $12$ too, must go inside.',line:'$=6(3mn+3n^2-2m+2)=6k$'},
+ {part:'5',q:'Finish:',o:['where $k=3mn+3n^2-2m+2$. Hence, $3xy+2y^2-6x+12$ is a multiple of $6$.','Hence it is even.'],w:'The closing names the exact target.',line:'where $k=3mn+3n^2-2m+2$. <b>Hence, it is a multiple of $6$.</b>'}]};
+const C1={title:'Contradiction · if n² odd then n odd',fig:P('Prove by contradiction that if $n^2$ is odd, then $n$ is odd.'),steps:[
+ {part:'1',q:'What do you assume?',o:['Assume for the purpose of contradiction, that $n^2$ is odd and $n$ is even.','Assume $n^2$ is even.','Assume $n$ is odd.'],w:'Keep $P$ ($n^2$ odd), add not $Q$ ($n$ even).',line:'Assume for the purpose of contradiction, that $n^2$ is odd and $n$ is even.'},
+ {part:'2',q:'Turn “$n$ even” into an equation:',o:['$n=2k$ for some integer $k$','$n=2k+1$','$n^2=2k$'],w:'Even: $2k$.',line:'Then $n=2k$ for some integer $k$,'},
+ {part:'3',q:'Then $n^2=$',o:['$4k^2=2(2k^2)$, which is even','$4k^2+4k+1$, which is odd','$2k^2$, which is odd'],w:'$(2k)^2=4k^2=2(2k^2)$.',line:'so $n^2=4k^2=2(2k^2)$, which is even.'},
+ {part:'4',q:'What does it clash with?',o:['With our assumption that $n^2$ is odd.','With $n$ being even.','Nothing, it is fine.'],w:'Name the line it contradicts.',line:'This contradicts our assumption that $n^2$ is odd.'},
+ {part:'5',q:'Close:',o:['Hence, our initial assumption must be wrong. Hence, we conclude that if $n^2$ is odd then $n$ is odd.','Hence $n$ is even.'],w:'The two standard closing sentences.',line:'<b>Hence, our initial assumption must be wrong. Hence, if $n^2$ is odd then $n$ is odd.</b>'}]};
+const C2={title:'Contradiction · a² + 4a + 5',fig:P('Prove by contradiction that if $a^2+4a+5$ is even, then $a$ is odd.'),steps:[
+ {part:'1',q:'Assume:',o:['Assume for the purpose of contradiction, that $a^2+4a+5$ is even and $a$ is even.','Assume $a^2+4a+5$ is odd and $a$ is odd.','Assume $a$ is odd.'],w:'$P$ stays (expression even), not $Q$ ($a$ is not odd, so $a$ is even).',line:'Assume for the purpose of contradiction, that $a^2+4a+5$ is even and $a$ is even.'},
+ {part:'2',q:'Then $a=2k$ and $a^2+4a+5=$',o:['$4k^2+8k+5$','$4k^2+8k+10$','$2k^2+8k+5$'],w:'$(2k)^2=4k^2$, $4(2k)=8k$.',line:'Then $a=2k$ for some integer $k$ and $a^2+4a+5=4k^2+8k+5$'},
+ {part:'3',q:'Write it as $2(\\dots)+$ something:',o:['$=2(2k^2+4k+2)+1$, which is odd','$=2(2k^2+4k+5)$, which is even','$=4(k^2+2k+1)+1$, which is even'],w:'$5=4+1$: the $4$ goes inside, the $1$ stays out.',line:'$=2(2k^2+4k+2)+1$, which is odd.'},
+ {part:'4',q:'Close:',o:['This contradicts our assumption that $a^2+4a+5$ is even. Hence, our initial assumption must be wrong. Hence, we conclude that if $a^2+4a+5$ is even then $a$ is odd.','So $a$ is even.'],w:'Name the clash, then the two standard closing sentences.',line:'<b>This contradicts our assumption that $a^2+4a+5$ is even. Hence, … if $a^2+4a+5$ is even then $a$ is odd.</b>'}]};
+const C3={title:'Contradiction · Ex 3 twin',fig:P('Prove by contradiction that there does not exist a largest even integer.'),steps:[
+ {part:'1',q:'Assume:',o:['Assume for the purpose of contradiction, there is a largest even integer, and suppose it is $E$.','Assume there is no largest even integer.','Assume $E=100$.'],w:'Assume the opposite: it exists. Give it a name.',line:'Assume for the purpose of contradiction, there is a largest even integer, and suppose it is $E$.'},
+ {part:'2',q:'Find a bigger even integer:',o:['$E+2$ is even and $E+2>E$','$E+1>E$','$2E$ is bigger'],w:'$E+1$ is odd. Writing $E=2k$, $E+2=2(k+1)$ is even. ($2E$ fails for negative $E$ and for $E=0$.)',line:'But then $E+2$ is even and $E+2>E$,'},
+ {part:'3',q:'Close:',o:['which leads to a contradiction. Hence, we conclude that there does not exist a largest even integer.','so $E$ is not even.'],w:'Same three-sentence shape as Example 3 in the notes.',line:'<b>which leads to a contradiction. Hence, there does not exist a largest even integer.</b>'}]};
+const SETS={qf:QF,d1:D1,d2:D2,c1:C1,c2:C2,c3:C3};
+function menu(){
+  const it=[['qf','Quick-fire','openings, negations, traps'],['d1','Direct · odd','x odd, y even'],['d2','Direct · multiple of 6','x even, y a multiple of 3'],['c1','Contradiction · n² odd ⇒ n odd','5 lines'],['c2','Contradiction · a² + 4a + 5','4 lines'],['c3','Contradiction · no largest even','3 lines']];
+  app.innerHTML=`<h1>Direct proof and contradiction</h1><p class="sub">Chapter 5 (lecture notes 5, pp. 1–2). Not on the practice paper, but examinable. Every tap writes the next line in the phrasing used in the notes.</p>
+  <div class="facts"><div><b>Conventions</b>even a = 2k · odd a = 2k + 1 · divisible by b: a = kb · new number, new letter</div><div><b>Direct</b>Since … we write … for some integers m and n. Then, substitute, expand, factor = 2k + 1 / 4k, where k = … Hence, …</div><div><b>Contradiction</b>Assume for the purpose of contradiction, that P and not Q … This contradicts … Hence, our initial assumption must be wrong. Hence, we conclude that …</div></div>
+  <div class="menu">${it.map(([k,a,b])=>`<button data-k="${k}"><span>${a}<small>${b}</small></span><span class="done">${done[k]?'✓ '+done[k]:''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>run(b.dataset.k,SETS[b.dataset.k]));
+}
+function run(k,P){
+  let i=0,miss=0,lines=[];const N=P.steps.length;
+  const show=()=>{
+    const sheet=lines.length&&!P.quick?`<div class="sheet">${lines.map(l=>`<p>${l}</p>`).join('')}</div>`:'';
+    const top=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*i/N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+    if(i===N){done[k]=(N-miss<0?0:N-miss)+'/'+N;save();app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="score">${Math.max(0,N-miss)}/${N}</div><p>${miss?'Slips cost you a point each. Go again.':'Clean. That is full working.'}</p><button class="next" id="nx">Back to menu</button></div>`;document.getElementById('back').onclick=menu;document.getElementById('nx').onclick=()=>menu();return}
+    const s=P.steps[i],opts=shuf(s.o.map((o,j)=>[o,j===0]));
+    app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="q">${s.part?`<span class="part">(${s.part})</span>`:''}${s.q}</div><div class="opts ${opts.length===2?'two':'long'}">${opts.map(([o,c])=>`<button data-c="${c?1:0}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+    document.getElementById('back').onclick=menu;
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const fb=document.getElementById('fb');
+      if(b.dataset.c==='1'){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Right. '+s.w;app.querySelectorAll('.opts button').forEach(z=>z.disabled=true);if(s.line)lines.push(s.line);setTimeout(()=>{i++;show()},1200)}
+      else{b.classList.add('wrong','shake');miss++;fb.className='fb no';fb.innerHTML='Not that. '+s.w}});
+  };show();
+}
+menu();
+}
+</script></body></html>

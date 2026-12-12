@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algorithms lab</title>
+<meta name="claude:search" content="A tap-through lab for shortest paths and minimum spanning trees: Dijkstra's algorithm with order and label boxes, Kruskal's algorithm with add or reject decisions, the range of an unknown edge length that keeps the tree, and lines already installed. Weighted road maps drawn large with instant right or wrong feedback.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam's road map, boxes and lines filling in as you decide
+   PICTURE: the weighted graph drawn large, boxes order|label, tree lines in green
+   COLOUR and TYPE: stone paper, black ink, brick accent; green right, red wrong; Schibsted Grotesk
+   LAYOUT: one column: map, question, big buttons, a line saying why, table below */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;min-height:56px;cursor:pointer}
+.menu small{color:var(--mut);font-weight:400;display:block}
+.menu .done{color:var(--ok);font-weight:800;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:600 16px "Libre Caslon Text",Georgia,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.prop{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{font-weight:600;font-size:13px;line-height:1.2;vertical-align:bottom}
+td.v{font-weight:600;color:var(--mut)}
+td.use,th.use{background:var(--use)}
+td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+td.ok{color:var(--ink);font-weight:800}
+td.fix{color:var(--bad);font-weight:800}
+th.last,td.last{border-left:3px solid var(--ink)}
+.q{font-size:18px;font-weight:600;margin:14px 0 10px}
+.q .m{font-weight:400;color:var(--mut);font-size:15px;display:block;margin-top:4px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer;text-align:center}
+.opts.long button{font-size:16px;text-align:left}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.rule{font-size:15px;color:var(--mut);margin:8px 0 0}
+.tog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.tog button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.score{font-size:40px;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+@media(max-width:600px){table{font-size:14px}th{font-size:11px}th,td{padding:5px 3px}.tog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sheet{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px;font-size:16px}
+.sheet p{margin:4px 0}.sheet b{color:var(--ok)}
+.fig svg{width:100%;max-width:none;height:auto;display:block;margin:0 auto}
+.facts{display:grid;gap:6px;margin:14px 0}.facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.facts b{display:inline-block;min-width:96px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:800;margin-right:6px}
+</style><style>
+/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
+body{font-family:"Libre Caslon Text",Georgia,serif}
+h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
+*{border-radius:0!important}
+.card{border:3px double var(--ink);background:var(--card)}
+.menu button,.opts button,.fb{border-radius:0}
+.menu button{border-color:var(--ink)}
+.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
+.opts button:active{transform:translateY(1px)}
+.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
+.top button{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
+ .card svg circle,.card svg rect{transition:fill .3s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style><style>
+/* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
+:root,:root[data-theme=dark]{color-scheme:light}
+.sub,.facts,.menu small{display:none}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+let done={};try{done=JSON.parse(localStorage.getItem('algolab')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('algolab',JSON.stringify(done))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// ---------- Dijkstra graph ----------
+const DV={S:[45,250],A:[170,130],B:[175,265],C:[165,385],D:[315,165],E:[315,345],F:[455,100],G:[455,250],H:[455,385],T:[565,250]};
+const DE=[['S','A',7],['S','B',12],['S','C',9],['A','B',4],['A','D',13],['B','D',6],['B','E',10],['C','E',9],['D','F',9],['D','G',7],['E','G',5],['E','H',11],['F','T',14],['G','T',10],['H','T',6],['F','G',3]];
+const nb=v=>DE.filter(e=>e[0]===v||e[1]===v).map(e=>[e[0]===v?e[1]:e[0],e[2]]);
+function dsvg(st,hi){
+  let s=`<svg viewBox="0 0 610 410" role="img" aria-label="Road map for Dijkstra">`;
+  for(const [a,b,w] of DE){const [x1,y1]=DV[a],[x2,y2]=DV[b],on=hi&&((hi[0]===a&&hi[1]===b)||(hi[0]===b&&hi[1]===a)),path=st.route&&st.route.some((v,i)=>i&&((st.route[i-1]===a&&v===b)||(st.route[i-1]===b&&v===a)));
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#1F3D7A':path?'#2F6B3A':'currentColor'}" stroke-opacity="${on||path?1:.45}" stroke-width="${on||path?5:2}"/><rect x="${(x1+x2)/2-12}" y="${(y1+y2)/2-11}" width="24" height="20" rx="5" fill="var(--card)"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+5}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${w}</text>`}
+  for(const [v,[x,y]] of Object.entries(DV)){const b=st.box[v],cur=st.cur===v;
+    s+=`<circle cx="${x}" cy="${y}" r="13" fill="${b?'#2F6B3A':cur?'#1F3D7A':'var(--card)'}" stroke="currentColor" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="${b||cur?'#fff':'currentColor'}">${v}</text>`;
+    const by=y-46;
+    s+=`<rect x="${x-29}" y="${by}" width="58" height="22" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><line x1="${x-7}" y1="${by}" x2="${x-7}" y2="${by+22}" stroke="currentColor"/><text x="${x-18}" y="${by+16}" text-anchor="middle" font-size="13" fill="currentColor">${b?b[0]:''}</text><text x="${x+11}" y="${by+16}" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${b?b[1]:''}</text>`;
+    if(!b&&st.work[v]&&st.work[v].length)s+=`<text x="${x}" y="${by-5}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".8">${st.work[v].map((w,i,a)=>i<a.length-1?'<tspan text-decoration="line-through">'+w+'</tspan>':w).join(' ')}</text>`;
+  }
+  return s+'</svg>';
+}
+function dijkstra(){
+  const st={box:{},work:{S:[0]},cur:null,route:null},steps=[];let order=0;
+  // simulate to build steps lazily: we generate steps at runtime
+  let phase='pick',queue=[],u=null,miss=0,msg='',ok=null,n=0,trace=null;
+  const lab=v=>st.work[v]&&st.work[v].length?st.work[v][st.work[v].length-1]:Infinity;
+  const draw=()=>{
+    let q='',opts=[];
+    if(phase==='pick'){const cand=Object.keys(DV).filter(v=>!st.box[v]&&lab(v)<Infinity);const m=Math.min(...cand.map(lab));
+      q=`Which vertex gets its box next?<span class="m">The smallest working value on the WHOLE page, not just next to the last box.</span>`;opts=cand.map(v=>[`${v} (${lab(v)})`,lab(v)===m,()=>{u=v;order++;st.box[v]=[order,lab(v)];st.cur=null;queue=nb(v).filter(([x])=>!st.box[x]);return `${v} has the smallest value, ${m}. Box it: ${order} | ${m}.`},`${v} is ${lab(v)}, but ${cand.filter(c=>lab(c)===m).join(' or ')} has ${m}. Always the smallest on the whole page.`]);}
+    else if(phase==='upd'){const [x,w]=queue[0],old=lab(x),nw=st.box[u][1]+w,best=Math.min(old,nw);st.cur=x;
+      q=`${x}: box of ${u} + road = ${st.box[u][1]} + ${w} = ${nw}. Old value: ${old===Infinity?'none':old}. What is ${x}'s working value now?`;
+      const set=[...new Set([best,nw,old].filter(z=>z!==Infinity))];if(set.length===1)set.push(w===best?best+st.box[u][1]+1:w);opts=set.map(z=>[`${z}`,z===best,()=>{if(old===Infinity||nw<old)(st.work[x]=st.work[x]||[]).push(nw);queue.shift();return old===Infinity?`${x} had nothing, so write ${nw}.`:nw<old?`${nw} < ${old}: cross out ${old}, write ${nw}.`:`${nw} is not smaller than ${old}: keep ${old}.`},`Smaller wins: min(${old===Infinity?'∞':old}, ${nw}) = ${best}.`]);}
+    else if(phase==='trace'){const v=trace[trace.length-1];q=`Trace back from ${v} (${st.box[v][1]}). Which neighbour has box = ${st.box[v][1]} − road?`;
+      opts=nb(v).filter(([x])=>st.box[x]).map(([x,w])=>[`${x}: ${st.box[x][1]} + ${w} = ${st.box[x][1]+w}`,st.box[x][1]+w===st.box[v][1],()=>{trace.push(x);return `${st.box[v][1]} − ${w} = ${st.box[x][1]} ✓ ${x} is on the route.`},`${st.box[x][1]} + ${w} = ${st.box[x][1]+w}, not ${st.box[v][1]}.`]);}
+    const fin=phase==='end';
+    app.innerHTML=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${Math.min(100,n*1.6)}%"></i></div><span class="cnt">${Object.keys(st.box).length}/10 boxed</span></div><div class="card"><p class="prop">Use Dijkstra to find the quickest route from S to T and its total time. Box: order | label.</p><div class="fig">${dsvg(st,phase==='upd'?[u,queue[0][0]]:null)}</div>${fin?`<div class="fb ok">Quickest route ${st.route.join(' ')}, total time ${st.box.T[1]} minutes. ${miss?miss+' slip(s).':'No slips.'}</div><p class="rule">Order: ${Object.entries(st.box).sort((a,b)=>a[1][0]-b[1][0]).map(([v,b])=>v+' '+b[1]).join(' → ')}</p><button class="next" id="nx">Back to menu</button>`:`<div class="q">${q}</div><div class="opts ${opts.length<=2?'two':'long'}">${shuf(opts).map((o,i)=>`<button data-i="${opts.indexOf(o)}">${o[0]}</button>`).join('')}</div><div class="fb ${ok===null?'':ok?'ok':'no'}">${msg}</div>`}</div>`;
+    document.getElementById('back').onclick=menu;
+    if(fin){done.dij=miss?miss+' slips':'clean';save();document.getElementById('nx').onclick=menu;return}
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];n++;
+      if(o[1]){msg='✓ '+o[2]();ok=true;
+        if(phase==='pick'){if(u==='T'){phase='trace';trace=['T']}else phase=queue.length?'upd':'pick'}
+        else if(phase==='upd'){if(!queue.length){phase='pick';st.cur=null}}
+        else if(phase==='trace'&&trace[trace.length-1]==='S'){st.route=trace.slice().reverse();phase='end'}
+        if(phase==='trace')st.route=trace.slice().reverse();
+        draw()}
+      else{miss++;ok=false;msg='✗ '+o[3];draw()}});
+  };draw();
+}
+// ---------- Kruskal ----------
+const KV={A:[50,60],B:[200,45],C:[360,60],D:[520,50],E:[60,215],F:[210,200],G:[370,210],H:[520,200],I:[290,320]};
+const KE=[['A','E',2],['C','G',2],['B','F',3],['G','H',3],['A','B',4],['D','H',4],['F','G',4],['B','E',4],['C','D',5],['E','F',5],['G','I',5],['B','C',6],['F','I',6],['E','I',7],['H','I',8]];
+function path(tree,a,b){const adj={};for(const [x,y] of tree){(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)}const prev={[a]:null},q=[a];while(q.length){const v=q.shift();if(v===b)break;for(const w of adj[v]||[])if(!(w in prev)){prev[w]=v;q.push(w)}}if(!(b in prev))return null;const p=[];for(let v=b;v!==null;v=prev[v])p.push(v);return p.reverse()}
+function ksvg(tree,rej,cur,xe){let s=`<svg viewBox="0 0 580 360" role="img" aria-label="Map for Kruskal">`;
+  for(const e of KE){const [a,b,w]=e,[x1,y1]=KV[a],[x2,y2]=KV[b],inT=tree.includes(e),rj=rej.includes(e),c=cur===e;
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c?'#1F3D7A':inT?'#2F6B3A':'currentColor'}" stroke-opacity="${c||inT?1:rj?.25:.5}" stroke-width="${c||inT?5:2}" ${rj?'stroke-dasharray="5 5"':''}/><rect x="${(x1+x2)/2-12}" y="${(y1+y2)/2-11}" width="24" height="20" rx="5" fill="var(--card)"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+5}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${xe===e?'x':w}</text>`}
+  for(const [v,[x,y]] of Object.entries(KV))s+=`<circle cx="${x}" cy="${y}" r="13" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${v}</text>`;
+  return s+'</svg>'}
+function kruskal(forced){
+  const fe=forced?KE.filter(e=>forced.includes(e[0]+e[1])):[];
+  const rest=KE.filter(e=>!fe.includes(e));let tree=fe.slice(),rej=[],i=0,miss=0,msg='',ok=null,rows=fe.map(e=>[e[0]+e[1],e[2],'Installed']);const need=Object.keys(KV).length-1;
+  let phase='run';const k=forced?'kc':'kr';
+  const draw=()=>{const cur=phase==='run'?rest[i]:null;let q='',opts=[];
+    if(phase==='run'){const p=path(tree,cur[0],cur[1]);q=`Next shortest line: ${cur[0]}${cur[1]} (${cur[2]}). Lines so far: ${tree.length}/${need}.`;opts=[['Add',!p,`${cur[0]}${cur[1]} would make the cycle ${p?p.join('')+cur[0]:''}.`],['Reject (cycle)',!!p,`No cycle: ${cur[0]} and ${cur[1]} are not yet joined by green lines.`]]}
+    else if(phase==='tot'){const t=tree.reduce((a,e)=>a+e[2],0);q=`Tree done (${need} lines = v − 1). Total length?`;opts=[[`${t}`,1,''],[`${t+4}`,0,'Add only the green lines.'],[`${t-2}`,0,'Add only the green lines.']]}
+    const t=tree.reduce((a,e)=>a+e[2],0);
+    app.innerHTML=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*tree.length/need}%"></i></div><span class="cnt">${tree.length}/${need} lines</span></div><div class="card"><p class="prop">${forced?`Lines ${forced.join(' and ')} are already installed. Find the cheapest network that joins every town.`:'Use Kruskal’s algorithm to find a minimum spanning tree and its total length.'}</p><div class="fig">${ksvg(tree,rej,cur)}</div>${phase==='end'?`<div class="fb ok">Total ${t}. ${miss?miss+' slip(s).':'No slips.'}</div><button class="next" id="nx">Back to menu</button>`:`<div class="q">${q}</div><div class="opts two">${shuf(opts).map(o=>`<button data-c="${o[1]?1:0}" data-w="${encodeURIComponent(o[2])}">${o[0]}</button>`).join('')}</div><div class="fb ${ok===null?'':ok?'ok':'no'}">${msg}</div>`}<div class="scroll"><table><tr><th>Line</th><th>Length</th><th>Added?</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div></div>`;
+    document.getElementById('back').onclick=menu;
+    if(phase==='end'){done[k]=miss?miss+' slips':'clean';save();document.getElementById('nx').onclick=menu;return}
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.dataset.c==='1'){ok=true;
+      if(phase==='run'){const p=path(tree,cur[0],cur[1]);if(p){rej.push(cur);rows.push([cur[0]+cur[1],cur[2],'No (cycle '+p.join('')+cur[0]+')']);msg=`✓ Reject: cycle ${p.join('')}${cur[0]}.`}else{tree.push(cur);rows.push([cur[0]+cur[1],cur[2],'Yes']);msg=`✓ Add ${cur[0]}${cur[1]}.`}i++;if(tree.length===need){msg+=` That is ${need} lines = v − 1: stop.`;phase='tot'}}
+      else{phase='end'}draw()}else{miss++;ok=false;msg='✗ '+decodeURIComponent(b.dataset.w);draw()}});
+  };draw();
+}
+// ---------- interval for x ----------
+function interval(){
+  const xe=KE.find(e=>e[0]==='F'&&e[1]==='G');let tree=[];for(const e of KE){if(!path(tree,e[0],e[1]))tree.push(e)}
+  const non=KE.filter(e=>!tree.includes(e)),thru=non.filter(e=>{const p=path(tree,e[0],e[1]);return p.some((v,i)=>i&&((p[i-1]==='F'&&v==='G')||(p[i-1]==='G'&&v==='F')))}),m=Math.min(...thru.map(e=>e[2]));
+  const steps=[
+   {q:`The tree (green) uses FG. Now FG has length x instead of 4. Of the grey lines whose cycle with the tree goes THROUGH FG, which is the shortest?`,o:[...non.map(e=>[`${e[0]}${e[1]} (${e[2]})`,thru.includes(e)&&e[2]===m])],w:`Add a grey line and follow the green path between its ends: only ${thru.map(e=>e[0]+e[1]).join(', ')} pass through FG. The shortest of those ${thru.filter(e=>e[2]===m).length>1?'are':'is'} ${thru.filter(e=>e[2]===m).map(e=>e[0]+e[1]).join(' and ')} (length ${m}). EF (5) is a trap: its cycle E A B F does not use FG.`},
+   {q:`If x were bigger than ${m}, Kruskal reaches the ${m}-line first, adds it, and then FG makes a cycle and is rejected. So the tree stays the same exactly when…`,o:[[`0 < x ≤ ${m}`,1],[`0 < x ≤ 5`,0],[`x ≥ ${m}`,0],[`0 < x ≤ 4`,0]],w:`Bound = the shortest line whose cycle goes through FG = ${m}.`}
+  ];let i=0,miss=0,msg='',ok=null;
+  const draw=()=>{const s=steps[i];
+    app.innerHTML=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${50*i}%"></i></div><span class="cnt">${i}/2</span></div><div class="card"><p class="prop">Q7(b) style. Green = the minimum spanning tree.</p><div class="fig">${ksvg(tree,[],null,xe)}</div>${i===2?`<div class="fb ok">Answer: 0 < x ≤ ${m}. ${miss?miss+' slip(s).':'No slips.'}</div><p class="rule">Recipe: for each grey line, trace its green cycle. Keep those passing through the x-line. The smallest of their lengths is the upper bound.</p><button class="next" id="nx">Back to menu</button>`:`<div class="q">${s.q}</div><div class="opts long">${shuf(s.o).map(o=>`<button data-c="${o[1]?1:0}">${o[0]}</button>`).join('')}</div><div class="fb ${ok===null?'':ok?'ok':'no'}">${msg}</div>`}</div>`;
+    document.getElementById('back').onclick=menu;
+    if(i===2){done.int=miss?miss+' slips':'clean';save();document.getElementById('nx').onclick=menu;return}
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.dataset.c==='1'){ok=true;msg='✓ '+s.w;i++}else{miss++;ok=false;msg='✗ '+s.w}draw()});
+  };draw();
+}
+function menu(){
+  const it=[['dij','Q6 · Dijkstra','new map, box = order | label'],['kr','Q7(a) · Kruskal','add or reject, stop at v − 1'],['int','Q7(b) · interval for x','when does the tree stay the same?'],['kc','Q7(c) · lines already installed','put them in first, then Kruskal']];
+  app.innerHTML=`<h1>Algorithms lab</h1><p class="sub">Dijkstra and Kruskal (Q6 + Q7 on the practice paper, 28 marks). New maps, same moves as the paper.</p>
+  <div class="facts"><div><b>Dijkstra</b>box the smallest working value on the whole page; for its neighbours: box + road, smaller wins; trace back with box − road</div><div><b>Kruskal</b>shortest line first; reject if it makes a cycle; stop at v − 1 lines</div><div><b>Interval</b>grey lines whose cycle goes through the x-line: x ≤ the smallest of them</div></div>
+  <div class="menu">${it.map(([k,a,b])=>`<button data-k="${k}"><span>${a}<small>${b}</small></span><span class="done">${done[k]?'✓ '+done[k]:''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='dij'?dijkstra():k==='kr'?kruskal():k==='int'?interval():kruskal(['EF','HI'])});
+}
+menu();
+}
+</script></body></html>

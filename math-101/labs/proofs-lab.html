@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proofs lab</title>
+<meta name="claude:search" content="A tap-through proofs lab for a discrete maths midterm: proof by induction for sums and divisibility, and Euclid's algorithm with back-substitution to find s and t, each built one line at a time. Every tap writes the next line of the exam answer, with instant feedback on slips.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line of the proof
+   PICTURE: the proof itself, growing line by line in large type
+   COLOUR and TYPE: stone paper, black ink, brick accent; green right, red wrong; Schibsted Grotesk
+   LAYOUT: one column: statement, proof so far, question, big buttons, a line saying why */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;min-height:56px;cursor:pointer}
+.menu small{color:var(--mut);font-weight:400;display:block}
+.menu .done{color:var(--ok);font-weight:800;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:600 16px "Libre Caslon Text",Georgia,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.prop{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{font-weight:600;font-size:13px;line-height:1.2;vertical-align:bottom}
+td.v{font-weight:600;color:var(--mut)}
+td.use,th.use{background:var(--use)}
+td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+td.ok{color:var(--ink);font-weight:800}
+td.fix{color:var(--bad);font-weight:800}
+th.last,td.last{border-left:3px solid var(--ink)}
+.q{font-size:18px;font-weight:600;margin:14px 0 10px}
+.q .m{font-weight:400;color:var(--mut);font-size:15px;display:block;margin-top:4px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer;text-align:center}
+.opts.long button{font-size:16px;text-align:left}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.rule{font-size:15px;color:var(--mut);margin:8px 0 0}
+.tog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.tog button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.score{font-size:40px;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+@media(max-width:600px){table{font-size:14px}th{font-size:11px}th,td{padding:5px 3px}.tog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sheet{margin-top:4px;padding:8px 12px;font-size:17px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:10px}
+.sheet p{margin:4px 0}.sheet b{color:var(--ok)}
+.fig svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.facts{display:grid;gap:6px;margin:14px 0}.facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.facts b{display:inline-block;min-width:96px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:800;margin-right:6px}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}.opts button .katex{font-size:1.05em}.sheet p{overflow-x:auto;overflow-y:hidden}
+</style><style>
+/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
+body{font-family:"Libre Caslon Text",Georgia,serif}
+h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
+*{border-radius:0!important}
+.card{border:3px double var(--ink);background:var(--card)}
+.menu button,.opts button,.fb{border-radius:0}
+.menu button{border-color:var(--ink)}
+.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
+.opts button:active{transform:translateY(1px)}
+.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
+.top button{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
+ .card svg circle,.card svg rect{transition:fill .3s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style><style>
+/* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
+:root,:root[data-theme=dark]{color-scheme:light}
+.sub,.facts,.menu small{display:none}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const tex=()=>{if(!window.renderMathInElement)return;mo.disconnect();try{renderMathInElement(app,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}mo.observe(app,{childList:true,subtree:true})};
+const mo=new MutationObserver(tex);mo.observe(app,{childList:true,subtree:true});window.addEventListener('load',tex);
+
+let done={};try{done=JSON.parse(localStorage.getItem('prooflab')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('prooflab',JSON.stringify(done))}catch(e){}};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S1={title:'Induction · sum (Q2 twin)',fig:'<p class="prop">Prove by induction that $$\\sum_{i=1}^{n} i(2i+3)=\\dfrac{n(n+1)(4n+11)}{6}$$ for all $n\\ge1$.</p>',steps:[
+ {part:'1',q:'Base case $n=1$:',o:['LHS $=1(2+3)=5$, RHS $=\\dfrac{1\\cdot2\\cdot15}{6}=5$','LHS $=5$, RHS $=\\dfrac{1\\cdot2\\cdot11}{6}$','LHS $=1$, RHS $=1$'],w:'Put $n=1$ everywhere, also in $4n+11=15$.',line:'<b>$n=1$:</b> LHS $=1(2\\cdot1+3)=5$, RHS $=\\dfrac{1\\cdot2\\cdot15}{6}=5$. True.'},
+ {part:'2',q:'Inductive hypothesis:',o:['Assume true for $n=k$: $\\sum_{i=1}^{k} i(2i+3)=\\dfrac{k(k+1)(4k+11)}{6}$','Assume true for all $n$','Assume $\\sum_{i=1}^{k+1} i(2i+3)=\\dfrac{(k+1)(k+2)(4k+15)}{6}$'],w:'Assume for ONE value $n=k$. The $k+1$ version is what you prove.',line:'<b>Assume</b> true for $n=k$: $\\displaystyle\\sum_{i=1}^{k} i(2i+3)=\\dfrac{k(k+1)(4k+11)}{6}$'},
+ {part:'3',q:'Target for $n=k+1$:',o:['$\\dfrac{(k+1)(k+2)(4k+15)}{6}$','$\\dfrac{(k+1)(k+2)(4k+11)}{6}$','$\\dfrac{k(k+1)(4k+15)}{6}$'],w:'Replace every $n$ by $k+1$: $4(k+1)+11=4k+15$.',line:'<b>Show</b> $\\displaystyle\\sum_{i=1}^{k+1} i(2i+3)=\\dfrac{(k+1)(k+2)(4k+15)}{6}$'},
+ {part:'4',q:'Split off the last term: $\\sum_{i=1}^{k+1}=\\sum_{i=1}^{k}+\\;\\dots$',o:['$(k+1)(2k+5)$','$(k+1)(2k+3)$','$k(2k+3)$'],w:'Put $i=k+1$ into $i(2i+3)$: $(k+1)(2(k+1)+3)=(k+1)(2k+5)$.',line:'$\\displaystyle\\sum_{i=1}^{k+1} i(2i+3)=\\sum_{i=1}^{k} i(2i+3)+(k+1)(2k+5)$'},
+ {part:'5',q:'Use the hypothesis:',o:['$=\\dfrac{k(k+1)(4k+11)}{6}+(k+1)(2k+5)$','$=\\dfrac{(k+1)(k+2)(4k+15)}{6}+(k+1)(2k+5)$','$=\\dfrac{k(k+1)(4k+11)}{6}$'],w:'Swap $\\sum^{k}$ for the $n=k$ formula, keep the new term.',line:'$\\displaystyle=\\dfrac{k(k+1)(4k+11)}{6}+(k+1)(2k+5)$'},
+ {part:'6',q:'Take out $\\dfrac{k+1}{6}$:',o:['$=\\dfrac{(k+1)\\left[k(4k+11)+6(2k+5)\\right]}{6}$','$=\\dfrac{(k+1)\\left[k(4k+11)+(2k+5)\\right]}{6}$','$=\\dfrac{(k+1)\\left[(4k+11)+6(2k+5)\\right]}{6}$'],w:'The second term has no $/6$, so it gets $\\times 6$.',line:'$\\displaystyle=\\dfrac{(k+1)\\left[k(4k+11)+6(2k+5)\\right]}{6}$'},
+ {part:'7',q:'Expand the bracket:',o:['$4k^2+23k+30$','$4k^2+23k+5$','$4k^2+17k+30$'],w:'$4k^2+11k+12k+30$.',line:'$\\displaystyle=\\dfrac{(k+1)(4k^2+23k+30)}{6}$'},
+ {part:'8',q:'Factor $4k^2+23k+30$ (aim for the target):',o:['$(k+2)(4k+15)$','$(k+3)(4k+10)$','$(2k+5)(2k+6)$'],w:'$(k+2)(4k+15)=4k^2+15k+8k+30$',line:'$\\displaystyle=\\dfrac{(k+1)(k+2)(4k+15)}{6}$, the target ✓'},
+ {part:'9',q:'Closing sentence:',o:['True for $n=1$, and true for $k$ ⇒ true for $k+1$, so true for all $n\\ge1$ by induction.','So it is true for $k+1$.'],w:'Name both parts: base case and the step.',line:'True for $1$ and $k\\Rightarrow k+1$, so <b>true for all $n\\ge1$</b>. ■'}]};
+const S2={title:'Induction · sum, cubic form',fig:'<p class="prop">Prove by induction that $$\\sum_{i=1}^{n} i(3i-1)=n^2(n+1)$$ for all $n\\ge1$.</p>',steps:[
+ {part:'1',q:'Base case $n=1$:',o:['LHS $=1\\cdot2=2$, RHS $=1^2\\cdot2=2$','LHS $=3$, RHS $=2$','LHS $=2$, RHS $=1$'],w:'$i(3i-1)$ at $i=1$ is $1\\cdot2=2$.',line:'<b>$n=1$:</b> LHS $=2$, RHS $=1\\cdot2=2$. True.'},
+ {part:'2',q:'Assume for $n=k$:',o:['$\\sum_{i=1}^{k} i(3i-1)=k^2(k+1)$','$\\sum_{i=1}^{k} i(3i-1)=(k+1)^2(k+2)$','it holds for every $n$'],w:'Hypothesis = the formula with $n=k$.',line:'<b>Assume</b> $\\displaystyle\\sum_{i=1}^{k} i(3i-1)=k^2(k+1)$'},
+ {part:'3',q:'Target for $n=k+1$:',o:['$(k+1)^2(k+2)$','$(k+1)^2(k+1)$','$k^2(k+2)$'],w:'$n^2\\to(k+1)^2$, $n+1\\to k+2$.',line:'<b>Show</b> $\\displaystyle\\sum_{i=1}^{k+1} i(3i-1)=(k+1)^2(k+2)$'},
+ {part:'4',q:'New last term $i=k+1$:',o:['$(k+1)(3k+2)$','$(k+1)(3k-1)$','$k(3k-1)$'],w:'$3(k+1)-1=3k+2$.',line:'$\\displaystyle\\sum_{i=1}^{k+1} i(3i-1)=k^2(k+1)+(k+1)(3k+2)$'},
+ {part:'5',q:'Take out $(k+1)$:',o:['$(k+1)(k^2+3k+2)$','$(k+1)(k^2+3k-1)$','$(k+1)(3k^3+2)$'],w:'$k^2+(3k+2)$.',line:'$=(k+1)(k^2+3k+2)$'},
+ {part:'6',q:'Factor $k^2+3k+2$:',o:['$(k+1)(k+2)$','$(k+3)(k-1)$','$(k+2)^2$'],w:'$1\\times2=2$, $1+2=3$.',line:'$=(k+1)(k+1)(k+2)=(k+1)^2(k+2)$ ✓'},
+ {part:'7',q:'Closing sentence:',o:['True for $1$, and $k\\Rightarrow k+1$, so true for all $n\\ge1$ by induction.','It works for $k+1$, done.'],w:'Name both parts.',line:'<b>True for all $n\\ge1$</b> by induction. ■'}]};
+const S3={title:'Induction · divisibility',fig:'<p class="prop">Prove by induction that $6^n-1$ is divisible by $5$ for all $n\\ge1$.</p>',steps:[
+ {part:'1',q:'Base case $n=1$:',o:['$6-1=5=5\\times1$','$6-1=5$, not divisible','$6^0-1=0$'],w:'$n=1$: $6^1-1=5$.',line:'<b>$n=1$:</b> $6-1=5=5\\cdot1$. True.'},
+ {part:'2',q:'Hypothesis:',o:['Assume $6^k-1=5m$ for some integer $m$','Assume $6^k-1=5$','Assume $6^{k+1}-1=5m$'],w:'Divisible by $5$ means $=5\\times$ an integer.',line:'<b>Assume</b> $6^k-1=5m$, so $6^k=5m+1$.'},
+ {part:'3',q:'Start from $n=k+1$: $6^{k+1}-1=$',o:['$6\\cdot6^k-1$','$6^k+6-1$','$(6-1)^{k+1}$'],w:'$6^{k+1}=6\\times6^k$.',line:'$6^{k+1}-1=6\\cdot6^k-1$'},
+ {part:'4',q:'Replace $6^k=5m+1$:',o:['$6(5m+1)-1=30m+5$','$6(5m+1)-1=30m+6$','$6\\cdot5m-1$'],w:'$30m+6-1=30m+5$.',line:'$=6(5m+1)-1=30m+5$'},
+ {part:'5',q:'So…',o:['$=5(6m+1)$, a multiple of $5$. True for all $n\\ge1$ by induction.','$=30m+5$, so divisible by $30$.'],w:'Take out $5$: $5(6m+1)$, and $6m+1$ is an integer.',line:'$=5(6m+1)$, divisible by $5$. <b>True for all $n\\ge1$</b>. ■'}]};
+function euclid(){
+  let a,b,g;for(;;){g=[6,12,14,18,21,24,28,36][Math.floor(Math.random()*8)];const q=20+Math.floor(Math.random()*90),p=q+10+Math.floor(Math.random()*200);a=g*p;b=g*q;let x=p,y=q;while(y){[x,y]=[y,x%y]}if(x!==1)continue;let n=0,u=a,v=b;while(v){[u,v]=[v,u%v];n++}if(n>=4&&n<=6&&a<9999)break}
+  const L=[];let u=a,v=b;while(v){L.push([u,Math.floor(u/v),v,u%v]);[u,v]=[v,u%v]}
+  const c=(n)=>n<0?`(${n})`:`${n}`;
+  const steps=[];
+  for(const [x,q,y,r] of L)steps.push({part:'a',q:`$${x}=\\;?\\times${y}+\\;?$`,o:[`$${q}\\times${y}+${r}$`,q>1?`$${q-1}\\times${y}+${r+y}$`:`$${q+1}\\times${y}+0$`,`$${q}\\times${y}+${r+1}$`],w:`$${y}$ goes into $${x}$ $${q}$ times: $${q}\\times${y}=${q*y}$, remainder $${x}-${q*y}=${r}$ (the remainder must be smaller than $${y}$).`,line:`$${x}=${q}\\times${y}+${r}$`});
+  steps.push({part:'a',q:'So the gcd is…',o:[`$${g}$`,'$0$',`$${L[L.length-2][2]}$`],w:'The last NON-zero remainder.',line:`<b>$\\gcd(${a},${b})=${g}$</b>`});
+  const rows=L.slice(0,-1);let i=rows.length-1;let [X,q,Y]=rows[i];let s=1,t=-q;
+  steps.push({part:'b',q:`Start from the line that made $${g}$:`,o:[`$${g}=${X}-${q}\\times${Y}$`,`$${g}=${Y}-${q}\\times${X}$`,`$${g}=${a}-${b}$`],w:`$${X}=${q}\\times${Y}+${g}$, rearranged.`,line:`$${g}=${X}-${q}\\times${Y}$`});
+  while(i>0){i--;const [X2,q2,Y2]=rows[i];const ns=t,nt=s-t*q2;
+    steps.push({part:'b',q:`Replace $${Y}=${X2}-${q2}\\times${Y2}$ in $${g}=${s}\\times${X}+${c(t)}\\times${Y}$:`,o:[`$${ns}\\times${X2}+${c(nt)}\\times${Y2}$`,`$${ns}\\times${X2}+${c(s+t*q2)}\\times${Y2}$`,`$${s}\\times${X2}+${c(nt)}\\times${Y2}$`],w:`$${X2}$ gets $${c(t)}$. $${Y2}$ gets $${s}+${c(t)}\\times(-${q2})=${nt}$. Watch the minus signs.`,line:`$=${ns}\\times${X2}+${c(nt)}\\times${Y2}$`});
+    s=ns;t=nt;X=X2;Y=Y2;}
+  steps.push({part:'b',q:`So $${g}=${a}s+${b}t$ with…`,o:[`$s=${s},\\ t=${t}$`,`$s=${t},\\ t=${s}$`,`$s=${-s},\\ t=${-t}$`],w:`$s$ goes with $${a}$. Check: $${a}\\times${c(s)}+${b}\\times${c(t)}=${a*s+b*t}$.`,line:`<b>$s=${s},\\ t=${t}$</b>. Check: $${a*s}+${c(b*t)}=${a*s+b*t}$ ✓`});
+  return {title:'Euclid + s, t (Q3)',fig:`<p class="prop">(a) Use Euclid’s algorithm to find $\\gcd(${a},${b})$. (b) Hence find integers $s$ and $t$ with $\\gcd(${a},${b})=${a}s+${b}t$.</p>`,steps};
+}
+function menu(){
+  const it=[['s1','Induction · sum (Q2 twin)','9 lines, same shape as the practice paper'],['s2','Induction · sum, cubic form','7 lines'],['s3','Induction · divisibility','5 lines'],['eu','Euclid + s, t (Q3)','new numbers every time']];
+  app.innerHTML=`<h1>Proofs lab</h1><p class="sub">Induction and Euclid’s algorithm (Q2 + Q3 on the practice paper, 31 marks). Every tap writes the next line of your proof.</p>
+  <div class="facts"><div><b>Induction</b>base n = 1 · assume n = k · show n = k + 1 · split off last term · use hypothesis · factor to the target · closing sentence</div><div><b>Euclid</b>divide, keep the remainder, repeat; gcd = last non-zero remainder</div><div><b>s, t</b>start from the line that made the gcd, replace remainders upward, collect, check</div></div>
+  <div class="menu">${it.map(([k,a,b])=>`<button data-k="${k}"><span>${a}<small>${b}</small></span><span class="done">${done[k]?'✓ '+done[k]:''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;run(k,k==='s1'?S1:k==='s2'?S2:k==='s3'?S3:euclid())});
+}
+function run(k,P){
+  let i=0,miss=0,lines=[];const N=P.steps.length;
+  const show=()=>{
+    const sheet=lines.length&&!P.quick?`<div class="sheet">${lines.map(l=>`<p>${l}</p>`).join('')}</div>`:'';
+    const top=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*i/N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+    if(i===N){done[k]=(N-miss<0?0:N-miss)+'/'+N;save();app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="score">${Math.max(0,N-miss)}/${N}</div><p>${miss?'Slips cost you a point each. Go again.':'Clean. That is full working.'}</p><button class="next" id="nx">${k==='eu'?'Another one (new numbers)':'Back to menu'}</button></div>`;document.getElementById('back').onclick=menu;document.getElementById('nx').onclick=()=>k==='eu'?run('eu',euclid()):menu();return}
+    const s=P.steps[i],opts=shuf(s.o.map((o,j)=>[o,j===0]));
+    app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="q">${s.part?`<span class="part">(${s.part})</span>`:''}${s.q}</div><div class="opts ${opts.length===2?'two':'long'}">${opts.map(([o,c])=>`<button data-c="${c?1:0}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+    document.getElementById('back').onclick=menu;
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const fb=document.getElementById('fb');
+      if(b.dataset.c==='1'){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Right. '+s.w;app.querySelectorAll('.opts button').forEach(z=>z.disabled=true);if(s.line)lines.push(s.line);setTimeout(()=>{i++;show()},1200)}
+      else{b.classList.add('wrong','shake');miss++;fb.className='fb no';fb.innerHTML='Not that. '+s.w}});
+  };show();
+}
+menu();
+}
+</script></body></html>

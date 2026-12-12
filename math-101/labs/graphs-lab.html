@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graphs lab</title>
+<meta name="claude:search" content="A tap-through graph theory revision lab for a discrete maths midterm. Complete graphs Kn, the handshake lemma, Euler and Hamilton graphs with Dirac's theorem, and planarity with Euler's formula, each solved one tap at a time while the worked answer writes itself below a drawing of the graph. Phone-friendly quiz with instant feedback.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line of working
+   PICTURE: the graph Kn drawn large, then the worked lines growing below it
+   COLOUR and TYPE: stone paper, black ink, brick accent; green right, red wrong; Schibsted Grotesk
+   LAYOUT: one column: graph, working so far, question, big buttons, a line saying why */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;min-height:56px;cursor:pointer}
+.menu small{color:var(--mut);font-weight:400;display:block}
+.menu .done{color:var(--ok);font-weight:800;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:600 16px "Libre Caslon Text",Georgia,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.prop{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{font-weight:600;font-size:13px;line-height:1.2;vertical-align:bottom}
+td.v{font-weight:600;color:var(--mut)}
+td.use,th.use{background:var(--use)}
+td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+td.ok{color:var(--ink);font-weight:800}
+td.fix{color:var(--bad);font-weight:800}
+th.last,td.last{border-left:3px solid var(--ink)}
+.q{font-size:18px;font-weight:600;margin:14px 0 10px}
+.q .m{font-weight:400;color:var(--mut);font-size:15px;display:block;margin-top:4px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer;text-align:center}
+.opts.long button{font-size:16px;text-align:left}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.rule{font-size:15px;color:var(--mut);margin:8px 0 0}
+.tog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.tog button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.score{font-size:40px;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+@media(max-width:600px){table{font-size:14px}th{font-size:11px}th,td{padding:5px 3px}.tog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sheet{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px;font-size:16px}
+.sheet p{margin:4px 0}.sheet b{color:var(--ok)}
+.fig svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.facts{display:grid;gap:6px;margin:14px 0}.facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.facts b{display:inline-block;min-width:96px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:800;margin-right:6px}
+.katex{font-size:1.08em}.opts button .katex{font-size:1.05em}.sheet p{overflow-x:auto;overflow-y:hidden}
+</style><style>
+/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
+body{font-family:"Libre Caslon Text",Georgia,serif}
+h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
+*{border-radius:0!important}
+.card{border:3px double var(--ink);background:var(--card)}
+.menu button,.opts button,.fb{border-radius:0}
+.menu button{border-color:var(--ink)}
+.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
+.opts button:active{transform:translateY(1px)}
+.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
+.top button{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
+ .card svg circle,.card svg rect{transition:fill .3s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style><style>
+/* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
+:root,:root[data-theme=dark]{color-scheme:light}
+.sub,.facts,.menu small{display:none}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const tex=()=>{if(!window.renderMathInElement)return;mo.disconnect();try{renderMathInElement(app,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}mo.observe(app,{childList:true,subtree:true})};
+const mo=new MutationObserver(tex);mo.observe(app,{childList:true,subtree:true});window.addEventListener('load',tex);
+let done={};try{done=JSON.parse(localStorage.getItem('graphlab')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('graphlab',JSON.stringify(done))}catch(e){}};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function kn(n){const s=Math.min(n,12),c=130,r=105;const p=[...Array(s)].map((_,i)=>[c+r*Math.sin(2*Math.PI*i/s),c-r*Math.cos(2*Math.PI*i/s)]);let l='';for(let i=0;i<s;i++)for(let j=i+1;j<s;j++)l+=`<line x1="${p[i][0]}" y1="${p[i][1]}" x2="${p[j][0]}" y2="${p[j][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>`;return `<svg viewBox="0 0 260 280" role="img" aria-label="Complete graph K${n}">${l}${p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#1F3D7A"/>`).join('')}<text x="130" y="274" text-anchor="middle" fill="currentColor" font-size="15" font-weight="700">K${n}: every pair joined${n>12?' (12 drawn)':''}</text></svg>`}
+// ---- Q4 generator ----
+function q4(){
+  const n=R(9,26),E=n*(n-1)/2,m=R(8,16),d=m-1,p=Math.random()<.5?5:6,pe=p*(p-1)/2,pf=2+pe-p,me=m*(m-1)/2,mf=2+me-m,h=m%2?`\\tfrac{${m}}{2}`:`${m/2}`;
+  return {title:'Q4 · Complete graph Kn',fig:kn(p),steps:[
+   {part:'a',q:`$K_n$ has $${E}$ edges. Which equation?`,o:[`$\\dfrac{n(n-1)}{2}=${E}$`,`$n(n-1)=${E}$`,`$n^2=${E}$`],w:`Each of the $n$ vertices joins $n-1$ others, and each edge is counted twice, so $e=\\dfrac{n(n-1)}{2}$.`,line:`$\\dfrac{n(n-1)}{2}=${E}\\ \\Rightarrow\\ n^2-n-${2*E}=0$`},
+   {part:'a',q:`Solve $n^2-n-${2*E}=0$. $n=\\,?$`,o:[`$${n}$`,`$${n+1}$`,`$${n-1}$`],w:`$(n-${n})(n+${n-1})=0$ and $n>0$. Check: $\\dfrac{${n}\\cdot${n-1}}{2}=${E}$.`,line:`$(n-${n})(n+${n-1})=0$, $n>0$, so <b>$n=${n}$</b>`},
+   {part:'b',q:`Is $K_{${m}}$ an Euler graph? First: degree of each vertex?`,o:[`$${d}$`,`$${m}$`,`$${me}$`],w:`Each vertex joins the other $${m}-1=${d}$.`,line:`In $K_{${m}}$ every vertex has degree $${m}-1=${d}$`},
+   {part:'b',q:`A connected graph is Euler $\\iff$ every degree is even. So $K_{${m}}$ is…`,o:[d%2?'Not an Euler graph':'An Euler graph',d%2?'An Euler graph':'Not an Euler graph'],w:`$${d}$ is ${d%2?'odd':'even'}.`,line:`$${d}$ is ${d%2?'odd':'even'}, so <b>$K_{${m}}$ is ${d%2?'not ':''}an Euler graph</b>`},
+   {part:'c',q:`Hamilton? Dirac: $n\\ge3$ and every degree $\\ge\\,?$`,o:[`$\\dfrac{n}{2}=${h}$`,`$n-1=${m-1}$`,`$2$`],w:`Dirac's theorem: $n\\ge3$ and every degree $\\ge \\dfrac{n}{2}$ $\\Rightarrow$ Hamiltonian.`,line:`Dirac: $n=${m}\\ge3$, $\\dfrac{n}{2}=${h}$`},
+   {part:'c',q:`Every degree is $${d}$. So $K_{${m}}$ is…`,o:['A Hamilton graph','Not a Hamilton graph','Can’t tell'],w:`$${d}\\ge${h}$, so Dirac applies.`,line:`every degree $${d}\\ge${h}$, so <b>$K_{${m}}$ is a Hamilton graph</b>`},
+   {part:'d',q:`Prove $K_{${p}}$ is not planar. $v$ and $e$?`,o:[`$v=${p},\\ e=${pe}$`,`$v=${p},\\ e=${p*(p-1)}$`,`$v=${p},\\ e=${p-1}$`],w:`$e=\\dfrac{${p}\\cdot${p-1}}{2}=${pe}$.`,line:`$v=${p}$, $e=\\dfrac{${p}\\cdot${p-1}}{2}=${pe}$. Suppose $K_{${p}}$ is planar.`},
+   {part:'d',q:`Euler's formula: $f=2+e-v=\\,?$`,o:[`$${pf}$`,`$${pe-p}$`,`$${2+pe+p}$`],w:`$v-e+f=2\\Rightarrow f=2+${pe}-${p}=${pf}$.`,line:`Euler's formula: $f=2+${pe}-${p}=${pf}$`},
+   {part:'d',q:`Simple planar: $3f\\le2e$. Here $3f=${3*pf}$, $2e=${2*pe}$. So…`,o:[`$${3*pf}>${2*pe}$: contradiction, not planar`,`$${3*pf}\\le${2*pe}$: planar`],w:`Each face has at least 3 edges and each edge borders at most 2 faces, so $3f\\le2e$ must hold. It fails.`,line:`$3f=${3*pf}>${2*pe}=2e$. Contradiction, so <b>$K_{${p}}$ is not planar</b>`},
+   {part:'e',q:`Is $K_{${m}}$ planar?`,o:['No','Yes'],w:`$f=2+${me}-${m}=${mf}$, $3f=${3*mf}>${2*me}=2e$. (Or: it contains $K_5$.)`,line:`$e=${me}$, $f=${mf}$, $3f=${3*mf}>${2*me}=2e$: <b>$K_{${m}}$ is not planar</b>`}
+  ]};
+}
+function k4(flat,faces){const P=flat?{A:[130,30],B:[30,215],C:[230,215],D:[130,145]}:{A:[50,50],B:[210,50],C:[210,210],D:[50,210]};
+ const E=[['A','B'],['B','C'],['C','D'],['D','A'],['A','C'],['B','D']];
+ const fc=faces&&flat?`<polygon points="${[P.A,P.B,P.D]}" fill="#1F3D7A" opacity=".18"/><polygon points="${[P.B,P.C,P.D]}" fill="#2F6B3A" opacity=".18"/><polygon points="${[P.C,P.A,P.D]}" fill="#8DB2F9" opacity=".22"/><text x="100" y="150" font-size="15" font-weight="800" fill="currentColor">1</text><text x="125" y="195" font-size="15" font-weight="800" fill="currentColor">2</text><text x="150" y="150" font-size="15" font-weight="800" fill="currentColor">3</text><text x="250" y="40" text-anchor="end" font-size="15" font-weight="800" fill="currentColor">4 = outside</text>`:'';
+ return `<svg viewBox="0 0 260 250" role="img" aria-label="K4 drawing">${fc}${E.map(([a,b])=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="currentColor" stroke-width="2.5"/>`).join('')}${flat?'':'<circle cx="130" cy="130" r="11" fill="none" stroke="#1F3D7A" stroke-width="3"/>'}${Object.entries(P).map(([k,[x,y]])=>`<circle cx="${x}" cy="${y}" r="10" fill="#1F3D7A"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${k}</text>`).join('')}</svg>`}
+const PLANAR=[
+ {fig:k4(0),h:'Planar means: CAN be drawn flat with no edges crossing.',t:'This is $K_4$ (4 vertices, every pair joined, 6 edges). In this drawing the two diagonals cross (red circle). But a bad drawing proves nothing: the question is whether SOME drawing has no crossings.'},
+ {fig:k4(1),h:'Move D into the middle: no crossings.',t:'Same 4 vertices, same 6 edges, just drawn differently. Nothing crosses, so $K_4$ is planar.'},
+ {fig:k4(1,1),h:'Faces = the regions the edges cut the page into.',t:'Inside there are 3 triangles, and the outside counts as one more face. So $f=4$.'},
+ {fig:k4(1,1),h:'Euler’s formula: $v-e+f=2$',t:'$K_4$: $4-6+4=2$ ✓. It holds for any connected planar graph, so in the exam you use it as <b>$f=2+e-v$</b>.'},
+ {fig:k4(1,1),h:'The test: $3f\\le2e$',t:'Every face has at least 3 edges around it (simple graph, no 2-edge faces). Every edge touches at most 2 faces. Count edge–face touches both ways: at least $3f$, at most $2e$. So <b>$3f\\le2e$</b>. $K_4$: $3\\cdot4=12\\le12$ ✓, fine.'},
+ {fig:kn(5),h:'$K_5$: assume planar, find the contradiction',t:'$v=5$, $e=10$. If it were planar: $f=2+10-5=7$. Then $3f=21$, but $2e=20$, and $21>20$ breaks $3f\\le2e$. Contradiction, so <b>$K_5$ is not planar</b>. Any graph containing $K_5$ ($K_6$, $K_{12}$, …) is not planar either.'},
+ {fig:'',h:'The exam recipe (every time)',t:'1. Write $v$ and $e$.<br>2. “Suppose $G$ is planar. By Euler’s formula $f=2+e-v=\\dots$”<br>3. “A simple planar graph needs $3f\\le2e$. But $3f=\\dots>\\dots=2e$.”<br>4. “Contradiction, so $G$ is not planar.”<br><br>If $3f\\le2e$ holds, that does NOT prove planar. The test only ever proves NOT planar.'}
+];
+function planar(){let i=0;const show=()=>{const s=PLANAR[i];app.innerHTML=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*(i+1)/PLANAR.length}%"></i></div><span class="cnt">${i+1}/${PLANAR.length}</span></div><div class="card"><div class="fig">${s.fig}</div><div class="q">${s.h}</div><p>${s.t}</p><div class="opts two"><button id="pv" ${i?'':'disabled'}>‹ Back</button><button id="nx2">${i===PLANAR.length-1?'Try it: Q4 drill':'Next ›'}</button></div></div>`;
+ document.getElementById('back').onclick=menu;document.getElementById('pv').onclick=()=>{i--;show()};document.getElementById('nx2').onclick=()=>{if(i===PLANAR.length-1){done.planar='seen';save();run('q4',q4())}else{i++;show()}}};show()}
+// ---- Q5 sets ----
+function q5(S){
+  const {a,b,c,da,db,dc,k,x}=S; // x vertices deg da, (x+k) deg db, c·x deg dc
+  const cx=c===1?'x':c+'x',cterm=c===1?'x':'('+c+'x)';const coefx=da+db+dc*c,const_=db*k,sum=coefx*x+const_,e=sum/2,v=x+(x+k)+c*x,deg=[[x,da],[x+k,db],[c*x,dc]],odd=deg.filter(t=>t[1]%2).map(t=>t[1]),mn=Math.min(da,db,dc),f=2+e-v,ham=mn>=v/2,h=v%2?`\\tfrac{${v}}{2}`:`${v/2}`;
+  return {title:'Q5 · Degrees, Euler, Dirac, faces',fig:`<p class="prop">$G$ is connected, with $x$ vertices of degree $${da}$, $(x+${k})$ vertices of degree $${db}$ and $${cx}$ vertices of degree $${dc}$. $G$ has $${e}$ edges.</p>`,steps:[
+   {part:'a',q:'Which equation?',o:[`$${da}x+${db}(x+${k})+${dc}${cterm}=${2*e}$`,`$${da}x+${db}(x+${k})+${dc}${cterm}=${e}$`,`$x+(x+${k})+${cx}=${e}$`],w:'Handshake lemma: sum of degrees $=2e$.',line:`Handshake: $${da}x+${db}(x+${k})+${dc}${cterm}=2\\times${e}$`},
+   {part:'a',q:`$${coefx}x+${const_}=${2*e}$. $x=\\,?$`,o:[`$${x}$`,`$${x+1}$`,`$${x>1?x-1:x+2}$`],w:`$${coefx}x=${2*e-const_}$, so $x=${x}$.`,line:`$${coefx}x+${const_}=${2*e}\\Rightarrow$ <b>$x=${x}$</b>`},
+   {part:'a',q:'Number of vertices?',o:[`$${v}$`,`$${v+k}$`,`$${x+c*x}$`],w:`$${x}+${x+k}+${c*x}=${v}$.`,line:`vertices $=${x}+${x+k}+${c*x}=$ <b>$${v}$</b>`},
+   {part:'b',q:'Euler graph?',o:[odd.length?'No':'Yes',odd.length?'Yes':'No'],w:odd.length?`The vertices of degree $${odd.join(', ')}$ have odd degree.`:'Every degree is even and $G$ is connected.',line:odd.length?`Vertices of degree $${odd.join(', ')}$ are odd: <b>not an Euler graph</b>`:`All degrees $${da}, ${db}, ${dc}$ are even and $G$ is connected: <b>Euler graph</b>`},
+   {part:'c',q:`Dirac: $n=${v}$, $\\dfrac{n}{2}=${h}$. Smallest degree is $${mn}$. So…`,o:[ham?'Hamiltonian by Dirac':'Dirac does not apply',ham?'Dirac does not apply':'Hamiltonian by Dirac'],w:ham?`$${mn}\\ge${h}$.`:`$${mn}<${h}$, so Dirac gives no conclusion (that is not a proof that $G$ is non-Hamiltonian).`,line:ham?`smallest degree $${mn}\\ge${h}=\\dfrac{n}{2}$: <b>$G$ is Hamiltonian</b> (Dirac)`:`smallest degree $${mn}<${h}=\\dfrac{n}{2}$: Dirac does not apply`},
+   {part:'d',q:'Assume planar. $f=2+e-v=\\,?$',o:[`$${f}$`,`$${e-v}$`,`$${2+e+v}$`],w:`$f=2+${e}-${v}$.`,line:`$f=2+${e}-${v}=$ <b>$${f}$</b> faces`},
+   {part:'d',q:`$3f=${3*f}$, $2e=${2*e}$. So…`,o:[`$${3*f}>${2*e}$: contradiction, $G$ not planar`,`$${3*f}\\le${2*e}$: fine, planar`],w:'Simple planar graphs need $3f\\le2e$.',line:`$3f=${3*f}>${2*e}=2e$. Contradiction: <b>$G$ is not planar</b>`}
+  ]};
+}
+const SETS=[{da:10,db:8,dc:9,c:2,k:3,x:3},{da:4,db:6,dc:8,c:1,k:2,x:3}];
+const QUICK=[
+ {q:'Edges of $K_n$?',o:['$\\dfrac{n(n-1)}{2}$','$n(n-1)$','$n-1$'],w:'$n$ vertices, $n-1$ edges at each, and every edge counted twice, so halve.'},
+ {q:'Degree of each vertex in $K_n$?',o:['$n-1$','$n$','$\\dfrac{n}{2}$'],w:'Joined to every other vertex.'},
+ {q:'$K_n$ ($n\\ge3$) is Euler exactly when…',o:['$n$ is odd','$n$ is even','always'],w:'Degree $n-1$ is even $\\iff$ $n$ is odd.'},
+ {q:'A connected graph is Euler $\\iff$',o:['every degree is even','every degree $\\ge\\dfrac{n}{2}$','$e\\le3v-6$'],w:'Euler = all degrees even.'},
+ {q:'Dirac’s theorem says Hamiltonian if',o:['$n\\ge3$ and every degree $\\ge\\dfrac{n}{2}$','all degrees are even','$3f\\le2e$'],w:'Dirac = every degree $\\ge\\dfrac{n}{2}$.'},
+ {q:'Smallest degree $7$, $n=16$. Dirac says…',o:['nothing: $7<8$','Hamiltonian','not Hamiltonian'],w:'Dirac failing proves nothing either way.'},
+ {q:'Euler’s formula (planar, connected)',o:['$v-e+f=2$','$v+e-f=2$','$e-v+f=2$'],w:'So $f=2+e-v$.'},
+ {q:'Handshake lemma',o:['sum of degrees $=2e$','sum of degrees $=e$','sum of degrees $=v$'],w:'Every edge adds 1 to two degrees.'},
+ {q:'Simple planar graph: which must hold?',o:['$3f\\le2e$','$3f\\ge2e$','$f\\le e$'],w:'If $3f>2e$ you get the contradiction.'},
+ {q:'$K_4$ drawn as a square with both diagonals crosses. So $K_4$ is…',o:['planar: it can be redrawn with no crossings','not planar'],w:'Planar = some drawing has no crossings. Move one vertex to the middle.'},
+ {q:'$3f\\le2e$ holds for some graph. Does that prove it is planar?',o:['No, the test only proves NOT planar','Yes'],w:'It is a necessary condition only.'},
+ {q:'Is $K_4$ planar?',o:['Yes','No'],w:'$v=4$, $e=6$, $f=4$, $3f=12\\le12$. $K_4$ can be drawn flat; $K_5$ is the first complete graph that cannot.'}
+];
+function menu(){
+  const it=[['planar','Planar graphs: the idea','7 pictures, tap Next'],['quick','Quick-fire facts','12 one-tap questions'],['q4','Q4 · Complete graphs','edges, Euler, Hamilton, planarity (new numbers each time)'],['q5a','Q5 · degrees set 1','handshake, Euler, Dirac, faces'],['q5b','Q5 · degrees set 2','a different twist: Euler yes, Dirac no']];
+  app.innerHTML=`<h1>Graphs lab</h1><p class="sub">Complete graphs, degrees, Euler, Hamilton and planarity (Q4 + Q5 on the practice paper, 29 marks). Every tap writes the next line of your exam answer.</p>
+  <div class="facts"><div><b>$K_n$</b>$e=\\dfrac{n(n-1)}{2}$, every degree $n-1$</div><div><b>Handshake</b>sum of degrees $=2e$</div><div><b>Euler</b>connected and every degree even</div><div><b>Dirac</b>$n\\ge3$ and every degree $\\ge\\dfrac{n}{2}$ $\\Rightarrow$ Hamiltonian</div><div><b>Planar</b>$f=2+e-v$ and $3f\\le2e$ (if it fails, not planar)</div></div>
+  <div class="menu">${it.map(([k,a,b])=>`<button data-k="${k}"><span>${a}<small>${b}</small></span><span class="done">${done[k]?'✓ '+done[k]:''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='planar'?planar():run(k,k==='quick'?{title:'Quick-fire facts',fig:'',steps:QUICK,quick:1}:k==='q4'?q4():q5(SETS[k==='q5a'?0:1]))});
+}
+function run(k,P){
+  let i=0,miss=0,lines=[];const N=P.steps.length;
+  const show=()=>{
+    const sheet=lines.length&&!P.quick?`<div class="sheet">${lines.map(l=>`<p>${l}</p>`).join('')}</div>`:'';
+    const top=`<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*i/N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+    if(i===N){done[k]=(N-miss<0?0:N-miss)+'/'+N;save();app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="score">${Math.max(0,N-miss)}/${N}</div><p>${miss?'Slips cost you a point each. Go again; Q4 gives new numbers every time.':'Clean. That is full working.'}</p><button class="next" id="nx">${k==='q4'?'Another Kn (new numbers)':'Back to menu'}</button></div>`;document.getElementById('back').onclick=menu;document.getElementById('nx').onclick=()=>k==='q4'?run('q4',q4()):menu();return}
+    const s=P.steps[i],opts=shuf(s.o.map((o,j)=>[o,j===0]));
+    app.innerHTML=top+`<div class="card"><div class="fig">${P.fig}</div>${sheet}<div class="q">${s.part?`<span class="part">(${s.part})</span>`:''}${s.q}</div><div class="opts ${opts.length===2?'two':'long'}">${opts.map(([o,c])=>`<button data-c="${c?1:0}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+    document.getElementById('back').onclick=menu;
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const fb=document.getElementById('fb');
+      if(b.dataset.c==='1'){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Right. '+s.w;app.querySelectorAll('.opts button').forEach(z=>z.disabled=true);if(s.line)lines.push(s.line);setTimeout(()=>{i++;show()},1200)}
+      else{b.classList.add('wrong','shake');miss++;fb.className='fb no';fb.innerHTML='Not that. '+s.w}});
+  };show();
+}
+menu();
+}
+</script></body></html>

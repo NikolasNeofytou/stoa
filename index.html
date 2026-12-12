@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stoa · UNIC study tools</title>
+<link rel="icon" href="favicon.svg">
+<meta name="description" content="Free study tools for UNIC courses: tap-through drills and step-by-step animations.">
+<meta property="og:title" content="Stoa · UNIC study tools">
+<meta property="og:description" content="Tap-through drills and step-by-step animations, one course at a time.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Stoa (the porch where Athenians taught in public): the home of the study tools. Light only, minimal text: a card per course, the drawing carries it. */
+:root{color-scheme:light;--bg:#F3F1EA;--ink:#2A2420;--mut:#706A65;--one:#1F3D7A;--faint:#D9D4C8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Libre Caslon Text",Georgia,serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px 56px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 10px;border-bottom:3px double var(--ink)}
+.mast b{font:400 22px "Libre Caslon Display",Georgia,serif}.mast span{font-size:13px;color:var(--mut)}
+h1{font:400 clamp(40px,7vw,64px)/1.02 "Libre Caslon Display",Georgia,serif;margin:30px 0 26px;letter-spacing:-.01em}
+h1 em{color:var(--one)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+a.c{display:block;color:inherit;text-decoration:none;border:3px double var(--ink);padding:4px;background:var(--bg);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+a.c:hover{transform:translateY(-3px)}a.c:focus-visible{outline:2px solid var(--one);outline-offset:3px}
+a.c svg{display:block;width:100%;height:auto;border-bottom:1px solid var(--faint)}
+a.c div{padding:12px 12px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+a.c b{font:400 23px "Libre Caslon Display",Georgia,serif}
+a.c i{color:var(--one);font-size:15px;white-space:nowrap}
+.soon{border:3px double var(--faint);color:var(--mut);display:grid;place-items:center;min-height:200px;font-style:italic}
+.foot{color:var(--mut);font-size:13.5px;margin-top:34px;border-top:3px double var(--ink);padding-top:12px}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:1.3}svg .k{fill:none;stroke:var(--one);stroke-width:3;stroke-linecap:round}
+svg .d{fill:var(--ink)}svg .dk{fill:var(--one)}svg text{font:italic 15px "Libre Caslon Text",Georgia,serif;fill:var(--ink)}
+@media(prefers-reduced-motion:no-preference){svg .k{stroke-dasharray:1 1;stroke-dashoffset:1;animation:dr 1.6s .3s cubic-bezier(.45,0,.25,1) forwards}}
+@keyframes dr{to{stroke-dashoffset:0}}
+</style></head><body>
+<div class="wrap">
+<header class="mast"><b>Stoa</b><span>UNIC · study tools</span></header>
+<h1>Learn it by <em>doing</em> it.</h1>
+<div class="grid">
+ <a class="c" href="math-101/"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <path class="ln" d="M40 120L110 40L120 140L210 80L280 60L230 145L120 140M110 40L210 80M210 80L230 145"/>
+  <path class="k" pathLength="1" d="M40 120L120 140L210 80L280 60"/>
+  <circle class="dk" cx="40" cy="120" r="5"/><circle class="d" cx="110" cy="40" r="5"/><circle class="dk" cx="120" cy="140" r="5"/><circle class="dk" cx="210" cy="80" r="5"/><circle class="dk" cx="280" cy="60" r="5"/><circle class="d" cx="230" cy="145" r="5"/>
+  <text x="24" y="112">A</text><text x="288" y="52">F</text></svg>
+  <div><b>MATH-101</b><i>Discrete maths ›</i></div></a>
+ <a class="c" href="ece-100/hodos/"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <path class="ln" d="M60 78V50H128M152 50H260V84M60 92V120H260V96"/>
+  <path class="ln" d="M128 50L132 40L138 60L144 40L150 60L152 50"/>
+  <path class="ln" d="M44 78H76" style="stroke-width:2"/><path class="ln" d="M52 92H68" style="stroke-width:3.5"/>
+  <path class="ln" d="M244 84H276M244 96H276" style="stroke-width:2.2"/>
+  <path class="k" pathLength="1" d="M60 92V120H260V96"/>
+  <text x="134" y="30">R</text><text x="284" y="96">C</text><text x="24" y="92">V</text></svg>
+  <div><b>ECE-100</b><i>Circuits ›</i></div></a>
+ <div class="soon">More courses soon</div>
+</div>
+<p class="foot">Student-made. Check against the lecture notes.</p>
+</div></body></html>

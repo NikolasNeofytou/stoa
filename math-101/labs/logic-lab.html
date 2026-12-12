@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logic lab</title>
+<meta name="claude:search" content="A tap-through logic revision lab for a discrete maths midterm. Quick-fire questions on not, and, or and the conditional, then truth tables filled in one cell at a time with instant right or wrong feedback, a tautology check, an equivalence check and a marked exam-style table. Phone-friendly, like an answer sheet that fills itself in.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam's truth table answer sheet, filling itself in as you tap
+   PICTURE: the table itself, large, with the cell you are on and the cells it depends on lit
+   COLOUR and TYPE: stone paper, black ink, brick accent; green right, red wrong; Schibsted Grotesk
+   LAYOUT: one column: table, question, two big buttons, a line saying why */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;min-height:56px;cursor:pointer}
+.menu small{color:var(--mut);font-weight:400;display:block}
+.menu .done{color:var(--ok);font-weight:800;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:600 16px "Libre Caslon Text",Georgia,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.prop{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{font-weight:600;font-size:13px;line-height:1.2;vertical-align:bottom}
+td.v{font-weight:600;color:var(--mut)}
+td.use,th.use{background:var(--use)}
+td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+td.ok{color:var(--ink);font-weight:800}
+td.fix{color:var(--bad);font-weight:800}
+th.last,td.last{border-left:3px solid var(--ink)}
+.q{font-size:18px;font-weight:600;margin:14px 0 10px}
+.q .m{font-weight:400;color:var(--mut);font-size:15px;display:block;margin-top:4px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.3 "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer;text-align:center}
+.opts.long button{font-size:16px;text-align:left}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.rule{font-size:15px;color:var(--mut);margin:8px 0 0}
+.tog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.tog button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Libre Caslon Text",Georgia,system-ui,sans-serif;cursor:pointer}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.score{font-size:40px;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+@media(max-width:600px){table{font-size:14px}th{font-size:11px}th,td{padding:5px 3px}.tog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style><style>
+/* Plate theme (12 Dec 2026): Diakrita's Euler's plate (rag paper, iron-gall ink, one Prussian blue), set over the drill's own styles */
+body{font-family:"Libre Caslon Text",Georgia,serif}
+h1{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:"Libre Caslon Text",Georgia,serif!important}
+*{border-radius:0!important}
+.card{border:3px double var(--ink);background:var(--card)}
+.menu button,.opts button,.fb{border-radius:0}
+.menu button{border-color:var(--ink)}
+.opts button{border:1px solid var(--ink);transition:background-color .18s,color .18s,transform .12s}
+.opts button:active{transform:translateY(1px)}
+.opts button.right{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.bar{border-radius:0;height:4px}.bar i{background:var(--acc)}
+.top button{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .card svg line,.card svg path{transition:stroke .3s,stroke-width .3s}
+ .card svg circle,.card svg rect{transition:fill .3s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style><style>
+/* Light only, minimal text (12 Dec 2026): no dark theme; menus show titles only */
+:root,:root[data-theme=dark]{color-scheme:light}
+.sub,.facts,.menu small{display:none}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const T=b=>b?'T':'F';
+const app=document.getElementById('app');
+let done={};try{done=JSON.parse(localStorage.getItem('logiclab')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('logiclab',JSON.stringify(done))}catch(e){}};
+const rows3=[];for(const P of[1,0])for(const Q of[1,0])for(const R of[1,0])rows3.push({P,Q,R});
+const rows2=[];for(const P of[1,0])for(const Q of[1,0])rows2.push({P,Q});
+const OPS={not:(a)=>!a,and:(a,b)=>a&&b,or:(a,b)=>a||b,imp:(a,b)=>!a||b};
+function why(c,r,v,name){
+  const a=r[c.a],b=c.b?r[c.b]:null,A=name(c.a),B=c.b?name(c.b):'';
+  if(c.op==='not')return `${A} is ${T(a)}, so not flips it to ${T(v)}.`;
+  if(c.op==='and')return v?`Both ${A} and ${B} are T, so and gives T.`:`${!a?A:B} is F. and needs both T, so F.`;
+  if(c.op==='or')return v?`${a?A:B} is T. or needs at least one T, so T.`:`${A} and ${B} are both F, so or gives F.`;
+  return a&&!b?`Premise ${A} is T and conclusion ${B} is F. That is the only F row of ⇒.`:(!a?`Premise ${A} is F. A false premise always gives T.`:`Conclusion ${B} is T, so ⇒ gives T.`);
+}
+// table builder spec: vars, cols [{id,h,op,a,b,last}], rows, then checks
+const TABLES={
+ exam:{title:'Exam Q1 twin',sub:'Same shape as Q1 on the Midterm 2 practice paper (12 marks)',
+  prop:'A = [(not Q) ⇒ (P and R)] ⇒ [P or (Q and R)]',vars:['P','Q','R'],rows:rows3,
+  cols:[{id:'nQ',h:'not Q',op:'not',a:'Q'},{id:'PR',h:'P and R',op:'and',a:'P',b:'R'},{id:'L',h:'(not Q) ⇒ (P and R)',op:'imp',a:'nQ',b:'PR'},{id:'QR',h:'Q and R',op:'and',a:'Q',b:'R'},{id:'Rt',h:'P or (Q and R)',op:'or',a:'P',b:'QR'},{id:'A',h:'A',op:'imp',a:'L',b:'Rt',last:1}],
+  after:[]},
+ taut:{title:'Tautology, contradiction or neither?',sub:'Build it, then choose the closing sentence',
+  prop:'For simplicity, let S = [P and (P ⇒ Q)] ⇒ Q',vars:['P','Q'],rows:rows2,
+  cols:[{id:'PQ',h:'P ⇒ Q',op:'imp',a:'P',b:'Q'},{id:'M',h:'P and (P ⇒ Q)',op:'and',a:'P',b:'PQ'},{id:'S',h:'S',op:'imp',a:'M',b:'Q',last:1}],
+  after:[{q:'Look at the last column. Which closing sentence?',o:['Since all the truth values are true, we conclude that the proposition is a tautology.','Since all the truth values are false, we conclude that the proposition is a contradiction.','The last column has both T and F, so the proposition is neither a tautology nor a contradiction.'],c:0,w:'The S column is T T T T: every row is T, so it is a tautology.'}]},
+ eq:{title:'Logically equivalent?',sub:'Both propositions as the last two columns',
+  prop:'Determine if P ⇒ Q is logically equivalent to Q ⇒ P',vars:['P','Q'],rows:rows2,
+  cols:[{id:'X',h:'P ⇒ Q',op:'imp',a:'P',b:'Q',last:1},{id:'Y',h:'Q ⇒ P',op:'imp',a:'Q',b:'P'}],
+  after:[{q:'Compare the last two columns. Are they identical?',o:['Yes, identical: logically equivalent','No: not logically equivalent'],c:1,w:'P ⇒ Q is T F T T and Q ⇒ P is T T F T. They differ.'},
+         {q:'Which rows differ? (you must name them)',o:['Rows TF and FT','Row TT only','Row FF only'],c:0,w:'Row TF: T ⇒ F is F, but F ⇒ T is T. Row FT: the other way round.'}]},
+ eq3:{title:'Equivalent, 3 variables',sub:'Longer, same method',
+  prop:'Determine if (P and Q) ⇒ R is logically equivalent to P ⇒ (Q ⇒ R)',vars:['P','Q','R'],rows:rows3,
+  cols:[{id:'PQ',h:'P and Q',op:'and',a:'P',b:'Q'},{id:'QR',h:'Q ⇒ R',op:'imp',a:'Q',b:'R'},{id:'X',h:'(P and Q) ⇒ R',op:'imp',a:'PQ',b:'R',last:1},{id:'Y',h:'P ⇒ (Q ⇒ R)',op:'imp',a:'P',b:'QR'}],
+  after:[{q:'Compare the last two columns.',o:['Identical: logically equivalent','Different: not logically equivalent'],c:0,w:'Both are T F T T T T T T: only row TTF (P = T, Q = T, R = F) is F.'},
+         {q:'Which closing sentence?',o:['Since the last two columns are identical, the two propositions are logically equivalent.','Since all the truth values are true, the proposition is a tautology.'],c:0,w:'For equivalence, the lecturer’s sentence is about the last two columns being identical.'}]}
+};
+const QUICK=[
+ {q:'P ⇒ Q is false in exactly one row. Which?',o:['P = T, Q = F','P = F, Q = T','P = F, Q = F'],c:0,w:'Only premise T with conclusion F gives F.'},
+ {q:'P = F, Q = F. What is P ⇒ Q?',o:['T','F'],c:0,w:'False premise: always T.'},
+ {q:'P = F, Q = T. What is P ⇒ Q?',o:['T','F'],c:0,w:'False premise: always T.'},
+ {q:'P = T, Q = T. What is P or Q?',o:['T','F'],c:0,w:'or is inclusive: “either P or Q or both”.'},
+ {q:'P = T, Q = F. What is P and Q?',o:['T','F'],c:1,w:'and needs both T.'},
+ {q:'Premise F, conclusion T. What is premise ⇒ conclusion?',o:['T','F'],c:0,w:'False premise: T.'},
+ {q:'Premise T, conclusion F. What is premise ⇒ conclusion?',o:['T','F'],c:1,w:'The only F row.'},
+ {q:'Row order for P, Q, R. What is row 5?',o:['F T T','T F T','F F T'],c:0,w:'P changes slowest: TTT, TTF, TFT, TFF, then FTT. T comes before F.'},
+ {q:'Row order for P, Q, R. What is row 4?',o:['T F F','F T T','T F T'],c:0,w:'TTT, TTF, TFT, TFF.'},
+ {q:'For the column (not P) ⇒ (Q and R), which two columns do you read?',o:['not P and (Q and R)','P and Q','Q and R only'],c:0,w:'The premise is not P, the conclusion is Q and R. Read those two columns of the same row.'},
+ {q:'(not P) = T and (Q and R) = F. What is (not P) ⇒ (Q and R)?',o:['T','F'],c:1,w:'Premise T, conclusion F: the only F.'},
+ {q:'(not P) = F and (Q and R) = F. What is (not P) ⇒ (Q and R)?',o:['T','F'],c:0,w:'Premise F: always T. This is the trap row most people get wrong.'}
+];
+const PAPER={prop:'B = [(not P) ⇒ (Q or R)] ⇒ [Q and (P or R)]',cols:['not P','Q or R','(not P) ⇒ (Q or R)','P or R','Q and (P or R)','B']};
+PAPER.ans=rows3.map(r=>{const nP=!r.P,QR=r.Q||r.R,L=!nP||QR,PR=r.P||r.R,Rt=r.Q&&PR;return !L||Rt});
+
+function menu(){
+  const it=[['quick','Quick-fire rules','12 one-tap questions on ⇒, and, or, row order'],['exam','Exam Q1 twin','Fill the table cell by cell, 3 variables'],['taut','Tautology check','2 variables + closing sentence'],['eq','Equivalence check','P ⇒ Q against Q ⇒ P'],['eq3','Equivalence, 3 variables','(P and Q) ⇒ R against P ⇒ (Q ⇒ R)'],['paper','On paper, then mark it','Do it by hand, enter the last column']];
+  app.innerHTML=`<h1>Logic lab</h1><p class="sub">Truth tables, tautologies and logical equivalence (Q1 on the practice paper, 12 marks). One tap at a time; when you slip it tells you why.</p><div class="menu">${it.map(([k,a,b])=>`<button data-k="${k}"><span>${a}<small>${b}</small></span><span class="done">${done[k]?'✓ '+done[k]:''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='quick'?quick():k==='paper'?paper():table(k)});
+}
+function head(k,i,n){return `<div class="top"><button id="back">‹ Menu</button><div class="bar"><i style="width:${100*i/n}%"></i></div><span class="cnt">${i}/${n}</span></div>`}
+function bindBack(){document.getElementById('back').onclick=menu}
+
+function quick(){
+  let i=0,score=0;
+  const show=()=>{
+    if(i===QUICK.length){done.quick=`${score}/${QUICK.length}`;save();app.innerHTML=head('',i,i)+`<div class="card"><div class="score">${score}/${QUICK.length}</div><p>${score>=11?'Solid. Go build the exam table.':'Do it once more; the ⇒ rows are the ones that cost marks.'}</p><button class="next" id="nx">Back to menu</button></div>`;bindBack();document.getElementById('nx').onclick=menu;return}
+    const x=QUICK[i];let tried=false;
+    app.innerHTML=head('',i,QUICK.length)+`<div class="card"><div class="q">${x.q}</div><div class="opts ${x.o.length===2?'two':'long'}">${x.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;bindBack();
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,fb=document.getElementById('fb');
+      if(j===x.c){b.classList.add('right');if(!tried)score++;fb.className='fb ok';fb.textContent='Right. '+x.w;app.querySelectorAll('.opts button').forEach(z=>z.disabled=true);setTimeout(()=>{i++;show()},1100)}
+      else{tried=true;b.classList.add('wrong','shake');fb.className='fb no';fb.textContent='Not that. '+x.w}});
+  };show();
+}
+
+function table(k){
+  const S=TABLES[k],names={};S.vars.forEach(v=>names[v]=v);S.cols.forEach(c=>names[c.id]=c.h);
+  const name=id=>names[id];
+  const vals=S.rows.map(r=>{const o={...r};S.cols.forEach(c=>o[c.id]=OPS[c.op](o[c.a],c.b?o[c.b]:0)?1:0);return o});
+  const N=S.cols.length*S.rows.length;let ci=0,ri=0,miss=0,cells={},msg='',ok=null,stage='fill',ai=0;
+  const draw=()=>{
+    const col=S.cols[ci];
+    const th=S.vars.map(v=>`<th class="${stage==='fill'&&(col.a===v||col.b===v)?'use':''}">${v}</th>`).join('')+S.cols.map(c=>`<th class="${c.last?'last ':''}${stage==='fill'&&(col.a===c.id||col.b===c.id)?'use':''}">${c.h}</th>`).join('');
+    const tb=S.rows.map((r,y)=>'<tr>'+S.vars.map(v=>`<td class="v ${stage==='fill'&&y===ri&&(col.a===v||col.b===v)?'use':''}">${T(r[v])}</td>`).join('')+S.cols.map((c,x)=>{const key=x+','+y,cv=cells[key];let cl=c.last?'last ':'';if(stage==='fill'&&x===ci&&y===ri)cl+='cur ';else if(stage==='fill'&&y===ri&&(col.a===c.id||col.b===c.id))cl+='use ';if(cv)cl+=cv;return `<td class="${cl}">${cv?T(vals[y][c.id]):''}</td>`}).join('')+'</tr>').join('');
+    const done_=ci*S.rows.length+ri;
+    let lower;
+    if(stage==='fill'){const r=vals[ri];
+      lower=`<div class="q">Column “${col.h}”, row ${ri+1} (${S.vars.map(v=>T(r[v])).join(' ')})<span class="m">${col.op==='not'?'Read the lit column and flip it.':col.op==='imp'?'Premise = '+name(col.a)+', conclusion = '+name(col.b)+'. Only T ⇒ F is F.':'Read the two lit cells. '+(col.op==='and'?'and: both T.':'or: at least one T.')}</span></div><div class="opts two"><button data-v="1">T</button><button data-v="0">F</button></div><div class="fb ${ok===null?'':ok?'ok':'no'}" id="fb">${msg}</div>`;
+    }else if(stage==='ask'){const a=S.after[ai];lower=`<div class="q">${a.q}</div><div class="opts long">${a.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div>`}
+    else{lower=`<div class="fb ok">Done. ${miss===0?'No slips at all.':miss+' slip'+(miss>1?'s':'')+' (red cells). Look at those rows once more.'}</div>${k==='exam'?'<p class="rule">Final column: '+vals.map(v=>T(v.A)).join(' ')+'. Only row FTF is F: premise (not Q) ⇒ (P and R) is T there, but P or (Q and R) is F.</p>':''}<button class="next" id="nx">Back to menu</button>`}
+    app.innerHTML=head(k,stage==='fill'?done_:N,N)+`<div class="card"><p class="prop">${S.prop}</p><div class="scroll"><table><tr>${th}</tr>${tb}</table></div>${lower}</div>`;bindBack();
+    if(stage==='fill')app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,right=vals[ri][col.id];
+      if(v===right){cells[ci+','+ri]=cells[ci+','+ri]||'ok';ok=true;msg='✓ '+why(col,vals[ri],right,name);ri++;if(ri===S.rows.length){ri=0;ci++}if(ci===S.cols.length){stage=S.after.length?'ask':'end';if(stage==='end'){done[k]=miss===0?'clean':miss+' slips';save()}}draw()}
+      else{cells[ci+','+ri]='fix';miss++;ok=false;msg='✗ '+why(col,vals[ri],right,name);draw();document.querySelector('.cur')?.classList.add('shake')}});
+    if(stage==='ask'){const a=S.after[ai];app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,fb=document.getElementById('fb');
+      if(j===a.c){b.classList.add('right');fb.className='fb ok';fb.textContent='Right. '+a.w;app.querySelectorAll('.opts button').forEach(z=>z.disabled=true);setTimeout(()=>{ai++;if(ai===S.after.length){stage='end';done[k]=miss===0?'clean':miss+' slips';save()}draw()},1300)}
+      else{b.classList.add('wrong','shake');miss++;fb.className='fb no';fb.textContent='Not that. '+a.w}})}
+    if(stage==='end')document.getElementById('nx').onclick=menu;
+  };draw();
+}
+
+function paper(){
+  const pick=Array(8).fill(null);
+  const draw=(res)=>{
+    app.innerHTML=head('',0,1)+`<div class="card"><p class="prop">Complete the truth table for ${PAPER.prop}</p><p class="rule">On paper, exactly like an exam truth table: columns P | Q | R | ${PAPER.cols.join(' | ')}. No peeking. Then tap your last column (B) here.</p><div class="tog">${rows3.map((r,i)=>`<button data-i="${i}" class="${res?(pick[i]===PAPER.ans[i]?'right':'wrong'):''}" style="${res?(pick[i]===PAPER.ans[i]?'border-color:var(--ok)':'border-color:var(--bad)'):''}"><small>${T(r.P)}${T(r.Q)}${T(r.R)}</small>${pick[i]===null?'?':T(pick[i])}</button>`).join('')}</div><button class="next" id="mk">Mark it</button><div id="out"></div></div>`;bindBack();
+    app.querySelectorAll('.tog button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick[i]=pick[i]===null?true:pick[i]?false:null;draw()});
+    document.getElementById('mk').onclick=()=>{if(pick.includes(null)){document.getElementById('out').innerHTML='<div class="fb no">Fill all 8 cells first (tap to cycle ? → T → F).</div>';return}
+      const sc=pick.filter((p,i)=>p===PAPER.ans[i]).length;done.paper=sc+'/8';save();draw(true);
+      const full=rows3.map(r=>{const nP=!r.P,QR=r.Q||r.R,L=!nP||QR,PR=r.P||r.R,Rt=r.Q&&PR;return [r.P,r.Q,r.R,nP,QR,L,PR,Rt,!L||Rt].map(T)});
+      document.getElementById('out').innerHTML=`<div class="fb ${sc===8?'ok':'no'}">${sc}/8 in the last column. ${sc===8?'Full marks on the final column.':'Compare your intermediate columns with the key below, row by row.'}</div><div class="scroll"><table><tr><th>P</th><th>Q</th><th>R</th>${PAPER.cols.map((c,i)=>`<th class="${i===5?'last':''}">${c}</th>`).join('')}</tr>${full.map(r=>'<tr>'+r.map((x,i)=>`<td class="${i<3?'v':''} ${i===8?'last':''}">${x}</td>`).join('')+'</tr>').join('')}</table></div><p class="rule">Trap row FFF: not P is T and Q or R is F, so the left part is F. Then F ⇒ anything is T, so B = T.</p>`};
+  };draw();
+}
+menu();
+}
+</script></body></html>
