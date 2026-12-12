@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.45em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:46px;background:#F3F1EA;border-bottom:3px double #2A2420;color:#706A65;
+font:15px/1.3 "Libre Caslon Text",Georgia,serif;position:relative;z-index:50}
+#stoa-bar a{color:#1F3D7A;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{text-decoration:underline}#stoa-bar a:focus-visible{outline:2px solid #1F3D7A;outline-offset:2px}
+#stoa-bar b{font:400 19px "Libre Caslon Display",Georgia,serif;color:#2A2420}#stoa-bar span[aria-current]{color:#2A2420}
+#stoa-bar i{font-style:normal;color:#AEB9CA}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><meta name="description" content="Arrow diagrams, one-to-one and onto, a rational bijection, composition and pigeonhole, one tap at a time."><meta property="og:title" content="Functions · Stoa"><meta property="og:description" content="Arrow diagrams, one-to-one and onto, a rational bijection, composition and pigeonhole, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/functions-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functions lab</title>
+<meta name="claude:search" content="A tap-through functions lab: arrow diagrams, injective and surjective with proofs and counterexamples, a rational bijection and its inverse, composition, and the pigeonhole principle.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Euler's plate: rag paper #F3F1EA, iron-gall ink #2A2420, one Prussian blue #1F3D7A; Libre Caslon
+   LAYOUT: one column: figure, answer so far, question, big buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,serif;overflow-x:clip}
+button{font-family:"Libre Caslon Text",Georgia,serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font:400 34px/1.05 "Libre Caslon Display",Georgia,serif;letter-spacing:-.01em;margin:8px 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 16px/1.3 "Libre Caslon Text",Georgia,serif;min-height:56px;cursor:pointer}
+.menu .done{color:var(--ok);font-weight:700;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:700 16px "Libre Caslon Text",Georgia,serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:3px double var(--ink);padding:14px}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font-size:18px;font-weight:700;margin:14px 0 10px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 18px/1.3 "Libre Caslon Text",Georgia,serif;cursor:pointer;text-align:center;transition:background-color .18s,color .18s,transform .12s}
+.opts.long button{font-size:16px;font-weight:400;text-align:left}
+.opts button:active{transform:translateY(1px)}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));text-decoration:line-through;text-decoration-color:var(--bad)}
+.opts button.wrong::before{content:"✗ ";color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,serif;cursor:pointer}
+.score{font:400 44px/1 "Libre Caslon Display",Georgia,serif;margin-top:12px}
+.sheet{margin-top:6px;padding:8px 12px;font-size:17px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);padding:0 8px;font-weight:700;margin-right:6px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+table.t th{font-weight:700;font-size:13px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:700}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:"Libre Caslon Text",Georgia,serif}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Functions</span></nav><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/functions.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.22 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* Functions lab (MATH-101 chapter 3). Exercise types from the midterm-1 map: 8 is it a function, 9 injective /
+   surjective / invertible, 10 rational bijection, 11 composition; plus arrow diagrams, the rules and pigeonhole. */
+const QUICK_FN = () => ({ title: 'Rules', quick: true, fig: '', steps: [
+  { q: 'Injective (one-to-one) means…', o: ['$f(a_1)=f(a_2)\\Rightarrow a_1=a_2$', 'every $b$ in the codomain is hit', '$a_1=a_2\\Rightarrow f(a_1)=f(a_2)$'], w: 'No two inputs share an output.' },
+  { q: 'Surjective (onto) means…', o: ['every $b$ in the codomain is $f(a)$ for some $a$', 'no two inputs share an output', 'every $a$ has an image'], w: 'Nothing in the codomain is missed.' },
+  { q: '$f$ is invertible exactly when it is…', o: ['bijective', 'injective', 'surjective'], w: 'Injective and surjective, both.' },
+  { q: '$(f\\circ g)(x)=$', o: ['$f(g(x))$', '$g(f(x))$', '$f(x)\\,g(x)$'], w: '$g$ first, then $f$: read from the right.' },
+  { q: '$f(x)=x/2$ from $\\mathbb{Z}$ to $\\mathbb{Z}$ is…', o: ['not a function', 'a bijection', 'injective but not surjective'], w: '$f(3)=\\tfrac32\\notin\\mathbb{Z}$: the codomain is part of the function.' },
+  { q: '$f(x)=|x|$ on $\\mathbb{Z}$: injective?', o: ['No: $f(-1)=f(1)$', 'Yes', 'Only for $x\\ge0$, so yes'], w: 'Absolute value and the floor are almost never injective.' },
+  { q: '$f(x)=x^2$ from $\\mathbb{R}$ to $[0,\\infty)$: surjective?', o: ['Yes: $a=\\sqrt b$', 'No: $-1$ is never hit', 'No: $f(-2)=f(2)$'], w: 'Surjective depends on the codomain. $-1$ is not in $[0,\\infty)$.' },
+  { q: 'The range of $f$ is…', o: ['the set of outputs actually hit', 'the codomain', 'the domain'], w: 'Range $\\subseteq$ codomain. Equal exactly when $f$ is onto.' },
+  { q: 'Pigeonhole: $n+1$ pigeons in $n$ holes means…', o: ['some hole has at least $2$', 'every hole has at least $2$', 'some hole is empty'], w: 'If every hole had at most $1$, there would be at most $n$ pigeons.' },
+  { q: 'Generalised: $N$ objects in $k$ boxes, some box has at least…', o: ['$\\lceil N/k\\rceil$', '$\\lfloor N/k\\rfloor$', '$N-k$'], w: 'Round UP. $25$ in $12$ boxes: some box has $3$.' },
+] });
+
+/* ---- arrow diagrams ---- */
+const ARROWS = () => retry(() => {
+  const L = ['a', 'b', 'c', 'd', 'e'];
+  const diagrams = [];
+  // 1. not a function
+  { const A = [1, 2, 3], B = L.slice(0, 3); const m = A.map((x) => [x, pick(B)]); const x0 = pick(A);
+    const two = R(0, 1); let E = m.filter((e) => !(e[0] === x0 && !two));
+    if (two) { const other = B.find((y) => y !== m.find((e) => e[0] === x0)[1]); E.push([x0, other]); }
+    diagrams.push({ A, B, E, steps: [{ q: 'Is it a function?', o: [two ? `No: $${x0}$ has two arrows` : `No: $${x0}$ has no arrow`, 'Yes: every arrow lands in $B$', two ? 'Yes: every element of $A$ has an arrow' : 'Yes: no two arrows meet'], w: 'Each element of $A$ needs EXACTLY one arrow out.' }] }); }
+  // 2. injective, not surjective
+  { const A = [1, 2, 3], B = L.slice(0, 4); const im = shuffle(B).slice(0, 3); const E = A.map((x, i) => [x, im[i]]); const miss = B.find((y) => !im.includes(y));
+    diagrams.push({ A, B, E, steps: [
+      { q: 'Is it a function?', o: ['Yes', `No: $${miss}$ has no arrow in`], w: 'Every element of $A$ has exactly one arrow. Elements of $B$ may be missed.' },
+      { q: 'Injective?', o: ['Yes: no two arrows meet', 'No: $B$ is bigger than $A$'], w: 'Different inputs, different outputs.' },
+      { q: 'Surjective?', o: [`No: $${miss}$ is never hit`, 'Yes: every element of $A$ has an arrow'], w: 'Onto means every element of $B$ gets an arrow.' },
+      { q: 'Range:', o: [`$\\{${im.slice().sort().join(',')}\\}$`, `$\\{${B.join(',')}\\}$`, `$\\{${A.join(',')}\\}$`], w: 'The outputs actually hit, not the whole codomain.' }] }); }
+  // 3. surjective, not injective
+  { const A = [1, 2, 3, 4], B = L.slice(0, 3); const im = shuffle(B.concat([pick(B)])); const E = A.map((x, i) => [x, im[i]]);
+    const dup = B.find((y) => im.filter((z) => z === y).length === 2); const xs = A.filter((x, i) => im[i] === dup);
+    diagrams.push({ A, B, E, steps: [
+      { q: 'Injective?', o: [`No: $${xs[0]}$ and $${xs[1]}$ both go to $${dup}$`, 'Yes: every element of $B$ is hit'], w: 'Two inputs share an output.' },
+      { q: 'Surjective?', o: ['Yes: every element of $B$ is hit', `No: $${dup}$ is hit twice`], w: 'Onto only asks that nothing in $B$ is missed.' },
+      { q: 'Invertible?', o: ['No: not injective', 'Yes: it is onto'], w: 'Invertible needs bijective.' }] }); }
+  const steps = []; const owner = [];
+  diagrams.forEach((d, j) => d.steps.forEach((s) => { steps.push({ ...s, line: undefined }); owner.push(j); }));
+  const draw = (d) => {
+    const pos = {}; d.A.forEach((x, i) => (pos['A' + x] = [70, 30 + i * (150 / Math.max(d.A.length - 1, 1))])); d.B.forEach((y, i) => (pos['B' + y] = [200, 30 + i * (150 / Math.max(d.B.length - 1, 1))]));
+    let s = `<svg viewBox="0 0 270 210" role="img" aria-label="Arrow diagram from A to B"><defs><marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+    s += `<ellipse cx="70" cy="105" rx="34" ry="98" fill="none" stroke="var(--line)"/><ellipse cx="200" cy="105" rx="34" ry="98" fill="none" stroke="var(--line)"/><text x="22" y="18" font-style="italic" fill="var(--mut)">A</text><text x="240" y="18" font-style="italic" fill="var(--mut)">B</text>`;
+    for (const [x, y] of d.E) { const [x1, y1] = pos['A' + x], [x2, y2] = pos['B' + y]; s += `<path d="M${x1 + 13} ${y1}L${x2 - 14} ${y2}" stroke="var(--acc)" stroke-width="2" marker-end="url(#ahf)"/>`; }
+    for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="11" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="${id[0] === 'B' ? 'italic' : 'normal'}">${id.slice(1)}</text>`;
+    return s + '</svg>';
+  };
+  const fig = (k) => { const j = owner[Math.min(k, steps.length - 1)]; return `<p class="prop">Diagram ${j + 1} of 3</p>` + draw(diagrams[j]); };
+  return { title: 'Arrow diagrams', again: true, fig, steps };
+});
+
+/* ---- injective / surjective for a formula ---- */
+const FUNS = [
+  { f: 'f(x)=3x+1', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [1, 'Yes: $3a_1+1=3a_2+1\\Rightarrow a_1=a_2$', 'No: $f(0)=f(1)$'], S: [0, 'No: $3x+1=2$ gives $x=\\tfrac13\\notin\\mathbb{Z}$, so $2$ is never hit', 'Yes: for $b$ take $a=\\tfrac{b-1}{3}$'] },
+  { f: 'f(x)=3x+1', d: '\\mathbb{R}\\to\\mathbb{R}', I: [1, 'Yes: $3a_1+1=3a_2+1\\Rightarrow a_1=a_2$', 'No: $f(-1)=f(1)$'], S: [1, 'Yes: for $b\\in\\mathbb{R}$, $a=\\tfrac{b-1}{3}\\in\\mathbb{R}$ gives $f(a)=b$', 'No: $3x+1=2$ gives $x=\\tfrac13$'] },
+  { f: 'f(x)=x^2', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [0, 'No: $f(-1)=1=f(1)$ but $-1\\ne1$', 'Yes: $a_1^2=a_2^2\\Rightarrow a_1=a_2$'], S: [0, 'No: $2$ is not the square of an integer', 'Yes: $b=(\\sqrt b)^2$'] },
+  { f: 'f(x)=x^2', d: '\\mathbb{R}\\to[0,\\infty)', I: [0, 'No: $f(-2)=4=f(2)$ but $-2\\ne2$', 'Yes: $a_1^2=a_2^2\\Rightarrow a_1=a_2$'], S: [1, 'Yes: for $b\\ge0$ take $a=\\sqrt b$', 'No: $-1$ is never hit'] },
+  { f: 'f(x)=|x|', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [0, 'No: $f(-1)=1=f(1)$', 'Yes: $|a_1|=|a_2|\\Rightarrow a_1=a_2$'], S: [0, 'No: $-1$ is never hit', 'Yes: for $b$ take $a=b$'] },
+  { f: 'f(x)=\\lfloor x/2\\rfloor', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [0, 'No: $f(0)=0=f(1)$', 'Yes: halving is one-to-one'], S: [1, 'Yes: for $b$ take $a=2b$, $\\lfloor 2b/2\\rfloor=b$', 'No: $\\tfrac12$ is never hit'] },
+  { f: 'f(x)=2x', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [1, 'Yes: $2a_1=2a_2\\Rightarrow a_1=a_2$', 'No: $f(-1)=-f(1)$'], S: [0, 'No: $2x=1$ gives $x=\\tfrac12\\notin\\mathbb{Z}$', 'Yes: for $b$ take $a=b/2$'] },
+  { f: 'f(x)=x^3', d: '\\mathbb{R}\\to\\mathbb{R}', I: [1, 'Yes: $a_1^3=a_2^3\\Rightarrow a_1=a_2$', 'No: $f(-1)=-1$'], S: [1, 'Yes: for $b$ take $a=\\sqrt[3]{b}$', 'No: negative $b$ are never hit'] },
+  { f: 'f(x)=\\begin{cases}x+1,&x\\ge0\\\\-x,&x\\lt 0\\end{cases}', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [0, 'No: $f(0)=1=f(-1)$', 'Yes: each piece is injective'], S: [0, 'No: $0$ is never hit ($x+1=0$ needs $x=-1$, $-x=0$ needs $x=0$)', 'Yes: the two pieces cover everything'] },
+  { f: 'f(x)=\\begin{cases}2x,&x\\ge0\\\\-2x-1,&x\\lt 0\\end{cases}', d: '\\mathbb{Z}\\to\\mathbb{Z}', I: [1, 'Yes: each piece is injective and the ranges (even, odd) do not overlap', 'No: $f(0)=f(-1)$'], S: [0, 'No: $-1$ is never hit, every value is $\\ge0$', 'Yes: evens and odds are all hit'] },
+];
+const INJSURJ = () => {
+  const X = pick(FUNS);
+  const inv = X.I[0] && X.S[0];
+  const steps = [
+    { q: 'Injective?', o: [X.I[1], X.I[2]], w: X.I[0] ? 'Suppose $f(a_1)=f(a_2)$ and reach $a_1=a_2$: a general proof, not examples.' : 'One counterexample is enough: two inputs, one output.', line: `<b>Injective:</b> ${X.I[1]}.` },
+    { q: 'Surjective?', o: [X.S[1], X.S[2]], w: X.S[0] ? 'Let $b$ be in the codomain, solve for $a$, and check $a$ is in the domain.' : 'Name one element of the codomain that is never hit, and say why.', line: `<b>Surjective:</b> ${X.S[1]}.` },
+    { q: 'Invertible?', o: inv ? ['Yes: bijective', 'No: a formula with $x$ cannot be inverted'] : [`No: not ${X.I[0] ? 'surjective' : 'injective'}`, X.I[0] ? 'Yes: it is injective' : 'Yes: it is a function'], w: 'Invertible exactly when bijective.', line: `<b>Invertible:</b> ${inv ? 'yes' : 'no'}.` },
+  ];
+  return { title: 'One-to-one, onto', again: true, fig: `<p class="prop">$$${X.f},\\quad ${X.d}$$</p>`, steps };
+};
+
+/* ---- rational bijection ---- */
+const lin = (a, b, v) => { let s = a === 0 ? '' : a === 1 ? v : a === -1 ? '-' + v : a + v; if (b) s += (s ? (b > 0 ? '+' : '-') : b < 0 ? '-' : '') + Math.abs(b); return s || '0'; };
+const RATIONAL = () => retry(() => {
+  const p = R(1, 5), q = R(-9, 12), r = R(1, 3), s = pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+  const K = p * s - q * r;
+  if (!K || !q || gcd(gcd(p, q), gcd(r, s)) !== 1) return null;
+  const a0 = frac(-s, r), b0 = frac(p, r);
+  const F = (v) => `\\dfrac{${lin(p, q, v)}}{${lin(r, s, v)}}`;
+  const steps = [
+    { part: 'a', q: 'Suppose $f(a_1)=f(a_2)$. Cross-multiply:', o: [`$(${lin(p, q, 'a_1')})(${lin(r, s, 'a_2')})=(${lin(p, q, 'a_2')})(${lin(r, s, 'a_1')})$`, `$(${lin(p, q, 'a_1')})(${lin(r, s, 'a_1')})=(${lin(p, q, 'a_2')})(${lin(r, s, 'a_2')})$`, `$${lin(p, q, 'a_1')}=${lin(p, q, 'a_2')}$`], w: 'Each numerator times the OTHER denominator.', line: `$f(a_1)=f(a_2)\\Rightarrow(${lin(p, q, 'a_1')})(${lin(r, s, 'a_2')})=(${lin(p, q, 'a_2')})(${lin(r, s, 'a_1')})$` },
+    { part: 'a', q: 'Expand. The $a_1a_2$ terms and the constants cancel, leaving:', o: [`$${K}a_1=${K}a_2$`, `$${p * s + q * r}a_1=${p * s + q * r}a_2$`, `$${2 * p * r}a_1a_2=0$`], w: `$${p * s}a_1+${q * r === 0 ? 0 : '(' + q * r + ')'}a_2$ on the left against $${p * s}a_2+(${q * r})a_1$ on the right: $(${p * s}-(${q * r}))a_1=(${p * s}-(${q * r}))a_2$.`, line: `$\\Rightarrow ${K}a_1=${K}a_2\\Rightarrow a_1=a_2$. <b>Injective.</b>` },
+    { part: 'b', q: `Let $b\\in B$. Solve $b=${F('a')}$ for $a$:`, o: [`$a=\\dfrac{${lin(-s, q, 'b')}}{${lin(r, -p, 'b')}}$`, `$a=\\dfrac{${lin(s, -q, 'b')}}{${lin(r, -p, 'b')}}$`, `$a=\\dfrac{${lin(r, s, 'b')}}{${lin(p, q, 'b')}}$`], w: `$b(${lin(r, s, 'a')})=${lin(p, q, 'a')}$, so $a(${lin(r, -p, 'b')})=${lin(-s, q, 'b')}$.`, line: `$b(${lin(r, s, 'a')})=${lin(p, q, 'a')}\\Rightarrow a=\\dfrac{${lin(-s, q, 'b')}}{${lin(r, -p, 'b')}}$` },
+    { part: 'b', q: 'Why can you divide?', o: [`$b\\ne${b0}$, so $${lin(r, -p, 'b')}\\ne0$`, `$b\\ne${a0}$`, '$b\\ne0$'], w: `$${b0}$ is exactly the value left out of $B$.`, line: `Defined, since $b\\ne${b0}$.` },
+    { part: 'b', q: `Why is $a\\ne${a0}$?`, o: [`It would give $${r * q}=${p * s}$, which is false`, 'Because $b\\in B$, nothing to check', 'It would give $b=0$'], w: `Put $a=${a0}$ and simplify: the $b$ terms cancel and leave $rq=ps$, false since $ps-qr=${K}\\ne0$.`, line: `$a=${a0}$ would give $${r * q}=${p * s}$, false. So $a\\in A$ and $f(a)=b$. <b>Surjective.</b>` },
+    { part: 'c', q: '$f^{-1}(x)=$', o: [`$\\dfrac{${lin(-s, q, 'x')}}{${lin(r, -p, 'x')}}$`, `$${F('x').replace('\\dfrac{' + lin(p, q, 'x') + '}{' + lin(r, s, 'x') + '}', '\\dfrac{' + lin(r, s, 'x') + '}{' + lin(p, q, 'x') + '}')}$`, `$\\dfrac{${lin(s, -q, 'x')}}{${lin(r, -p, 'x')}}$`], w: 'The formula from (b), with $b$ written as $x$. Not $1/f$.', line: `$f^{-1}(x)=\\dfrac{${lin(-s, q, 'x')}}{${lin(r, -p, 'x')}}$` },
+    { part: 'd', q: 'Domain and range of $f^{-1}$:', o: [`domain $x\\ne${b0}$, range $y\\ne${a0}$`, `domain $x\\ne${a0}$, range $y\\ne${b0}$`, 'domain and range $\\mathbb{R}$'], w: '$f^{-1}:B\\to A$. They swap.', line: `Domain of $f^{-1}$: $B=\\{x\\ne${b0}\\}$. Range: $A=\\{y\\ne${a0}\\}$.` },
+    { part: 'e', q: `Check: $f(0)=${frac(q, s)}$. Then $f^{-1}(${frac(q, s)})=$`, o: ['$0$', `$${frac(s, q)}$`, `$${frac(-q, s)}$`], w: 'Undoing $f$ gives back the input.', line: `Check: $f(0)=${frac(q, s)}$ and $f^{-1}(${frac(q, s)})=0$ ✓` },
+  ];
+  for (const st of steps) if (new Set(st.o).size !== st.o.length) return null;
+  return { title: 'Rational bijection', again: true, fig: `<p class="prop">$A=\\{x\\in\\mathbb{R}:x\\ne${a0}\\}$, $B=\\{x\\in\\mathbb{R}:x\\ne${b0}\\}$, $$f:A\\to B,\\quad f(x)=${F('x')}.$$</p>`, steps };
+});
+
+/* ---- composition ---- */
+const COMPOSE = () => retry(() => {
+  const a = R(2, 5), b = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), c = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+  const poly = (A2, A1, A0) => { let s = ''; const t = (k, v) => { if (!k) return; const sign = k < 0 ? '-' : s ? '+' : ''; const m = Math.abs(k); s += sign + (v && m === 1 ? '' : m) + v; }; t(A2, 'x^2'); t(A1, 'x'); t(A0, ''); return s || '0'; };
+  const fg = [a, 0, a * c + b], gf = [a * a, 2 * a * b, b * b + c];
+  const fg1 = a * (1 + c) + b, gf1 = (a + b) * (a + b) + c;
+  if (fg1 === gf1) return null;
+  const steps = [
+    { q: '$(f\\circ g)(x)$ means…', o: ['$f(g(x))$', '$g(f(x))$', '$f(x)\\cdot g(x)$'], w: '$g$ first: put all of $g(x)$ into $f$.' },
+    { q: '$(f\\circ g)(x)=$', o: [`$${poly(...fg)}$`, `$${poly(...gf)}$`, `$${poly(a, 0, c + b)}$`], w: `$f(x^2${c > 0 ? '+' : ''}${c})=${a}(x^2${c > 0 ? '+' : ''}${c})${b > 0 ? '+' : ''}${b}$.`, line: `$(f\\circ g)(x)=${a}(x^2${c > 0 ? '+' : ''}${c})${b > 0 ? '+' : ''}${b}=${poly(...fg)}$` },
+    { q: '$(g\\circ f)(x)=$', o: [`$${poly(...gf)}$`, `$${poly(a * a, 0, b * b + c)}$`, `$${poly(...fg)}$`], w: `$(${lin(a, b, 'x')})^2${c > 0 ? '+' : ''}${c}$. Do not forget the middle term $2\\cdot${a}x\\cdot${b < 0 ? '(' + b + ')' : b}$.`, line: `$(g\\circ f)(x)=(${lin(a, b, 'x')})^2${c > 0 ? '+' : ''}${c}=${poly(...gf)}$` },
+    { q: '$(f\\circ g)(1)$ and $(g\\circ f)(1)$:', o: [`$${fg1}$ and $${gf1}$`, `$${gf1}$ and $${fg1}$`, `both $${fg1}$`], w: 'Put $x=1$ into each line above.', line: `$(f\\circ g)(1)=${fg1}\\ne${gf1}=(g\\circ f)(1)$, so $f\\circ g\\ne g\\circ f$.` },
+  ];
+  for (const st of steps) if (new Set(st.o).size !== st.o.length) return null;
+  return { title: 'Composition', again: true, fig: `<p class="prop">$f(x)=${lin(a, b, 'x')}$, $g(x)=x^2${c > 0 ? '+' : ''}${c}$.</p>`, steps };
+});
+
+/* ---- pigeonhole ---- */
+const PIGEON = () => retry(() => {
+  const t = R(0, 2);
+  if (t === 0) {
+    const k = R(3, 7);
+    return { title: 'Pigeonhole', again: true, fig: `<p class="prop">A drawer has socks in $${k}$ colours. How many socks must you take, in the dark, to be sure of two of the same colour?</p>`, steps: [
+      { q: 'The holes are…', o: ['the colours', 'the socks', 'the pairs'], w: 'Socks (pigeons) go into colours (holes).' },
+      { q: 'How many holes?', o: [`$${k}$`, `$${k + 1}$`, `$${2 * k}$`], w: `One hole per colour.` },
+      { q: 'Socks needed:', o: [`$${k + 1}$`, `$${k}$`, `$${2 * k}$`], w: `$${k}$ socks could all be different colours. One more must repeat a colour.`, line: `<b>$${k + 1}$ socks</b>: $${k + 1}$ pigeons, $${k}$ holes.` },
+    ] };
+  }
+  if (t === 1) {
+    const N = R(25, 99); if (N % 12 === 0) return null; const c = Math.ceil(N / 12);
+    return { title: 'Pigeonhole', again: true, fig: `<p class="prop">A class has $${N}$ students. At least how many must share a birth month?</p>`, steps: [
+      { q: 'The holes are…', o: ['the $12$ months', 'the students', 'the days of the year'], w: 'Students go into months.' },
+      { q: `$\\lceil ${N}/12\\rceil=$`, o: [`$${c}$`, `$${c - 1}$`, `$${N - 12}$`], w: `$${N}/12=${(N / 12).toFixed(2)}$, rounded UP.`, line: `$\\lceil ${N}/12\\rceil=${c}$` },
+      { q: 'So…', o: [`some month has at least $${c}$ students`, `every month has at least $${c}$ students`, `some month has exactly $${c - 1}$ students`], w: `If every month had at most $${c - 1}$, there would be at most $${12 * (c - 1)}<${N}$ students.`, line: `<b>Some month has at least $${c}$ students.</b>` },
+    ] };
+  }
+  const n = R(4, 11);
+  return { title: 'Pigeonhole', again: true, fig: `<p class="prop">How many integers must you pick to be sure two of them leave the same remainder when divided by $${n}$?</p>`, steps: [
+    { q: 'The holes are…', o: ['the possible remainders', 'the integers', 'the multiples of ' + n], w: 'Each integer goes into its remainder.' },
+    { q: 'Possible remainders:', o: [`$0,1,\\dots,${n - 1}$: $${n}$ of them`, `$1,\\dots,${n}$: $${n}$ of them`, `$0,\\dots,${n}$: $${n + 1}$ of them`], w: `Dividing by $${n}$ leaves $0$ up to $${n - 1}$.` },
+    { q: 'Integers needed:', o: [`$${n + 1}$`, `$${n}$`, `$${n - 1}$`], w: `$${n}$ integers could all have different remainders.`, line: `<b>$${n + 1}$ integers</b>: $${n + 1}$ pigeons, $${n}$ remainders.` },
+  ] };
+});
+
+const LAB = { key: 'fnlab', title: 'Functions', acts: [
+  ['rules', 'Rules', QUICK_FN],
+  ['arrows', 'Arrow diagrams', ARROWS],
+  ['injsurj', 'One-to-one, onto', INJSURJ],
+  ['rational', 'Rational bijection', RATIONAL],
+  ['compose', 'Composition', COMPOSE],
+  ['pigeon', 'Pigeonhole', PIGEON],
+] };
+
+/* Stoa lab engine: one decision per screen, each right tap writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]]}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right tap).
+   step: {part?, q, o:[correct, ...wrong], w, line?}. Options are shuffled; o[0] is the right one. */
+{
+const app = document.getElementById('app');
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+
+function menu() {
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="menu">${LAB.acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function start(id) {
+  const a = LAB.acts.find((x) => x[0] === id);
+  if (!a) return menu();
+  history.replaceState(null, '', '#' + id);
+  run(id, a[2]());
+}
+function run(id, P) {
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+  const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save();
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      document.getElementById('back').onclick = menu;
+      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const s = P.steps[i]; slipped = false;
+    const opts = shuf(s.o.map((o, j) => [o, j === 0]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') {
+        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + s.w;
+        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
+        if (s.line) lines.push(s.line);
+        if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+        setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1250);
+      } else {
+        b.classList.add('wrong', 'shake'); b.disabled = true;
+        if (!slipped) { slips++; slipped = true; }
+        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + s.w;
+      }
+    }));
+  };
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+}
+
+</script></body></html>

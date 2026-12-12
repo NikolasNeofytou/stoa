@@ -12,6 +12,9 @@ SITE = "https://nikolasneofytou.github.io/stoa/"
 
 # path -> (trail of (name, href relative to the page), page title, description)
 PAGES = {
+    "math-101/labs/sets-lab.html": ([("MATH-101", "../")], "Sets", "Set expressions on a Venn diagram, inclusion-exclusion, expressing sets and set laws, one tap at a time."),
+    "math-101/labs/relations-lab.html": ([("MATH-101", "../")], "Relations", "Relations as pairs, matrix and digraph; properties, closures and Hasse diagrams, one tap at a time."),
+    "math-101/labs/functions-lab.html": ([("MATH-101", "../")], "Functions", "Arrow diagrams, one-to-one and onto, a rational bijection, composition and pigeonhole, one tap at a time."),
     "math-101/labs/logic-lab.html": ([("MATH-101", "../")], "Logic", "Truth tables, tautologies and equivalence, one tap at a time."),
     "math-101/labs/proofs-lab.html": ([("MATH-101", "../")], "Induction and Euclid", "Induction proofs and Euclid's algorithm, one tap at a time."),
     "math-101/labs/direct-contradiction-lab.html": ([("MATH-101", "../")], "Direct proof and contradiction", "Direct proofs and proof by contradiction, in the notes' phrasing."),

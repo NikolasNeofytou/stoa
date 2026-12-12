@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.45em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:46px;background:#F3F1EA;border-bottom:3px double #2A2420;color:#706A65;
+font:15px/1.3 "Libre Caslon Text",Georgia,serif;position:relative;z-index:50}
+#stoa-bar a{color:#1F3D7A;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{text-decoration:underline}#stoa-bar a:focus-visible{outline:2px solid #1F3D7A;outline-offset:2px}
+#stoa-bar b{font:400 19px "Libre Caslon Display",Georgia,serif;color:#2A2420}#stoa-bar span[aria-current]{color:#2A2420}
+#stoa-bar i{font-style:normal;color:#AEB9CA}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><meta name="description" content="Set expressions on a Venn diagram, inclusion-exclusion, expressing sets and set laws, one tap at a time."><meta property="og:title" content="Sets · Stoa"><meta property="og:description" content="Set expressions on a Venn diagram, inclusion-exclusion, expressing sets and set laws, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/sets-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sets lab</title>
+<meta name="claude:search" content="A tap-through sets lab: set expressions read off a Venn diagram, three-set inclusion-exclusion filled region by region, expressing sets with operations, and set identities proved law by law.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Euler's plate: rag paper #F3F1EA, iron-gall ink #2A2420, one Prussian blue #1F3D7A; Libre Caslon
+   LAYOUT: one column: figure, answer so far, question, big buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#F3F1EA;--card:#FBFAF6;--ink:#2A2420;--mut:#706A65;--acc:#1F3D7A;--ok:#2F6B3A;--bad:#9E3324;--line:#D9D4C8;--use:#E4E8F0;--cur:#AEB9CA}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,serif;overflow-x:clip}
+button{font-family:"Libre Caslon Text",Georgia,serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+h1{font:400 34px/1.05 "Libre Caslon Display",Georgia,serif;letter-spacing:-.01em;margin:8px 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 16px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 16px/1.3 "Libre Caslon Text",Georgia,serif;min-height:56px;cursor:pointer}
+.menu .done{color:var(--ok);font-weight:700;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top button{border:0;background:none;color:var(--acc);font:700 16px "Libre Caslon Text",Georgia,serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:3px double var(--ink);padding:14px}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font-size:18px;font-weight:700;margin:14px 0 10px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;padding:10px 14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 18px/1.3 "Libre Caslon Text",Georgia,serif;cursor:pointer;text-align:center;transition:background-color .18s,color .18s,transform .12s}
+.opts.long button{font-size:16px;font-weight:400;text-align:left}
+.opts button:active{transform:translateY(1px)}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));text-decoration:line-through;text-decoration-color:var(--bad)}
+.opts button.wrong::before{content:"✗ ";color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;font-size:16px;min-height:24px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb:empty{display:none}
+.next{margin-top:12px;width:100%;min-height:52px;border:0;background:var(--acc);color:#fff;font:700 17px "Libre Caslon Text",Georgia,serif;cursor:pointer}
+.score{font:400 44px/1 "Libre Caslon Display",Georgia,serif;margin-top:12px}
+.sheet{margin-top:6px;padding:8px 12px;font-size:17px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:var(--bg);padding:0 8px;font-weight:700;margin-right:6px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+table.t th{font-weight:700;font-size:13px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:700}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:"Libre Caslon Text",Georgia,serif}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .42s cubic-bezier(.2,.8,.2,1)}
+ .fb:not(:empty){animation:fbin .36s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+}
+@keyframes pr{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Sets</span></nav><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/sets.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.22 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* Sets lab (MATH-101 chapter 1). Exercise types from the midterm-1 map: 1 set expressions, 2 express a set,
+   3 inclusion–exclusion, 12 set laws; plus the rules. */
+const QUICK_SETS = () => ({ title: 'Rules', quick: true, fig: '', steps: [
+  { q: '$x\\in A\\cup B$ means $x$ is…', o: ['in $A$ or in $B$ (or both)', 'in both $A$ and $B$', 'in exactly one of them'], w: '$\\cup$ is “or”, and it includes both.' },
+  { q: '$x\\in A-B$ means $x$ is…', o: ['in $A$ and not in $B$', 'in $B$ and not in $A$', 'in both'], w: 'Start in $A$, then throw out what is in $B$.' },
+  { q: '$A\\triangle B$ is…', o: ['what is in exactly one of $A$, $B$', 'what is in both', 'what is in neither'], w: '$A\\triangle B=(A-B)\\cup(B-A)$.' },
+  { q: '“$A$ or $C$ but not both” is…', o: ['$A\\triangle C$', '$A\\cup C$', '$A\\cap C$'], w: '“But not both” throws out the overlap: symmetric difference.' },
+  { q: 'In this course $\\mathbb{N}$ is…', o: ['$\\{1,2,3,\\dots\\}$', '$\\{0,1,2,\\dots\\}$', 'all integers'], w: 'The notes start $\\mathbb{N}$ at $1$. So in $\\mathbb{N}$, the complement of the evens is the odds.' },
+  { q: '$|A|=3$. Then $|\\mathcal{P}(A)|=$', o: ['$8$', '$6$', '$9$'], w: 'Each element is in or out of a subset: $2^3=8$.' },
+  { q: '$|A|=3$, $|B|=4$. Then $|A\\times B|=$', o: ['$12$', '$7$', '$64$'], w: 'One pair for each first element and each second element: $3\\cdot4$.' },
+  { q: '$(A\\cup B)^c=$', o: ['$A^c\\cap B^c$', '$A^c\\cup B^c$', '$A\\cap B$'], w: 'De Morgan: the complement swaps $\\cup$ and $\\cap$.' },
+  { q: '$A-B$ written with $\\cap$:', o: ['$A\\cap B^c$', '$A^c\\cap B$', '$A\\cup B^c$'], w: 'In $A$ and in the complement of $B$.' },
+  { q: '$\\varnothing$ and $\\{\\varnothing\\}$:', o: ['$\\{\\varnothing\\}$ has one element', 'they are the same set', 'both have no elements'], w: '$\\{\\varnothing\\}$ is a box holding an empty box.' },
+  { q: 'With characteristic vectors, $\\cap$ is bit by bit…', o: ['AND', 'OR', 'XOR'], w: 'In both sets: both bits $1$. $\\cup$ is OR, $\\triangle$ is XOR.' },
+] });
+
+/* region of x for sets a,b,c */
+const regionOf = (x, a, b, c) => (a.includes(x) ? 'A' : '') + (b.includes(x) ? 'B' : '') + (c.includes(x) ? 'C' : '') || 'out';
+const EXPR = () => retry(() => {
+  const U = range(1, 12);
+  const A = sample(U, R(5, 6)), B = sample(U, R(5, 6)), C = sample(U, R(4, 6));
+  const Ac = S.d(U, A), AuB = S.u(A, B), AuBc = S.d(U, AuB);
+  const labels = {}; for (const x of U) { const k = regionOf(x, A, B, C); labels[k] = labels[k] ? labels[k] + ',' + x : '' + x; }
+  if (Object.values(labels).some((t) => t.length > 9)) return null; // keep regions readable
+  const reg = (set) => [...new Set(set.map((x) => regionOf(x, A, B, C)))];
+  const items = [
+    ['a', 'B\\cup C', S.u(B, C), [S.i(B, C), S.x(B, C)], 'Everything in $B$, then add what $C$ has that $B$ does not.'],
+    ['b', 'A\\cap B', S.i(A, B), [S.u(A, B), S.d(A, B)], 'Only what appears in both lists.'],
+    ['c', 'A^c', Ac, [S.d(U, B), A, S.d(U, C)], '$A^c=U-A$: every number from $1$ to $12$ that is not in $A$.'],
+    ['d', 'A-C', S.d(A, C), [S.d(C, A), S.i(A, C)], 'Start from $A$, cross out what is also in $C$.'],
+    ['e', 'B\\triangle C', S.x(B, C), [S.u(B, C), S.i(B, C)], 'In exactly one of $B$, $C$: the union without the overlap.'],
+    ['f', '(A\\cup B)^c', AuBc, [S.u(S.d(U, A), S.d(U, B)), AuB, Ac], 'Brackets first: $A\\cup B$, then everything in $U$ outside it.'],
+    ['f', '(A\\cup B)^c\\cap C', S.i(AuBc, C), [S.u(AuBc, C), S.d(C, AuBc), S.i(Ac, C)], 'Keep from the last line only what is also in $C$.'],
+  ];
+  const steps = [];
+  for (const [part, e, right, wrongs, why] of items) {
+    const o = opts(right, wrongs, 3, (v) => v.join(','));
+    if (!o || o.length < 3) return null;
+    steps.push({ part, q: `$${e}=$`, o: o.map(set$), w: why, line: `$${e}=${setTeX(right)}$`, reg: reg(right) });
+  }
+  const fig = (k) => `<p class="prop">$U=\\{1,\\dots,12\\}$, $A=${setTeX(A)}$, $B=${setTeX(B)}$, $C=${setTeX(C)}$.</p>` + venn({ labels, shade: k > 0 ? steps[k - 1].reg : [] });
+  return { title: 'Set expressions', again: true, fig, steps };
+});
+
+const INCEX = () => retry(() => {
+  const ctx = pick([
+    ['students', 'Art', 'Biology', 'Chemistry', 'take'],
+    ['people', 'tea', 'coffee', 'juice', 'drink'],
+    ['students', 'French', 'German', 'Spanish', 'speak'],
+  ]);
+  const g = { ABC: R(1, 6), AB: R(2, 9), AC: R(2, 9), BC: R(2, 9), A: R(3, 15), B: R(3, 15), C: R(3, 15), out: R(2, 18) };
+  const nA = g.A + g.AB + g.AC + g.ABC, nB = g.B + g.AB + g.BC + g.ABC, nC = g.C + g.AC + g.BC + g.ABC;
+  const nAB = g.AB + g.ABC, nAC = g.AC + g.ABC, nBC = g.BC + g.ABC;
+  const uni = g.A + g.B + g.C + g.AB + g.AC + g.BC + g.ABC, T = uni + g.out;
+  const [who, a, b, c, verb] = ctx;
+  const [La, Lb, Lc] = [a[0].toUpperCase(), b[0].toUpperCase(), c[0].toUpperCase()];
+  const num = (v) => `$${v}$`;
+  const items = [
+    ['ABC', 'Centre: in all three', g.ABC, [nAB, nAB + nAC + nBC], `Given directly: $|${La}\\cap ${Lb}\\cap ${Lc}|$. Always fill the centre first.`],
+    ['AB', `$${La}$ and $${Lb}$ only`, g.AB, [nAB, nAB - 2 * g.ABC, nAB + g.ABC], `$|${La}\\cap ${Lb}|-\\text{centre}=${nAB}-${g.ABC}$.`],
+    ['AC', `$${La}$ and $${Lc}$ only`, g.AC, [nAC, nAC - 2 * g.ABC, nAC + g.ABC], `$|${La}\\cap ${Lc}|-\\text{centre}=${nAC}-${g.ABC}$.`],
+    ['BC', `$${Lb}$ and $${Lc}$ only`, g.BC, [nBC, nBC - 2 * g.ABC, nBC + g.ABC], `$|${Lb}\\cap ${Lc}|-\\text{centre}=${nBC}-${g.ABC}$.`],
+    ['A', `$${La}$ only`, g.A, [nA - nAB - nAC, nA - g.AB - g.AC, nA - nAB], `$|${La}|$ minus its two pair-only regions and the centre: $${nA}-${g.AB}-${g.AC}-${g.ABC}$.`],
+    ['B', `$${Lb}$ only`, g.B, [nB - nAB - nBC, nB - g.AB - g.BC, nB - nBC], `$${nB}-${g.AB}-${g.BC}-${g.ABC}$.`],
+    ['C', `$${Lc}$ only`, g.C, [nC - nAC - nBC, nC - g.AC - g.BC, nC - nAC], `$${nC}-${g.AC}-${g.BC}-${g.ABC}$.`],
+    [null, 'At least one', uni, [nA + nB + nC, nA + nB + nC - nAB - nAC - nBC, uni + g.ABC], `$|${La}|+|${Lb}|+|${Lc}|-|${La}\\cap ${Lb}|-|${La}\\cap ${Lc}|-|${Lb}\\cap ${Lc}|+|${La}\\cap ${Lb}\\cap ${Lc}|$, or add the seven regions.`],
+    ['out', 'None of the three', g.out, [T - nA - nB - nC, uni, T - uni + g.ABC], `Total minus at least one: $${T}-${uni}$.`],
+    [null, `$${Lb}$ or $${Lc}$`, nB + nC - nBC, [nB + nC, g.B + g.C, nB + nC - g.BC], `$|${Lb}|+|${Lc}|-|${Lb}\\cap ${Lc}|=${nB}+${nC}-${nBC}$.`],
+    [null, `$${La}$ and $${Lb}$ but not $${Lc}$`, g.AB, [nAB, g.A, nAB + g.ABC], `$|${La}\\cap ${Lb}|$ minus the centre: the region you already filled.`],
+    [null, 'Exactly one', g.A + g.B + g.C, [nA + nB + nC - nAB - nAC - nBC, uni - g.ABC, g.A + g.B], 'The three “only” regions added up.'],
+  ];
+  const steps = [];
+  for (const [key, label, right, wrongs, why] of items) {
+    const o = opts(right, wrongs.filter((v) => v >= 0), 3);
+    if (!o || o.length < 3) return null;
+    steps.push({ q: `${label}:`, o: o.map(num), w: why, line: `${label}: <b>$${right}$</b>`, key });
+  }
+  const fig = (k) => {
+    const labels = {}; let cur = null;
+    steps.forEach((s, j) => { if (!s.key) return; if (j < k) labels[s.key] = g[s.key]; if (j === k) cur = s.key; });
+    return `<p class="prop">Of $${T}$ ${who}, $${nA}$ ${verb} ${a}, $${nB}$ ${b}, $${nC}$ ${c}; $${nAB}$ ${a} and ${b}, $${nAC}$ ${a} and ${c}, $${nBC}$ ${b} and ${c}; $${g.ABC}$ all three. <span style="color:var(--mut)">($${La}$ ${a}, $${Lb}$ ${b}, $${Lc}$ ${c})</span></p>` + venn({ labels, cur, names: [La, Lb, Lc], U: `U = ${T}` });
+  };
+  return { title: 'Inclusion–exclusion', again: true, fig, steps };
+});
+
+const EXPRESS = () => {
+  const m = pick([3, 5, 7]);
+  const inA = (x) => x % 2 === 0, inB = (x) => x % m === 0, inC = (x) => x <= 21;
+  const items = [
+    [`multiples of $${2 * m}$`, 'A\\cap B', ['A\\cup B', 'A-B'], (x) => inA(x) && inB(x), `${2 * m} is in, ${m} is out.`],
+    ['the odd numbers', 'A^c', ['B^c', 'C^c'], (x) => !inA(x), 'In $\\mathbb{N}$, not even means odd: 7 is in, 8 is out.'],
+    [`numbers up to $21$ that are even or a multiple of $${m}$`, '(A\\cup B)\\cap C', ['A\\cup B\\cup C', '(A\\cap B)\\cap C'], (x) => (inA(x) || inB(x)) && inC(x), `“or” is $\\cup$, “up to $21$” is $\\cap C$: ${m} is in, ${2 * 12} is out.`],
+    [`odd multiples of $${m}$ up to $21$`, '(B-A)\\cap C', ['(A-B)\\cap C', 'B\\cap C'], (x) => inB(x) && !inA(x) && inC(x), `${m} is in, ${2 * m} is out (even).`],
+    ['even numbers bigger than $21$', 'A-C', ['A\\cap C', 'C-A'], (x) => inA(x) && !inC(x), '22 is in, 20 is out.'],
+    [`even or a multiple of $${m}$, but not both`, 'A\\triangle B', ['A\\cup B', 'A\\cap B'], (x) => inA(x) !== inB(x), `2 and ${m} are in, ${2 * m} is out.`],
+    [`pairs $(x,y)$, $x$ even and at most $21$, $y$ a multiple of $${m}$`, '(A\\cap C)\\times B', ['B\\times(A\\cap C)', '(A\\cap C)\\cap B'], null, 'A set of pairs is a Cartesian product, first coordinates first.'],
+  ];
+  const steps = items.map(([d, r, w, f, why]) => ({ q: `${d}`, o: [r, ...w].map((t) => `$${t}$`), w: why, line: `${d}: $${r}$`, f }));
+  const strip = (f) => { let s = '<svg viewBox="0 0 300 96" role="img" aria-label="The numbers 1 to 30">'; for (let x = 1; x <= 30; x++) { const i = (x - 1) % 10, j = Math.floor((x - 1) / 10); const on = f && f(x); s += `<rect x="${i * 30 + 1}" y="${j * 32 + 1}" width="28" height="30" fill="${on ? 'var(--acc)' : 'none'}" fill-opacity="${on ? 0.85 : 0}" stroke="var(--line)"/><text x="${i * 30 + 15}" y="${j * 32 + 21}" text-anchor="middle" font-size="13" fill="${on ? '#fff' : 'var(--ink)'}">${x}</text>`; } return s + '</svg>'; };
+  const fig = (k) => `<p class="prop">$U=\\mathbb{N}$, $A=\\{2n:n\\in\\mathbb{N}\\}$, $B=\\{${m}n:n\\in\\mathbb{N}\\}$, $C=\\{n\\in\\mathbb{N}:n\\le21\\}$.</p>` + strip(k > 0 ? steps[k - 1].f : null);
+  return { title: 'Express a set', again: true, fig, steps };
+};
+
+const LAWS = () => {
+  const P = pick([
+    { goal: 'A-(A\\cap B)=A-B', lines: [
+      ['A\\cap(A\\cap B)^c', 'difference', 'A\\cap(A^c\\cap B^c)'],
+      ['A\\cap(A^c\\cup B^c)', 'De Morgan', '(A\\cap A^c)\\cup B^c'],
+      ['(A\\cap A^c)\\cup(A\\cap B^c)', 'distributive', '(A\\cup A^c)\\cap(A\\cup B^c)'],
+      ['\\varnothing\\cup(A\\cap B^c)', 'complement', 'U\\cup(A\\cap B^c)'],
+      ['A\\cap B^c', 'identity', 'A\\cup B^c'],
+      ['A-B', 'difference', 'B-A']] , start: 'A-(A\\cap B)' },
+    { goal: '(A\\cup B)-C=(A-C)\\cup(B-C)', lines: [
+      ['(A\\cup B)\\cap C^c', 'difference', '(A\\cup B)\\cup C^c'],
+      ['(A\\cap C^c)\\cup(B\\cap C^c)', 'distributive', '(A\\cup C^c)\\cap(B\\cup C^c)'],
+      ['(A-C)\\cup(B-C)', 'difference', '(A-C)\\cap(B-C)']], start: '(A\\cup B)-C' },
+    { goal: '(A\\cup B)\\cap(A\\cup B^c)=A', lines: [
+      ['A\\cup(B\\cap B^c)', 'distributive', 'A\\cap(B\\cup B^c)'],
+      ['A\\cup\\varnothing', 'complement', 'A\\cup U'],
+      ['A', 'identity', 'U']], start: '(A\\cup B)\\cap(A\\cup B^c)' },
+  ]);
+  const laws = ['difference', 'De Morgan', 'distributive', 'complement', 'identity'];
+  const steps = P.lines.map(([l, law, wrongLine], j) => {
+    const wrongLaw = laws.find((x) => x !== law && (j === 0 || x !== P.lines[j - 1][1]));
+    return { q: 'Next line, with its law:', o: [`$=${l}$ [${law}]`, `$=${l}$ [${wrongLaw}]`, `$=${wrongLine}$ [${law}]`], w: { difference: '$X-Y=X\\cap Y^c$.', 'De Morgan': 'The complement of an intersection is the union of the complements.', distributive: '$X\\cap(Y\\cup Z)=(X\\cap Y)\\cup(X\\cap Z)$, and the same with $\\cup$, $\\cap$ swapped.', complement: '$X\\cap X^c=\\varnothing$ and $X\\cup X^c=U$.', identity: '$X\\cup\\varnothing=X$ and $X\\cap U=X$.' }[law], line: `$=${l}$ <span style="color:var(--mut)">[${law}]</span>` };
+  });
+  return { title: 'Set laws', again: true, fig: `<p class="prop">Prove with the laws: $${P.goal}$.</p><p class="prop" style="color:var(--mut)">$${P.start}$</p>`, steps };
+};
+
+const LAB = { key: 'setslab', title: 'Sets', acts: [
+  ['rules', 'Rules', QUICK_SETS],
+  ['expr', 'Set expressions', EXPR],
+  ['incex', 'Inclusion–exclusion', INCEX],
+  ['express', 'Express a set', EXPRESS],
+  ['laws', 'Set laws', LAWS],
+] };
+
+/* Stoa lab engine: one decision per screen, each right tap writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]]}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right tap).
+   step: {part?, q, o:[correct, ...wrong], w, line?}. Options are shuffled; o[0] is the right one. */
+{
+const app = document.getElementById('app');
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+
+function menu() {
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="menu">${LAB.acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function start(id) {
+  const a = LAB.acts.find((x) => x[0] === id);
+  if (!a) return menu();
+  history.replaceState(null, '', '#' + id);
+  run(id, a[2]());
+}
+function run(id, P) {
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+  const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save();
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      document.getElementById('back').onclick = menu;
+      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const s = P.steps[i]; slipped = false;
+    const opts = shuf(s.o.map((o, j) => [o, j === 0]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') {
+        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + s.w;
+        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
+        if (s.line) lines.push(s.line);
+        if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+        setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1250);
+      } else {
+        b.classList.add('wrong', 'shake'); b.disabled = true;
+        if (!slipped) { slips++; slipped = true; }
+        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + s.w;
+      }
+    }));
+  };
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+}
+
+</script></body></html>
