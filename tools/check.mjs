@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = [];
 (function walk(d) {
   for (const f of fs.readdirSync(d, { withFileTypes: true })) {
-    if (f.name.startsWith('.') || f.name === 'node_modules' || f.name === 'tools') continue;
+    if (f.name.startsWith('.') || f.name === 'node_modules' || f.name === 'tools' || f.name === 'src') continue;
     const p = path.join(d, f.name);
     if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) pages.push(path.relative(root, p).split(path.sep).join('/'));
   }
