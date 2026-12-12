@@ -6,6 +6,26 @@
 <meta name="description" content="Free study tools for UNIC courses: tap-through drills and step-by-step animations.">
 <meta property="og:title" content="Stoa · UNIC study tools">
 <meta property="og:description" content="Tap-through drills and step-by-step animations, one course at a time.">
+<script>/* launch plate: once per visit, never with reduced motion */try{if(!sessionStorage.getItem('stoa-launch')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('launch')}catch(e){}</script>
+<style id="launch-css">
+/* Launch: a colonnade drawn in iron-gall ink, the name set in Caslon, one Prussian-blue stroke, then the porch opens. ~1.6 s, tap to skip. */
+#launch{display:none}
+html.launch #launch{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);cursor:pointer;animation:lgo .6s 1.75s cubic-bezier(.65,0,.35,1) forwards}
+html.launch body{overflow:hidden}
+#launch svg{width:min(78vw,420px);height:auto;overflow:visible}
+#launch .ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:square;stroke-dasharray:1;stroke-dashoffset:1}
+#launch .col{animation:ldraw .55s cubic-bezier(.45,0,.25,1) forwards}
+#launch .ent{animation:ldraw .5s .05s cubic-bezier(.45,0,.25,1) forwards}
+#launch .step{animation:ldraw .45s .5s cubic-bezier(.45,0,.25,1) forwards}
+#launch .blue{fill:none;stroke:var(--one);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ldraw .55s 1.05s cubic-bezier(.45,0,.25,1) forwards}
+#launch text{font:400 46px "Libre Caslon Display",Georgia,serif;fill:var(--ink);opacity:0;animation:lfade .5s .8s ease-out forwards}
+@keyframes ldraw{to{stroke-dashoffset:0}}
+@keyframes lfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes lgo{to{opacity:0;visibility:hidden}}
+html.launch .wrap{animation:lin .7s 1.85s ease-out both}
+html.launch a.c svg .k{animation-delay:2.15s}
+@keyframes lin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* Stoa (the porch where Athenians taught in public): the home of the study tools. Light only, minimal text: a card per course, the drawing carries it. */
@@ -31,6 +51,12 @@ svg .d{fill:var(--ink)}svg .dk{fill:var(--one)}svg text{font:italic 15px "Libre 
 @media(prefers-reduced-motion:no-preference){svg .k{stroke-dasharray:1 1;stroke-dashoffset:1;animation:dr 1.6s .3s cubic-bezier(.45,0,.25,1) forwards}}
 @keyframes dr{to{stroke-dashoffset:0}}
 </style></head><body>
+<div id="launch" aria-hidden="true"><svg viewBox="0 0 480 220">
+ <path class="ink ent" pathLength="1" d="M40 40H440M52 30H428"/><path class="ink col" pathLength="1" style="animation-delay:0.12s" d="M70 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.19s" d="M115 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.26s" d="M160 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.33s" d="M205 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.40s" d="M250 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.47s" d="M295 128V48"/><path class="ink col" pathLength="1" style="animation-delay:0.54s" d="M340 128V48"/>
+ <path class="ink step" pathLength="1" d="M40 136H440M28 146H452"/>
+ <text x="240" y="196" text-anchor="middle">Stoa</text>
+ <path class="blue" pathLength="1" d="M196 208H284"/></svg></div>
+<script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2400)}}</script>
 <div class="wrap">
 <header class="mast"><b>Stoa</b><span>UNIC · study tools</span></header>
 <h1>Learn it by <em>doing</em> it.</h1>
