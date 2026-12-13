@@ -1,4 +1,4 @@
-// Stoa's smoke check: every page loads on a phone without script errors or sideways scrolling,
+// Varro's smoke check: every page loads on a phone without script errors or sideways scrolling,
 // and every local link and file it names exists. Run: node tools/check.mjs  (needs Playwright)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -20,23 +20,23 @@ const pages = [];
 
 const types = { '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
-  let u = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/stoa/, '');
+  let u = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/varro/, '');
   if (u.endsWith('/')) u += 'index.html';
   const f = path.join(root, u);
   if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end('404'); }
   res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 }).listen(0);
-const base = `http://127.0.0.1:${server.address().port}/stoa/`;
+const base = `http://127.0.0.1:${server.address().port}/varro/`;
 
 const problems = [];
-// 1. local links resolve (static: href/src that are relative or /stoa/ absolute)
+// 1. local links resolve (static: href/src that are relative or /varro/ absolute)
 for (const p of pages) {
   const s = fs.readFileSync(path.join(root, p), 'utf8');
   for (const m of s.matchAll(/\b(?:href|src)="([^"#?]+)[^"]*"/g)) {
     const h = m[1];
     if (/^(https?:|data:|mailto:|javascript:|about:)/.test(h) || !/^[\w./-]+$/.test(h)) continue; // skip URLs built in script
-    const t = h.startsWith('/stoa/') ? path.join(root, h.slice(6)) : path.join(root, path.dirname(p), h);
+    const t = h.startsWith('/varro/') ? path.join(root, h.slice(7)) : path.join(root, path.dirname(p), h);
     const target = h.endsWith('/') || (fs.existsSync(t) && fs.statSync(t).isDirectory()) ? path.join(t, 'index.html') : t;
     if (!fs.existsSync(target)) problems.push(`${p}: broken link ${h}`);
   }
