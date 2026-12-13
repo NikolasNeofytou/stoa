@@ -5,7 +5,8 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
-const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html'];
+const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html',
+  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum'].map((n) => `phys-150/labs/${n}-lab.html`)];
 const files = (process.argv.slice(2).length ? process.argv.slice(2).map((f) => (f.includes('/') ? f : 'math-101/labs/' + f)) : ALL).filter((f) => fs.existsSync(path.join(root, f)));
 const KX = process.env.KATEX_DIR;
 (async () => {
@@ -35,6 +36,18 @@ const KX = process.env.KATEX_DIR;
       return [...new Set(out)].slice(0, 20);
     });
     for (const g of gen) { console.log(f, 'GEN', g); bad++; }
+    // 1b. PHYS-150 scenes: every Watch and Predict scene draws at many times with no NaN
+    const scn = await page.evaluate(() => {
+      if (!LAB.plates) return [];
+      const out = [];
+      const chk = (nm, W) => { for (let k = 0; k <= 40; k++) { const t = (W.dur * k) / 40; let s; try { s = W.draw(t) + (W.read ? JSON.stringify(W.read(t)) : '') + (W.cap ? W.cap(t) : ''); } catch (e) { out.push(nm + ' threw at t=' + t.toFixed(2) + ': ' + e.message); return; } if (/NaN|undefined|Infinity/.test(s)) { out.push(nm + ' NaN/undefined at t=' + t.toFixed(2) + ': ' + s.match(/.{0,40}(NaN|undefined|Infinity).{0,20}/)[0]); return; } } };
+      for (const p of LAB.plates) {
+        for (let r = 0; r < 5; r++) chk(p.id + ' watch', p.watch());
+        for (let r = 0; r < 5; r++) { const P = p.predict(); P.steps.forEach((s, i) => { const W = s.scene || P.scene; if (W) chk(p.id + ' predict ' + i, W); }); const T = p.turn(); if (T.scene) chk(p.id + ' turn scene', T.scene); if (typeof T.fig === 'function') for (let k = 0; k <= T.steps.length; k++) { const s = T.fig(k); if (/NaN|undefined/.test(s)) out.push(p.id + ' turn fig ' + k + ' NaN'); } }
+      }
+      return [...new Set(out)].slice(0, 20);
+    });
+    for (const g of scn) { console.log(f, 'SCENE', g); bad++; }
     // 2. tap through every activity once
     const acts = await page.evaluate(() => LAB.acts.map((a) => a[0]));
     for (const id of acts) {

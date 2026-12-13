@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHYS-150 · Stoa</title>
+<link rel="icon" href="../favicon.svg">
+<meta name="description" content="Mechanics you can watch: PHYS-150 General Physics I, Lectures 1–8, as tap-through labs with Watch, Predict and Your turn.">
+<meta property="og:title" content="PHYS-150 · Stoa">
+<meta property="og:description" content="Mechanics you can watch: vectors, motion, Newton's laws, energy and momentum, one tap at a time.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<style>
+/* VOICE: plain, exact, quick
+   IDEA: Agora (13 Dec 2026), Swiss: white, black, cobalt; big numerals and hairlines carry it (the COMP-113 hub's styles)
+   PICTURE: a glass bead in flight up top, its velocity and components drawn live, then the lectures as a numbered list
+   LIGHT ONLY, MINIMAL TEXT
+   COLOUR and TYPE: white, ink #111, red #1F4FE0, hairlines #E3E3E3; Inter 500-900 */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--line:#E3E3E3;--red:#1F4FE0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--ink)}
+.mast b{font:900 22px Inter,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.mast a.home{color:inherit;text-decoration:none;display:inline-block;padding:8px 0;margin:-8px 0}.mast a.home::after{content:".";color:var(--red)}.mast .sep{color:#BBB;margin:0 6px;font-weight:500}
+.mast span{font:700 13px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+@media(max-width:420px){.mast span{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end;padding:30px 0 10px}
+h1{font:900 clamp(52px,9vw,104px)/.88 Inter,sans-serif;margin:0 0 14px;letter-spacing:-.06em}
+h1 em{font-style:normal;color:var(--red)}
+.lede{margin:0;color:var(--mut);font-size:15px;font-weight:600}
+.plate{border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.plate svg{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--mut);margin-top:8px}
+.cap a{white-space:nowrap;display:inline-block;padding:12px 0;color:var(--red);text-decoration:none;font-weight:800}
+svg text{font-family:Inter,sans-serif;font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.hg .ln{stroke:#CFCFCF;stroke-width:1.5;fill:none}
+.hg .ln.t{stroke:var(--ink);stroke-width:3.5}
+.hg .ln.u{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 4}
+.hg .wt{font-size:12px;fill:var(--mut);font-weight:600}
+.hg .dot{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.45;stroke-width:1;r:8px;filter:url(#gsh)}.hg .dot.p{fill:url(#gbeadOn);stroke:none}
+.hg .lab{font-size:18px;font-weight:900;fill:var(--ink)}
+.hg .bx rect{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;rx:8px;filter:url(#gsh)}.hg .bx text{font-size:12px;font-weight:800;fill:var(--ink);stroke:none}
+.hg .tmp{font-size:12px;fill:var(--red)}
+.hg .now{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.hg .route{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.28;filter:url(#gsoft)}
+.hg .run{fill:url(#gbeadOn);stroke:#fff;stroke-width:2;filter:url(#gsh)}
+h2{font:900 15px Inter,sans-serif;margin:40px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px}
+.q{display:grid;grid-template-columns:52px 56px minmax(0,1fr) 34px;gap:4px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.q .num{grid-row:span 2;font:900 34px/1 Inter,sans-serif;letter-spacing:-.05em;align-self:start;padding-top:4px}
+.q .g{grid-row:span 2;width:56px;height:56px;color:var(--ink)}
+.q .g .k{color:var(--red)}
+.q .g text,.q .g text.k{stroke:none;paint-order:normal;font-weight:800}
+.q h3{margin:0;font:800 19px/1.2 Inter,sans-serif;letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
+.q h3 .n{display:none}
+.q .ring{grid-row:span 2;grid-column:4;width:34px;height:34px}
+.q .ring .bg{fill:none;stroke:var(--line);stroke-width:3}
+.q .ring .fg{fill:none;stroke:var(--red);stroke-width:3;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.q .ring text{font:800 9.5px Inter,sans-serif;fill:var(--ink);stroke:none}
+.q.soon{color:var(--mut)}.q.soon .g{opacity:.35}
+.q.soon h3 .pts{font-size:13px;font-weight:700;color:var(--mut);margin-left:auto;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts button{font:700 14px Inter,sans-serif;min-height:44px;padding:6px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.acts button:hover{border-color:var(--red);color:var(--red)}
+.acts .drill{background:var(--ink);color:#fff;padding:6px 18px}
+.acts .drill:hover{background:var(--red);border-color:var(--red);color:#fff}
+.acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--red);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:72ch}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:24px}}
+@media(max-width:420px){.q{grid-template-columns:40px 44px minmax(0,1fr) 30px;gap:4px 10px}.q .num{font-size:28px}.q .g{width:44px;height:44px}.q .ring{width:30px;height:30px}}
+/* the full-screen view */
+#view{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#view.on{display:flex}
+@media(prefers-reduced-motion:no-preference){#view.on{animation:vin .25s cubic-bezier(.2,.8,.2,1)}}
+.vbar{display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--ink)}
+.vbar button{border:0;background:var(--ink);color:#fff;font:800 14px Inter,sans-serif;padding:8px 14px;min-height:44px;cursor:pointer}
+.vbar span{font:900 19px Inter,sans-serif;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);scrollbar-width:none;align-items:center}
+.seg button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,sans-serif;padding:6px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg i{color:var(--mut);font-size:13px;font-weight:700;font-style:normal;flex:none}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media(prefers-reduced-motion:no-preference){
+ .q:not(.in){opacity:0;transform:translateY(10px)}
+ .q{transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+ .q .g .dr{stroke-dasharray:1 1;stroke-dashoffset:1}
+ .q.in .g .dr{animation:gdraw .9s .15s cubic-bezier(.3,.7,.2,1) forwards}
+ .q.in .g .dr.k{animation-delay:.45s}
+ .q .g .pop{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+ .q.in .g .pop{opacity:1;transform:none}
+ .hg .draw{stroke-dasharray:1 1;animation:draw .6s cubic-bezier(.3,.7,.2,1) both}
+ .hg .now{animation:rip .7s cubic-bezier(.2,.8,.2,1) both}
+ .hg .bx.nw,.hg .tmp.f{animation:ink .35s ease-out both}
+ .hg .route{stroke-dasharray:1 1;animation:draw var(--d,2s) cubic-bezier(.45,0,.25,1) both}
+}
+@keyframes gdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes draw{from{stroke-dashoffset:var(--o,1)}to{stroke-dashoffset:0}}
+@keyframes rip{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes ink{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(44px,6.4vw,76px)}
+.q .num{color:var(--ink)}.q.soon .num{color:var(--mut)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>
+<div class="wrap">
+<header class="mast"><b><a href="../" class="home">Stoa</a> <span class="sep">›</span> PHYS-150</b><span>General Physics I</span></header>
+<section class="hero">
+ <div>
+  <h1>Mechanics<em>.</em></h1>
+  <p class="lede">Watch it move, predict it, then solve it. Lectures 1–8, for the final on 14 January.</p>
+ </div>
+ <figure class="pic" style="margin:0">
+  <div class="plate"><svg class="hg" id="hg" viewBox="0 0 360 200" role="img" aria-label="A ball in flight; its velocity and its two components drawn as it moves"></svg></div>
+  <figcaption class="cap"><span id="hcap">uₓ stays, the upward part shrinks</span><a href="#proj">Projectiles ›</a></figcaption>
+ </figure>
+</section>
+
+<h2><span>Lectures</span><span style="color:#777">Done</span></h2>
+<div class="qs" id="qs"></div>
+
+<p class="foot">Student-made, from the PHYS-150 slides, homework and the final's equation sheet (u for velocity, g = 9.8 m/s²). Check against the lecture notes.</p>
+</div>
+<div id="view"><div class="vbar"><button id="home" type="button">‹ All lectures</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Lab or plate"></div><iframe id="fr" title="Lab"></iframe></div>
+<script>
+{
+/* [lecture, title, small, key, lab page in labs/, glyph, [[plate button, plate id]]] */
+const T=[
+ ['1','Vectors','components, dot and cross','vec','vectors-lab','vec',[['Components','comp'],['Dot or cross','dot']]],
+ ['2','Straight line','x–t and u–t, braking, free fall','line','line-lab','line',[['Graphs','graphs'],['Braking','brake'],['Free fall','fall']]],
+ ['3','Projectiles','split x and y, angles, circles','proj','projectile-lab','proj',[['Split x and y','split'],['At an angle','angle'],['Circles','circle']]],
+ ['4',"Newton's laws",'free-body diagrams, Atwood','newton','newton-lab','newton',[['Free-body diagram','fbd'],['Atwood','atwood']]],
+ ['5','Applying Newton','friction on a ramp, a hump','apply','apply-lab','apply',[['Ramp and friction','tilt'],['Over a hump','hump']]],
+ ['6','Work and kinetic energy','sign of work, W = ΔK, springs','work','work-lab','work',[['Sign of work','sign'],['W = ΔK','wke'],['Spring work','spring']]],
+ ['7','Energy conservation','K + U, friction as heat, launcher','energy','energy-lab','energy',[['On a track','track'],['Friction','rough'],['Launcher','launch']]],
+ ['8','Momentum','impulse, collisions, ballistic','mom','momentum-lab','mom',[['Impulse','impulse'],['Collisions','collide'],['Ballistic','ballistic']]]];
+const STORE={vec:'p150vec',line:'p150line',proj:'p150proj',newton:'p150newton',apply:'p150apply',work:'p150work',energy:'p150energy',mom:'p150mom'};
+const ring=i=>{const t=T[i];let d={};try{d=JSON.parse(localStorage.getItem(STORE[t[3]])||'{}')}catch(e){}
+ const ids=t[6].flatMap(p=>[p[1]+'-p',p[1]+'-t']),n=ids.filter(x=>d[x]).length,f=n/ids.length,C=113.1;
+ return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${ids.length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27" text-anchor="middle">${n?(f==1?'✓':n+'/'+ids.length):''}</text></svg>`};
+const P='class="dr" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const K=P.replace('class="dr"','class="dr k"');
+const dot=(x,y,r,d)=>`<circle class="pop k" cx="${x}" cy="${y}" r="${r}" fill="currentColor" style="transition-delay:${d}ms"/>`;
+const G={
+ vec:`<path ${P} d="M8 54H56M8 54V8"/><path ${K} d="M8 54L44 20"/><path class="pop k" d="M44 20L35 22L42 29Z" fill="currentColor" style="transition-delay:500ms"/>`,
+ line:`<path ${P} d="M8 54H56M8 54V8"/><path ${K} d="M8 52C24 51 34 40 54 12"/>`,
+ proj:`<path ${P} d="M6 54H58"/><path ${K} d="M8 54Q30 -6 54 54" stroke-dasharray="1 0"/>${dot(31,24,3.5,500)}`,
+ newton:`<rect class="pop" x="18" y="22" width="24" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><path ${P} d="M30 42V58M30 22V8"/><path ${K} d="M42 32H58"/><path class="pop k" d="M58 32L52 28V36Z" fill="currentColor" style="transition-delay:500ms"/>`,
+ apply:`<path ${P} d="M6 54H56V18Z"/><rect class="pop k" x="24" y="28" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-32 31 38)" style="transition-delay:300ms"/>`,
+ work:`<path ${P} d="M8 54H56M8 54V8"/><path class="pop k" d="M8 54L50 18V54Z" fill="currentColor" fill-opacity=".18" style="transition-delay:300ms"/><path ${K} d="M8 54L50 18"/>`,
+ energy:`<path ${P} d="M6 56H58"/><rect class="pop" x="10" y="20" width="10" height="36" fill="none" stroke="currentColor" stroke-width="1.6"/><rect class="pop k" x="26" y="34" width="10" height="22" fill="currentColor" style="transition-delay:150ms"/><rect class="pop" x="42" y="44" width="10" height="12" fill="none" stroke="currentColor" stroke-width="1.6" style="transition-delay:300ms"/>`,
+ mom:`<circle class="pop" cx="16" cy="36" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="pop k" cx="44" cy="36" r="6" fill="currentColor" style="transition-delay:200ms"/><path ${K} d="M10 18H28"/><path class="pop k" d="M28 18L22 14V22Z" fill="currentColor" style="transition-delay:500ms"/>`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});
+const draw=()=>{qs.innerHTML=T.map((t,i)=>`<article class="q"><span class="num">0${t[0]}</span><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3>${esc(t[1])}</h3>${ring(i)}<div class="acts"><button class="drill" type="button" data-i="${i}" data-w="-1">Lab</button>${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
+ qs.querySelectorAll('.q').forEach(q=>io.observe(q))};
+draw();
+
+/* the full-screen view: a lab's menu, or one plate (it opens on Watch) */
+let cur=-1,curW=null,nav=0;
+const show=(i,w)=>{const t=T[i];cur=i;curW=w;
+ fr.src='labs/'+t[4]+'.html?v='+(++nav)+(w<0?'':'#'+t[6][w][1]);
+ vt.textContent=t[1];
+ seg.innerHTML=`<button type="button" data-w="-1" aria-pressed="${w<0}">Lab</button><i>Watch</i>`+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
+ seg.querySelectorAll('button').forEach(b=>b.onclick=()=>go(i,+b.dataset.w));
+ view.classList.add('on');document.body.style.overflow='hidden';
+ seg.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});};
+const hide=()=>{view.classList.remove('on');fr.src='about:blank';document.body.style.overflow='';draw();qs.querySelectorAll('.q').forEach(q=>q.classList.add('in'))};
+const key=i=>T[i][3];
+const go=(i,w)=>{const h=key(i)+(w<0?'':'-w'+w);if(location.hash.slice(1)===h)show(i,w);else location.hash=h};
+qs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i,+b.dataset.w)});
+document.getElementById('home').onclick=()=>{const i=cur;hide();cur=-1;curW=null;history.replaceState(null,'',location.pathname+location.search);qs.querySelector(`button[data-i="${i}"]`)?.focus()};
+const fromHash=()=>{const [k,w]=location.hash.slice(1).split('-w'),i=T.findIndex((t,n)=>key(n)===k);
+ if(i>=0){const wi=w===undefined?-1:+w;if(i!==cur||wi!==curW||!view.classList.contains('on'))show(i,wi)}else if(view.classList.contains('on')){hide();cur=-1;curW=null}};
+window.addEventListener('hashchange',fromHash);fromHash();
+
+/* the hero: a glass bead launched at 52°, its velocity in cobalt and the two components in ink, a dotted trail */
+const hg=document.getElementById('hg'),cap=document.getElementById('hcap');
+const U0=17,TH=52*Math.PI/180,G0=9.8,UX=U0*Math.cos(TH),UY=U0*Math.sin(TH),TF=2*UY/G0,X=x=>34+x*10.4,Y=y=>176-y*10.4;
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f1=n=>n.toFixed(1);
+function frame(t){
+ const x=UX*t,y=UY*t-G0*t*t/2,uy=UY-G0*t,px=X(x),py=Y(y),k=3.4;
+ let h=`<path class="ln" d="M14 176H346"/>`;
+ let tr='';for(let s=0;s<=t+1e-6;s+=TF/24)tr+=(tr?'L':'M')+f1(X(UX*s))+' '+f1(Y(UY*s-G0*s*s/2));
+ h+=`<path d="${tr}" fill="none" stroke="#1F4FE0" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round" opacity=".5"/>`;
+ const ar=(x1,y1,x2,y2,c,w)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return'';const ux=dx/L,uy_=dy/L,hl=8,bx=x2-ux*hl,by=y2-uy_*hl;return `<path d="M${f1(x1)} ${f1(y1)}L${f1(bx)} ${f1(by)}" stroke="${c}" stroke-width="${w}" fill="none"/><path d="M${f1(x2)} ${f1(y2)}L${f1(bx-uy_*4.4)} ${f1(by+ux*4.4)}L${f1(bx+uy_*4.4)} ${f1(by-ux*4.4)}Z" fill="${c}"/>`};
+ h+=ar(px,py,px+UX*k,py,'#111',1.6)+ar(px,py,px,py-uy*k,'#111',1.6)+ar(px,py,px+UX*k,py-uy*k,'#1F4FE0',2.8);
+ h+=`<text x="${f1(px+UX*k+8)}" y="${f1(py+4)}" style="font-size:12px;font-style:italic">uₓ</text>`;
+ if(Math.abs(uy)>1.2)h+=`<text x="${f1(px-14)}" y="${f1(py-uy*k)}" style="font-size:12px;font-style:italic">u<tspan font-size="70%" dy="3">y</tspan></text>`;
+ h+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="9" fill="url(#gbeadOn)" filter="url(#gsh)"/><circle cx="${f1(px)}" cy="${f1(py)}" r="9" fill="url(#gsheen)" opacity=".55"/>`;
+ hg.innerHTML=h;
+ cap.textContent=Math.abs(uy)<1.5?'Top: only uₓ = '+UX.toFixed(1)+' m/s is left':(uy>0?'uₓ stays, the upward part shrinks':'uₓ stays, the downward part grows');
+}
+let t0=null;
+function tick(now){if(t0===null)t0=now;let t=((now-t0)/1000)*0.8;const L=TF+1.2;t=t%L;frame(Math.min(t,TF));requestAnimationFrame(tick)}
+if(motion)requestAnimationFrame(tick);else frame(TF/2);
+}
+</script><script src="../assets/ascii-bg.js" data-ramp=" ··:-+×=→↑ΔθωμΣ∫" defer></script>
+</body></html>

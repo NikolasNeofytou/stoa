@@ -7,7 +7,9 @@
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
   document.body.prepend(cv);
   const ctx = cv.getContext('2d');
-  const RAMP = ' ··:÷+×∘∩∪∈⊆∧∨¬⇒∀∃∑∫';
+  // a page can bring its own characters: <script src="ascii-bg.js" data-ramp="...">, faint to dense
+  const me = document.currentScript;
+  const RAMP = [...((me && me.dataset.ramp) || ' ··:÷+×∘∩∪∈⊆∧∨¬⇒∀∃∑∫')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, cols, rows, cell, dpr, px = -1e4, py = -1e4, pAmp = 0, t0 = performance.now();
   const size = () => {

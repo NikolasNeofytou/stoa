@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the generated labs: src/labs/<name>.js + common.js + engine.js + style.css -> <course>/labs/<name>-lab.html.
 COMP-113 labs also get cs.js (code, stack, struct, grid helpers) and cs.css.
+PHYS-150 labs get phys.js (scene pieces) and phys.css, and run on phys-engine.js (plates with Watch / Predict / Your turn).
 Then run tools/stoa_shell.py so they get the Stoa bar."""
 import pathlib, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent
@@ -12,18 +13,29 @@ LABS = {  # source -> (course folder, output, title, search text)
     'recursion.js': ('comp-113', 'recursion-lab.html', 'Recursion · COMP-113', 'A tap-through recursion lab for C++: the call stack as glass frames going down and values coming back up, output before and after the call, Rev, the Fibonacci tree, recursion on a C-string, and spotting errors.'),
     'structs.js': ('comp-113', 'structs-lab.html', 'Structures · COMP-113', 'A tap-through C++ structures lab: copy on =, by value against by reference, dot or arrow, pointers to structs, searching an array of structs.'),
     'arrays2d.js': ('comp-113', 'arrays2d-lab.html', '2D arrays · COMP-113', 'A tap-through C++ two-dimensional arrays lab: initialising, where total = 0 sits, rows, columns and diagonals, passing to a function, a char grid up to a star.'),
+    'vectors.js': ('phys-150', 'vectors-lab.html', 'Vectors · PHYS-150', 'A PHYS-150 lab on vectors: components that change sign by quadrant, adding vectors by components, and the dot and cross products drawn as a projection and an area.'),
+    'line.js': ('phys-150', 'line-lab.html', 'Straight line · PHYS-150', 'A PHYS-150 lab on motion in a straight line: x-t and u-t graphs drawn as a car drives, constant acceleration and stopping distances, free fall up and down.'),
+    'projectile.js': ('phys-150', 'projectile-lab.html', 'Projectiles · PHYS-150', 'A PHYS-150 lab on motion in two dimensions: a dropped ball and a thrown ball landing together, launches at an angle, and uniform circular motion.'),
+    'newton.js': ('phys-150', 'newton-lab.html', "Newton's laws · PHYS-150", "A PHYS-150 lab on Newton's laws: free-body diagrams with a rope at an angle, from a speed and a stopping distance to a force, and the Atwood machine."),
+    'apply.js': ('phys-150', 'apply-lab.html', "Applying Newton · PHYS-150", "A PHYS-150 lab on applications of Newton's laws: a ramp tilted until the block slips, friction on an incline, and a car over a hump."),
+    'work.js': ('phys-150', 'work-lab.html', 'Work and kinetic energy · PHYS-150', 'A PHYS-150 lab on work and kinetic energy: the sign of work as a force turns, the work-energy theorem, and the area under a spring force.'),
+    'energy.js': ('phys-150', 'energy-lab.html', 'Energy conservation · PHYS-150', 'A PHYS-150 lab on potential energy and conservation: energy bars on a track, friction as W other, and a spring launcher.'),
+    'momentum.js': ('phys-150', 'momentum-lab.html', 'Momentum · PHYS-150', 'A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.'),
 }
 CHAP = {}  # per-lab colour overrides (none: Agora uses one cobalt everywhere)
 shell = (here / 'shell.html').read_text()
 common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').read_text(), (here / 'style.css').read_text()
 cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
+ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
-    cs = course == 'comp-113'
-    page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + ('\n' + cs_css if cs else '')).replace('{{CHAP}}', CHAP.get(src, ''))
-            .replace('{{SRC}}', src).replace('{{COMMON}}', common + ('\n' + cs_js if cs else '')).replace('{{LAB}}', (here / src).read_text())
-            .replace('{{ENGINE}}', engine))
+    cs, ph = course == 'comp-113', course == 'phys-150'
+    extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
+    extra_js = '\n' + cs_js if cs else '\n' + ph_js if ph else ''
+    page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
+            .replace('{{SRC}}', src).replace('{{COMMON}}', common + extra_js).replace('{{LAB}}', (here / src).read_text())
+            .replace('{{ENGINE}}', ph_engine if ph else engine))
     dest = root / course / 'labs'
     dest.mkdir(parents=True, exist_ok=True)
     (dest / out).write_text(page)

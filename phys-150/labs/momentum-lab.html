@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="A ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum."><meta property="og:title" content="Momentum · Stoa"><meta property="og:description" content="A ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/phys-150/labs/momentum-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momentum · PHYS-150</title>
+<meta name="claude:search" content="A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+
+/* PHYS-150 additions (13 Dec 2026): plates with Watch / Predict / Your turn tabs, a scene with its controls and live numbers.
+   Same tokens as style.css: white, ink, cobalt, crimson only for a wrong answer, hairlines; square corners. */
+.pmenu{border-top:1px solid var(--ink)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow .pt{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font:800 19px/1.2 Inter,system-ui,sans-serif;text-align:left;padding:8px 0;min-height:52px;cursor:pointer;letter-spacing:-.015em}
+.prow .pt:hover{color:var(--acc)}
+.prow .pn{font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:34px;flex:none;color:var(--ink)}
+.prow .pb{display:flex;gap:6px;flex-wrap:wrap}
+.prow .pb button{font:700 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.prow .pb button:first-child{border-color:var(--ink)}
+.prow .pb button:first-child::before{content:"";display:inline-block;border-left:7px solid var(--acc);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px}
+.prow .pb button:hover{border-color:var(--acc);color:var(--acc)}
+.prow .pb b{font-weight:800;color:var(--acc)}
+@media(max-width:560px){.prow{grid-template-columns:1fr}.prow .pt{min-height:40px;padding:4px 0}}
+.ptitle{font:900 17px Inter,sans-serif;letter-spacing:-.02em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--ink);margin:-6px 0 14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:800 15px Inter,system-ui,sans-serif;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--acc)}
+.tabs button:focus-visible,.ctl button:focus-visible,.prow button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fig .scene svg,.fig > svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.scene svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.rd{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font:800 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:6px 0 2px;min-height:30px}
+.rd:empty{display:none}
+.rd span{white-space:nowrap}.rd i{font-style:italic;font-weight:700;color:var(--mut);margin-right:6px}
+.ctl{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ctl button{flex:none;width:46px;height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.ctl button.pp{background:var(--ink);color:#fff}
+.ctl input{flex:1;accent-color:var(--acc);height:44px}
+.cap{margin:2px 0 8px;font:700 15px/1.35 Inter,system-ui,sans-serif;text-align:center;min-height:21px;color:var(--ink)}
+.cap:empty{visibility:hidden}
+
+:root{  }
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">PHYS-150</a><i>›</i><span aria-current="page">Momentum</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/momentum.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* PHYS-150 helpers: numbers to three significant figures, and the scene's glass pieces as SVG strings.
+   Letters follow the final's equation sheet: velocity is u, normal force N, g = 9.8 m/s².
+   Scene text holds no $ (the engine reads $ as maths). Glass defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft)
+   come with the Stoa bar. */
+const g = 9.8;
+const DEG = Math.PI / 180;
+/* 3 significant figures, a real minus sign; trailing zeros kept (4.90) */
+const f3 = (v) => { if (!isFinite(v)) return '–'; if (Math.abs(v) < 5e-4) return '0'; let s = v.toPrecision(3); if (s.includes('e')) s = String(Number(s)); return s.replace('-', '−'); };
+const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFixed(d)).replace('-', '−');
+/* a value with its unit, for options and readouts */
+const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
+/* options from numbers: the right one first, wrong ones dropped if they print the same */
+const nopts = (right, wrongs, u = '', n = 4) => opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, s) => a + (b - a) * s;
+const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
+const N1 = (n) => (+n).toFixed(1);
+
+/* ---- SVG pieces ---- */
+const svg = (body, w = 360, h = 210, label = 'Animation') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const txt = (x, y, s, { a = 'middle', c = '#111', size = 13, it = false, w = 800 } = {}) => `<text x="${N1(x)}" y="${N1(y)}" text-anchor="${a}" font-size="${size}" fill="${c}" font-weight="${w}"${it ? ' font-style="italic"' : ''}>${s}</text>`;
+const line = (x1, y1, x2, y2, { c = '#111', w = 1.2, dash = '', op = 1 } = {}) => `<path d="M${N1(x1)} ${N1(y1)}L${N1(x2)} ${N1(y2)}" stroke="${c}" stroke-width="${w}" fill="none"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+/* an arrow; c = cobalt for velocity and momentum, ink for forces, grey for components */
+function arr(x1, y1, x2, y2, o = {}) {
+  const c = o.c || '#1F4FE0', w = o.w || 2.4, op = o.op === undefined ? 1 : o.op;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 2) return o.lab && o.keep ? txt(x1 + (o.dx || 0), y1 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true }) : '';
+  const ux = dx / L, uy = dy / L, hl = Math.min(9, L * 0.5), hw = hl * 0.55, bx = x2 - ux * hl, by = y2 - uy * hl;
+  let s = `<g opacity="${op}"><path d="M${N1(x1)} ${N1(y1)}L${N1(bx)} ${N1(by)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${o.dash ? ' stroke-dasharray="4 3"' : ''}/><path d="M${N1(x2)} ${N1(y2)}L${N1(bx - uy * hw)} ${N1(by + ux * hw)}L${N1(bx + uy * hw)} ${N1(by - ux * hw)}Z" fill="${c}"/></g>`;
+  if (o.lab) s += txt(x2 + ux * 11 + (o.dx || 0), y2 + uy * 11 + 4.5 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true });
+  return s;
+}
+/* a glass bead (a ball, a particle); on = cobalt glass, off = clear glass */
+const ball = (x, y, r = 9, on = true) => on
+  ? `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbeadOn)" filter="url(#gsh)"/><circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gsheen)" opacity=".55"/>`
+  : `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbead)" stroke="#1F4FE0" stroke-opacity=".5" stroke-width="1" filter="url(#gsh)"/>`;
+/* a glass block, its bottom-left corner at (x, y + h); rot in degrees about (cx, cy) */
+const box = (x, y, w, h, { rot = 0, cx, cy, lab = '', on = false } = {}) => {
+  const r = `<rect x="${N1(x)}" y="${N1(y)}" width="${N1(w)}" height="${N1(h)}" fill="url(#gpane)" stroke="#1F4FE0" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 2 : 1.2}" filter="url(#gsh)"/>${lab ? txt(x + w / 2, y + h / 2 + 4.5, lab, { size: 12 }) : ''}`;
+  return rot ? `<g transform="rotate(${N1(rot)} ${N1(cx === undefined ? x + w / 2 : cx)} ${N1(cy === undefined ? y + h : cy)})">${r}</g>` : r;
+};
+/* the ground: an ink line with grey hatching under it */
+const ground = (x1, x2, y) => { let s = line(x1, y, x2, y, { w: 1.4 }); for (let x = x1 + 4; x < x2; x += 9) s += line(x, y + 1, x - 6, y + 7, { c: '#C9C9C9', w: 1 }); return s; };
+/* a dotted trail through points [[x, y]] */
+const trail = (pts, { c = '#1F4FE0', op = 0.45, dash = '2 4', w = 1.6 } = {}) => (pts.length > 1 ? `<path d="M${pts.map(([x, y]) => N1(x) + ' ' + N1(y)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${op}"/>` : '');
+/* a small graph: f on [0, T], drawn in cobalt up to time t (faint ahead), a bead at t */
+function plot({ x, y, w, h, T, f, lo, hi, t = T, lab = '', tl = 't', n = 80, area = false, ghost = true }) {
+  const X = (s) => x + (s / T) * w, Y = (v) => y + h - ((v - lo) / (hi - lo)) * h, y0 = Y(clamp(0, lo, hi));
+  const pts = (a, b) => { const out = []; for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n; out.push([X(s), Y(f(s))]); } return out; };
+  const path = (P) => 'M' + P.map(([a, b]) => N1(a) + ' ' + N1(b)).join('L');
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, y0, x + w, y0, { w: 1 });
+  if (ghost) s += `<path d="${path(pts(0, T))}" fill="none" stroke="#D3D3D3" stroke-width="1.6"/>`;
+  const tt = clamp(t, 0, T);
+  if (tt > 0) {
+    const P = pts(0, tt);
+    if (area) s += `<path d="${path(P)}L${N1(X(tt))} ${N1(y0)}L${N1(X(0))} ${N1(y0)}Z" fill="#1F4FE0" fill-opacity=".14"/>`;
+    s += `<path d="${path(P)}" fill="none" stroke="#1F4FE0" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  s += `<circle cx="${N1(X(tt))}" cy="${N1(Y(f(tt)))}" r="4" fill="url(#gbeadOn)"/>`;
+  s += txt(x + 4, y + 2, lab, { a: 'start', size: 12, it: true }) + txt(x + w, y0 + 14, tl, { a: 'end', size: 11, it: true, c: '#777' });
+  return s;
+}
+/* glass bars from a baseline: items [[label, value, kind]] ; kind 'on' cobalt, 'pane' pale glass, 'heat' grey */
+function bars(x, base, items, max, hmax = 80, bw = 24, gap = 14) {
+  let s = line(x - 6, base, x + items.length * (bw + gap) - gap + 6, base, { w: 1 });
+  items.forEach(([lab, v, kind], i) => {
+    const hh = (Math.abs(v) / max) * hmax, xx = x + i * (bw + gap), yy = v >= 0 ? base - hh : base;
+    const fill = kind === 'heat' ? '#CFCFCF' : kind === 'pane' ? 'url(#gpane)' : '#1F4FE0';
+    if (hh > 0.3) s += `<rect x="${N1(xx)}" y="${N1(yy)}" width="${bw}" height="${N1(hh)}" fill="${fill}" stroke="#1F4FE0" stroke-opacity="${kind === 'heat' ? 0 : 0.5}" stroke-width="1"${kind === 'on' || !kind ? ' filter="url(#gsh)"' : ''}/>`;
+    s += txt(xx + bw / 2, base + 15, lab, { size: 12, it: true });
+  });
+  return s;
+}
+/* a spring as a zigzag from (x1, y) to (x2, y) */
+const spring = (x1, y, x2, { n = 8, amp = 7, c = '#111' } = {}) => { const L = x2 - x1; let d = `M${N1(x1)} ${N1(y)}L${N1(x1 + L * 0.1)} ${N1(y)}`; for (let k = 0; k < n; k++) d += `L${N1(x1 + L * (0.1 + (0.8 * (k + 0.5)) / n))} ${N1(y + (k % 2 ? amp : -amp))}`; d += `L${N1(x1 + L * 0.9)} ${N1(y)}L${N1(x2)} ${N1(y)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`; };
+/* a readout value */
+const rv = (v, u) => `${f3(v)}${u ? ' ' + u : ''}`;
+/* time-stepped motion, so a scene can be scrubbed: integrate once, then look the state up by t */
+function sim(step, s0, T, dt = 0.004) { const out = [s0]; let s = s0; for (let k = 1; k * dt <= T + 1e-9; k++) { s = step(s, dt, k * dt); out.push(s); } return (t) => out[Math.min(out.length - 1, Math.max(0, Math.round(t / dt)))]; }
+
+/* PHYS-150 · Lecture 8 · Momentum, impulse and collisions. Only p = mu is on the sheet: impulse, conservation and
+   the collision equations must be known by heart. Momentum is cobalt; heat is grey. */
+/* signed bars around a middle baseline: items [[label, value, kind]] */
+function sbars(x, mid, items, max, hmax = 44, bw = 24, gap = 16) {
+  let s = line(x - 6, mid, x + items.length * (bw + gap) - gap + 6, mid, { w: 1 });
+  items.forEach(([lab, v, kind], i) => { const h = (Math.abs(v) / max) * hmax, xx = x + i * (bw + gap); if (h > 0.3) s += `<rect x="${N1(xx)}" y="${N1(v >= 0 ? mid - h : mid)}" width="${bw}" height="${N1(h)}" fill="${kind === 'pane' ? 'url(#gpane)' : kind === 'heat' ? '#CFCFCF' : '#1F4FE0'}" stroke="#1F4FE0" stroke-opacity=".5"/>`; s += txt(xx + bw / 2, mid + hmax + 16, lab, { size: 11, it: true }); });
+  return s;
+}
+
+/* ---- 01 Impulse: a ball off a wall (slow motion round the contact) ---- */
+const IM = 0.4, IU1 = 6, IU2 = 5, IDT = 0.02, IJ = IM * (IU1 + IU2), IFP = (IJ * Math.PI) / (2 * IDT);
+const IC0 = 1.4, IC1 = 2.6, IWALL = 300;
+const iF = (t) => (t > IC0 && t < IC1 ? IFP * Math.sin((Math.PI * (t - IC0)) / (IC1 - IC0)) : 0);
+const iP = (t) => { if (t <= IC0) return IM * IU1; if (t >= IC1) return -IM * IU2; const s = (t - IC0) / (IC1 - IC0); return IM * IU1 - IJ * (1 - Math.cos(Math.PI * s)) / 2; };
+function impFig(t) {
+  const r = 14; let x, sq = 0;
+  if (t <= IC0) x = IWALL - r - (IC0 - t) * 120; else if (t >= IC1) x = IWALL - r - (t - IC1) * 100; else { sq = Math.sin((Math.PI * (t - IC0)) / (IC1 - IC0)); x = IWALL - r + sq * 4; }
+  let s = line(IWALL, 20, IWALL, 110, { w: 2.4 }); for (let y = 24; y < 110; y += 9) s += line(IWALL + 1, y, IWALL + 7, y - 6, { c: '#C9C9C9', w: 1 });
+  s += line(14, 104, IWALL, 104, { w: 1.2 });
+  s += `<ellipse cx="${N1(x - sq * 3)}" cy="${N1(104 - r)}" rx="${N1(r * (1 - sq * 0.25))}" ry="${N1(r * (1 + sq * 0.12))}" fill="url(#gbeadOn)" filter="url(#gsh)"/>`;
+  const p = iP(t); if (Math.abs(p) > 0.05) s += arr(x, 60, x + p * 18, 60, { lab: 'p', dy: -3 });
+  if (iF(t) > 1) s += arr(IWALL - 2, 80, IWALL - 2 - iF(t) * 0.12, 80, { c: '#111', w: 2, lab: 'F', dy: -3 });
+  s += plot({ x: 40, y: 130, w: 230, h: 64, T: 4, f: iF, lo: 0, hi: IFP * 1.1, t, lab: 'F on the ball', tl: 't', area: true, n: 120 });
+  return svg(s, 360, 206);
+}
+const IM_W = () => ({ dur: 4, draw: impFig, read: (t) => [['p', rv(iP(t), 'kg·m/s')], ['F', rv(iF(t), 'N')]], cap: (t) => (t < IC0 ? '0.40 kg at 6.0 m/s toward the wall.' : t < IC1 ? 'Slow motion: 0.020 s of contact.' : 'Area under F–t = J = p₂ − p₁ = −4.40 kg·m/s. F_av = 220 N.') });
+const IM_P = () => { const W = IM_W(); return { title: 'Impulse', scene: W, steps: [
+  { q: 'Toward the wall is +. Before: $p_1 = (0.40)(6.0) = 2.40$. It bounces back at 5.0 m/s, so $p_2$ =', o: ['−2.00 kg·m/s', '+2.00 kg·m/s', '0'], w: 'Away from the wall is the − direction. Keep the sign.', at: 0, to: 4 },
+  { q: 'So $\\Delta p = p_2 - p_1$ =', o: ['−4.40 kg·m/s', '−0.40 kg·m/s', '+4.40 kg·m/s'], w: '$-2.00 - 2.40$. A bounce reverses p, so the change is nearly double.', at: 4 },
+  { q: 'The shaded area under the F–t graph is…', o: ['the impulse J = Δp', 'the work', 'the average force'], w: '$\\vec J = \\sum\\vec F\\,\\Delta t = \\vec p_2 - \\vec p_1$. Not on the sheet.', at: 4 },
+  { q: 'Contact lasts 0.020 s. The average force on the ball:', o: ['220 N, away from the wall', '88 N', '4.40 N'], w: '$F_{av} = J/\\Delta t = 4.40/0.020$.', at: 4 },
+  { q: 'An airbag gives the same Δp over a longer time. The average force is…', o: ['smaller', 'larger', 'the same'], w: '$F_{av} = \\Delta p/\\Delta t$: stretch the time, shrink the force.', at: 4 },
+] }; };
+const IM_T = () => retry(() => {
+  const m = pick([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5]), u1 = R(5, 30), u2 = R(2, u1 - 1), dt = pick([0.002, 0.005, 0.01, 0.02, 0.05]);
+  const p1 = m * u1, p2 = -m * u2, J = p2 - p1, F = J / dt;
+  const fig = () => svg(line(300, 30, 300, 120, { w: 2.4 }) + line(14, 114, 300, 114) + ball(200, 100, 14) + arr(220, 70, 270, 70, { lab: `${u1} m/s`, dy: -4 }) + arr(180, 140, 130, 140, { c: '#9A9A9A', lab: `${u2} m/s`, dy: -4 }), 360, 160);
+  const steps = [
+    { part: 'a', q: `A ${m} kg ball hits a wall at ${u1} m/s and bounces straight back at ${u2} m/s. Toward the wall is +. $p_1$ =`, o: nopts(p1, [-p1, u1, m * (u1 + u2)], 'kg·m/s'), w: '$p = mu$, the one line on the sheet.', line: `$p_1 = (${m})(${u1}) = ${f3(p1)}$ kg·m/s` },
+    { part: 'b', q: '$p_2$ =', o: nopts(p2, [-p2, 0, p1 - p2], 'kg·m/s'), w: 'Moving away: negative.', line: `$p_2 = (${m})(-${u2}) = ${f3(p2).replace('−', '-')}$ kg·m/s` },
+    { part: 'c', q: 'The impulse from the wall:', o: nopts(J, [p2 + p1, -J, m * (u2 - u1)], 'kg·m/s'), w: '$J = p_2 - p_1$: the signs make it add up.', line: `$J = ${f3(p2).replace('−', '-')} - ${f3(p1)} = ${f3(J).replace('−', '-')}$ kg·m/s` },
+    { part: 'd', q: `Contact lasts ${dt} s. Average force:`, o: nopts(F, [-F, (p1 + p2) / dt, J * dt], 'N'), w: '$F_{av} = J/\\Delta t$. The minus sign means away from the wall.', line: `<b>$F_{av} = ${f3(J).replace('−', '-')}/${dt} = ${f3(F).replace('−', '-')}$ N</b>` },
+  ];
+  if (steps.some((s) => !s.o)) return null;
+  return { title: 'Off the wall', again: true, fig, steps };
+});
+
+/* ---- 02 Collisions: stick, then bounce (the L8 gliders, corrected: u_B2 = 3.0, u_A2 = −1.0) ---- */
+const MA = 0.5, MB = 0.3, UA = 2, UB = -2, UST = (MA * UA + MB * UB) / (MA + MB), UA2 = ((MA - MB) * UA + 2 * MB * UB) / (MA + MB), UB2 = ((MB - MA) * UB + 2 * MA * UA) / (MA + MB);
+const RUN = 3.6, TC = 1.2, PX = 26, CX = 180;
+function gstate(t) {
+  const el = t >= RUN + 0.3, tt = el ? t - RUN - 0.3 : Math.min(t, RUN);
+  if (tt < TC) return { el, xa: -(TC - tt) * UA, xb: (TC - tt) * -UB, ua: UA, ub: UB, hit: false };
+  const d = tt - TC; return el ? { el, xa: UA2 * d, xb: UB2 * d, ua: UA2, ub: UB2, hit: true } : { el, xa: UST * d, xb: UST * d, ua: UST, ub: UST, hit: true };
+}
+function colFig(t) {
+  const st = gstate(t), wa = 46, wb = 32, ty = 96;
+  let s = line(10, ty, 350, ty, { w: 1.4 }); for (let x = 16; x < 350; x += 22) s += line(x, ty, x, ty + 5, { c: '#C9C9C9' });
+  const xa = clamp(CX + st.xa * PX - wa, -60, 400), xb = clamp(CX + st.xb * PX, -60, 400);
+  s += box(xa, ty - 26, wa, 26, { lab: 'A', on: true }) + box(xb, ty - 22, wb, 22, { lab: 'B' });
+  if (Math.abs(st.ua) > 0.05) s += arr(xa + wa / 2, ty - 38, xa + wa / 2 + st.ua * MA * 30, ty - 38, { w: 2.2 });
+  if (Math.abs(st.ub) > 0.05) s += arr(xb + wb / 2, ty - 34, xb + wb / 2 + st.ub * MB * 30, ty - 34, { w: 2.2 });
+  const pa = MA * st.ua, pb = MB * st.ub, K = 0.5 * MA * st.ua ** 2 + 0.5 * MB * st.ub ** 2, K0 = 0.5 * MA * UA * UA + 0.5 * MB * UB * UB;
+  s += txt(14, 22, st.el ? 'Elastic' : 'They stick', { a: 'start', size: 13, c: '#1F4FE0' });
+  s += sbars(40, 160, [['p A', pa, 'on'], ['p B', pb, 'on'], ['p total', pa + pb, 'on']], 1.6, 40) + sbars(232, 160, [['K', K, 'pane'], ['lost', K0 - K, 'heat']], 1.6, 40);
+  return svg(s, 360, 220);
+}
+const CO_W = () => ({ dur: 2 * RUN + 0.3, draw: colFig, read: (t) => { const st = gstate(t); return [['p total', rv(MA * st.ua + MB * st.ub, 'kg·m/s')], ['K total', rv(0.5 * MA * st.ua ** 2 + 0.5 * MB * st.ub ** 2, 'J')]]; }, cap: (t) => { const st = gstate(t); return !st.hit ? '0.50 kg at +2.0 m/s, 0.30 kg at −2.0 m/s.' : st.el ? 'Elastic: A −1.0, B +3.0 m/s. p and K both kept.' : 'Stuck at 0.50 m/s: p kept, K falls from 1.60 to 0.100 J.'; } });
+const CO_P = () => { const W = CO_W(); return { title: 'Collisions', scene: W, steps: [
+  { q: 'The gliders stick together. Total momentum after is…', o: ['the same, 0.400 kg·m/s', 'zero', 'larger'], w: 'No net external force along the track, so $\\sum p$ is conserved: $0.40 = 0.80u_2$, $u_2 = 0.50$ m/s.', at: 0, to: RUN },
+  { q: 'And their kinetic energy…', o: ['drops', 'stays the same', 'grows'], w: '1.60 J before, 0.100 J after. Completely inelastic: the most K is lost.', at: RUN },
+  { q: 'An elastic collision this time. Besides momentum, what is conserved?', o: ['kinetic energy', 'each glider’s speed', 'nothing else'], w: 'Elastic means K is kept too. (The slide’s answer for this case fails its own energy check; −1.0 and +3.0 m/s is right.)', at: RUN + 0.3, to: 2 * RUN + 0.3 },
+  { q: 'Momentum is conserved when…', o: ['the net external force is zero', 'the collision is elastic', 'the bodies stick'], w: 'Inelastic or elastic, it does not matter. Write it component by component.', at: 2 * RUN + 0.3 },
+] }; };
+const CO_T = () => retry(() => {
+  const mA = pick([0.5, 1, 1.5, 2, 3, 4, 1000, 1200]), big = mA > 100, mB = big ? pick([800, 1500, 2000]) : pick([0.5, 1, 2, 2.5, 3]), uA = big ? R(10, 25) : R(2, 8), uB = big ? -R(0, 15) : -R(0, 6);
+  const p = mA * uA + mB * uB, u2 = p / (mA + mB), K1 = 0.5 * mA * uA * uA + 0.5 * mB * uB * uB, K2 = 0.5 * (mA + mB) * u2 * u2, fr = (K1 - K2) / K1;
+  if (Math.abs(u2) < 0.05) return null;
+  const un = big ? 'kg' : 'kg';
+  const fig = () => svg(line(10, 110, 350, 110, { w: 1.4 }) + box(90, 82, 50, 28, { lab: 'A', on: true }) + box(220, 86, 40, 24, { lab: 'B' }) + arr(115, 66, 160, 66, { lab: `${uA} m/s`, dy: -4 }) + (uB ? arr(250, 48, 210, 48, { lab: `${-uB} m/s`, dy: -4 }) : txt(240, 70, 'at rest', { size: 12, c: '#777' })), 360, 130);
+  const steps = [
+    { part: 'a', q: `A (${mA} ${un}) moves at ${uA} m/s and hits B (${mB} ${un}) ${uB ? `moving toward it at ${-uB} m/s` : 'at rest'}. They stick. Total momentum (A’s way +):`, o: nopts(p, [mA * uA - mB * uB, mA * uA, (mA + mB) * (uA + uB)], 'kg·m/s'), w: 'B moves the other way: its momentum is negative.', line: `$p = (${mA})(${uA}) + (${mB})(${uB}) = ${f3(p).replace('−', '-')}$ kg·m/s` },
+    { part: 'b', q: 'Their common velocity after:', o: nopts(u2, [p / mA, (uA + uB) / 2, -u2], 'm/s'), w: '$m_Au_{A1} + m_Bu_{B1} = (m_A + m_B)u_2$.', line: `$u_2 = \\dfrac{${f3(p).replace('−', '-')}}{${mA + mB}} = ${f3(u2).replace('−', '-')}$ m/s` },
+    { part: 'c', q: 'Kinetic energy before:', o: nopts(K1, [0.5 * mA * uA * uA, 0.5 * (mA + mB) * (uA + uB) ** 2, mA * uA * uA + mB * uB * uB], 'J'), w: 'Each body’s $\\tfrac12mu^2$, added. Always positive.', line: `$K_1 = ${f3(K1)}$ J` },
+    { part: 'd', q: 'Kinetic energy after:', o: nopts(K2, [K1, K1 - K2, 0.5 * (mA + mB) * u2], 'J'), w: '$\\tfrac12(m_A + m_B)u_2^2$.', line: `$K_2 = ${f3(K2)}$ J` },
+    { part: 'e', q: 'Fraction of K lost:', o: opts(f3(100 * fr) + ' %', [f3(100 * (1 - fr)) + ' %', '0 %', f3(100 * (mB / (mA + mB))) + ' %'], 4), w: 'Into heat, sound and crumpling. Energy is not conserved when bodies stick.', line: `<b>$\\dfrac{K_1 - K_2}{K_1} = ${f3(100 * fr)}\\,\\%$ lost</b>` },
+  ];
+  if (steps.some((s) => !s.o)) return null;
+  return { title: 'They stick', again: true, fig, steps };
+});
+
+/* ---- 03 Ballistic pendulum: momentum for the hit, energy for the swing ---- */
+const BM = 0.01, BMM = 2, BU = 300, BV = (BM * BU) / (BM + BMM), BH = (BV * BV) / (2 * g), BL = 1.5, BTH = Math.acos(1 - BH / BL) / DEG;
+const BHIT = 1, BSW = 1.4;
+function balFig(t) {
+  const P = [200, 18], Lp = 120, th = t < BHIT ? 0 : (BTH * Math.sin(Math.min(1, (t - BHIT) / BSW) * Math.PI / 2)), a = th * DEG;
+  const bx = P[0] + Lp * Math.sin(a), by = P[1] + Lp * Math.cos(a);
+  let s = line(140, P[1], 260, P[1], { w: 2 }) + line(P[0], P[1], bx, by, { w: 1.3 }) + line(P[0], P[1], P[0], P[1] + Lp + 30, { c: '#DADADA', dash: '3 3' });
+  s += box(bx - 20, by, 40, 30, { rot: -th, cx: bx, cy: by, on: t >= BHIT });
+  if (t < BHIT) { const xb = lerp(20, P[0] - 20, t / BHIT); s += `<rect x="${N1(xb - 8)}" y="${N1(P[1] + Lp + 12)}" width="10" height="5" fill="#111"/>` + arr(xb + 4, P[1] + Lp + 2, xb + 34, P[1] + Lp + 2, { lab: 'u', dy: -2 }); }
+  if (th > 0.5) { const hy = by + 30 * Math.cos(a); s += line(P[0] + 110, P[1] + Lp + 30, P[0] + 110, hy, { c: '#1F4FE0' }) + line(bx + 22, hy, P[0] + 114, hy, { c: '#1F4FE0', dash: '2 3', op: 0.5 }) + line(P[0], P[1] + Lp + 30, P[0] + 114, P[1] + Lp + 30, { c: '#1F4FE0', dash: '2 3', op: 0.5 }) + txt(P[0] + 116, (P[1] + Lp + 30 + hy) / 2 + 4, 'h', { a: 'start', size: 13, c: '#1F4FE0', it: true }); }
+  const before = t < BHIT;
+  s += txt(14, 22, before ? 'Before the hit' : t < BHIT + 0.15 ? 'The hit: momentum' : 'The swing: energy', { a: 'start', size: 13, c: '#1F4FE0' });
+  s += sbars(28, 176, [['p', BM * BU, 'on']], 3.2, 40, 22) + sbars(80, 176, [['K', before ? 450 : th < BTH - 0.2 ? 0.5 * (BM + BMM) * BV * BV * (1 - (1 - Math.cos(a)) * BL / BH) : 0, 'pane'], ['U', before ? 0 : (BM + BMM) * g * BL * (1 - Math.cos(a)), 'pane']], 450, 40, 22);
+  return svg(s, 360, 236);
+}
+const BA_W = () => ({ dur: BHIT + BSW + 0.4, speed: 0.6, draw: balFig, read: (t) => (t < BHIT ? [['bullet', '10 g at 300 m/s'], ['K', '450 J']] : [['V after hit', rv(BV, 'm/s')], ['K after hit', rv(0.5 * (BM + BMM) * BV * BV, 'J')], ['h', rv(BH, 'm')]]), cap: (t) => (t < BHIT ? '10 g bullet into a 2.00 kg block.' : 'p kept in the hit; 450 J → 2.24 J of K. Then K → U: h = 11.4 cm.') });
+const BA_P = () => { const W = BA_W(); return { title: 'Ballistic pendulum', scene: W, steps: [
+  { q: 'During the hit (the bullet stops inside the block), what is conserved?', o: ['momentum only', 'kinetic energy', 'both'], w: 'The bodies stick: completely inelastic. $mu = (m + M)V$.', at: 0, to: BHIT + 0.15 },
+  { q: 'For the swing up, use…', o: ['energy: $\\tfrac12(m + M)V^2 = (m + M)gh$', 'momentum', 'neither'], w: 'Now gravity acts (and the string), so p changes; but only gravity does work: energy is conserved.', at: BHIT + 0.15, to: BHIT + BSW + 0.4 },
+  { q: 'Why not energy from bullet to top in one go?', o: ['the hit turns most of the K into heat', 'gravity acts during the hit', 'the string stretches'], w: '450 J went in, only 2.24 J came out of the hit. Momentum for the impact, energy for the swing: two stages.', at: BHIT + BSW + 0.4 },
+] }; };
+const BA_T = () => retry(() => {
+  const m = pick([0.005, 0.008, 0.01, 0.012, 0.015, 0.02]), M = pick([0.8, 1, 1.5, 2, 2.5, 3, 4]), hcm = pick([4, 5, 6, 8, 10, 12, 15, 20]), h = hcm / 100;
+  const V = Math.sqrt(2 * g * h), u = ((m + M) * V) / m, fr = M / (m + M);
+  const fig = () => svg(line(140, 18, 260, 18, { w: 2 }) + line(200, 18, 200, 120, { w: 1.3 }) + box(180, 120, 40, 30, {}) + `<rect x="60" y="132" width="10" height="5" fill="#111"/>` + arr(74, 122, 110, 122, { lab: 'u ?', dy: -2 }) + txt(240, 140, `rises ${hcm} cm`, { a: 'start', size: 12, c: '#777' }), 360, 170);
+  const steps = [
+    { part: 'a', q: `A ${m * 1000} g bullet lodges in a ${M} kg block on a string; the block rises ${hcm} cm. First find…`, o: ['the speed just after the hit, from the swing', 'the bullet speed, from energy', 'the bullet speed, from h alone'], w: 'Work backwards: the swing gives V, the hit gives u.' },
+    { part: 'b', q: 'Speed of block + bullet just after the hit:', o: nopts(V, [2 * g * h, Math.sqrt(g * h), g * h], 'm/s'), w: '$\\tfrac12(m + M)V^2 = (m + M)gh$: the mass cancels.', line: `$V = \\sqrt{2(9.8)(${h})} = ${f3(V)}$ m/s` },
+    { part: 'c', q: 'The bullet’s speed:', o: nopts(u, [(M * V) / m, Math.sqrt((2 * (m + M) * g * h) / m), V], 'm/s'), w: 'Momentum in the hit: $mu = (m + M)V$.', line: `$u = \\dfrac{(${m} + ${M})(${f3(V)})}{${m}} = ${f3(u)}$ m/s` },
+    { part: 'd', q: 'What fraction of the bullet’s K is lost in the hit?', o: opts(f3(100 * fr) + ' %', [f3(100 * (1 - fr)) + ' %', '0 %', '50 %'], 4), w: 'For a stick with the target at rest, the fraction left is $m/(m + M)$.', line: `<b>lost: $\\dfrac{M}{m + M} = ${f3(100 * fr)}\\,\\%$</b>` },
+  ];
+  if (steps.some((s) => !s.o)) return null;
+  return { title: 'Bullet and block', again: true, fig, steps };
+});
+
+const LAB = { key: 'p150mom', title: 'Momentum', plates: [
+  { id: 'impulse', title: 'Impulse', watch: IM_W, predict: IM_P, turn: IM_T },
+  { id: 'collide', title: 'Collisions', watch: CO_W, predict: CO_P, turn: CO_T },
+  { id: 'ballistic', title: 'Ballistic pendulum', watch: BA_W, predict: BA_P, turn: BA_T },
+] };
+
+/* PHYS-150 lab engine: a lab is a list of plates, each with three tabs.
+   Watch: the scene plays (pause, replay, scrub), live numbers underneath.
+   Predict: the scene stops before the moment that matters; tap what happens, then it plays out.
+   Your turn: fresh numbers, one decision per screen, each right tap writes the next line of the exam answer.
+   LAB = {key, title, plates:[{id, title, watch:() => W, predict:() => P, turn:() => P}]}
+   W (a scene) = {dur, draw(t) => SVG, read?(t) => [[name, value]], cap?(t) => text, loop?}
+   P = {title, scene?: W, fig?: (k) => HTML, steps:[{q, o:[right, ...wrong], w, line?, at?, to?}], again?}
+   In Predict a step shows the scene at time `at` and, once answered, plays it on to `to`. */
+{
+const app = document.getElementById('app');
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* KaTeX: render once per real change, never for the scene's own frames (they hold no maths) */
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver((rs) => { if (rs.some((r) => !(r.target.closest && r.target.closest('.live')))) tex(); });
+mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]]);
+const TABS = [['', 'Watch'], ['-p', 'Predict'], ['-t', 'Your turn']];
+
+/* ---- the scene player ---- */
+let stopAll = () => {};
+function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onEnd = null } = {}) {
+  stopAll();
+  el.innerHTML = `<div class="scene live"></div><div class="rd live"></div>${controls ? `<div class="ctl"><button type="button" class="pp" aria-label="Pause">❚❚</button><button type="button" class="rw" aria-label="Replay">↺</button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div>` : ''}<p class="cap live"></p>`;
+  const sc = el.querySelector('.scene'), rd = el.querySelector('.rd'), cap = el.querySelector('.cap'), sl = el.querySelector('input'), pp = el.querySelector('.pp');
+  let t = from, playing = false, last = null, raf = 0, hold = 0, dead = false;
+  const paint = () => {
+    sc.innerHTML = W.draw(t);
+    rd.innerHTML = W.read ? W.read(t).map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('') : '';
+    const c = W.cap ? W.cap(t) : ''; if (cap.textContent !== c) cap.textContent = c;
+    if (sl) sl.value = Math.round((1000 * t) / W.dur);
+  };
+  const ui = () => { if (pp) { pp.textContent = playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); } };
+  const tick = (now) => {
+    if (!playing || dead) return;
+    if (last !== null) t = Math.min(to, t + Math.min(0.05, (now - last) / 1000) * (W.speed || 1));
+    last = now; paint();
+    if (t >= to) {
+      playing = false; ui();
+      if (controls && W.loop !== false) { hold = setTimeout(() => { t = 0; play(); }, 2200); }
+      if (onEnd) onEnd();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const play = () => { if (dead) return; if (t >= to) t = from; playing = true; last = null; ui(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const pause = () => { playing = false; clearTimeout(hold); cancelAnimationFrame(raf); ui(); };
+  const kill = () => { dead = true; pause(); };
+  stopAll = kill;
+  if (pp) pp.onclick = () => (playing ? pause() : play());
+  if (el.querySelector('.rw')) el.querySelector('.rw').onclick = () => { pause(); t = 0; paint(); play(); };
+  if (sl) sl.oninput = () => { pause(); t = (sl.value / 1000) * W.dur; paint(); };
+  paint();
+  if (window.LAB_FAST) { t = to; paint(); if (onEnd) onEnd(); }
+  else if (auto && motion) play();
+  else if (auto) { t = to; paint(); ui(); if (onEnd) onEnd(); }
+  else ui();
+  return { play, pause, kill, seek: (x) => { t = x; paint(); } };
+}
+
+/* ---- menu: one row per plate, three ways in ---- */
+function menu() {
+  stopAll();
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+  app.querySelectorAll('.pmenu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const head = (p, s, extra = '') => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra || `<span class="ptitle">${p.title}</span>`}</div><div class="tabs" role="tablist">${TABS.map(([x, t]) => `<button type="button" role="tab" data-k="${p.id + x}" aria-selected="${x === s}">${t}</button>`).join('')}</div>`;
+const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
+function start(k) {
+  const m = k.match(/^(.*?)(-p|-t)?$/); const p = LAB.plates.find((x) => x.id === m[1]);
+  if (!p) return menu();
+  const s = m[2] || '';
+  history.replaceState(null, '', '#' + k);
+  if (!s) return watch(p);
+  run(p, s, (s === '-p' ? p.predict : p.turn)());
+}
+function watch(p) {
+  const W = p.watch();
+  app.innerHTML = head(p, '') + `<div class="card"><div class="fig" id="fig"></div><button class="next" id="go" type="button">Predict ›</button></div>`;
+  wire(); player(document.getElementById('fig'), W);
+  document.getElementById('go').onclick = () => start(p.id + '-p');
+}
+function run(p, s, P) {
+  const id = p.id + s;
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  const bar = () => `<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`;
+  const sheet = () => (lines.length ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
+    const f = document.getElementById('fig');
+    const sc = (step && step.scene) || P.scene;
+    if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
+    stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
+    return null;
+  };
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save();
+      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      wire();
+      const last = P.steps[N - 1]; figure(N, last && last.to !== undefined ? { ...last, at: last.to } : last);
+      document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const st = P.steps[i]; slipped = false;
+    const opts = shuf(st.o.map((o, j) => [o, j === 0]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    wire();
+    const pl = figure(i, st);
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') {
+        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + st.w;
+        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
+        if (st.line) lines.push(st.line);
+        const nxt = () => { i++; show(); };
+        if (window.LAB_FAST) return setTimeout(nxt, 40);
+        if (st.to !== undefined && (st.scene || P.scene)) { // play it out, then wait for a tap
+          const sc = st.scene || P.scene;
+          player(document.getElementById('fig'), sc, { controls: false, from: st.at || 0, to: st.to, auto: true, onEnd: () => {
+            if (document.getElementById('nq')) return;
+            const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+            btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+          } });
+          return;
+        }
+        if (typeof P.fig === 'function' && !P.scene) document.getElementById('fig').innerHTML = P.fig(i + 1);
+        setTimeout(nxt, 1250);
+      } else {
+        b.classList.add('wrong', 'shake'); b.disabled = true;
+        if (!slipped) { slips++; slipped = true; }
+        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + st.w;
+      }
+    }));
+    void pl;
+  };
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h) start(h); else menu();
+}
+
+</script></body></html>
