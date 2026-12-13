@@ -98,7 +98,7 @@ TEXT = [
      '<p class="lede">Nine short programs drawn as boxes and arrows. Watch a line run, predict it, or take your turn: tap the box each arrow points at and type what changes.</p>'),
     (re.compile(r'<footer class="narrow">.*?</footer>', re.S),
      '<footer class="narrow">Student-made, from the COMP-113 slides and labs (Lectures 5–7) and the class mock paper. Check against the lecture notes.</footer>'),
-    ('<title>The Pointer Plate</title>', '<title>Pointers · COMP-113 · Stoa</title>'),
+    ('<title>The Pointer Plate</title>', '<title>Pointers · COMP-113 · Varro</title>'),
     ('Eleven functions from your own sheet and mock:', 'Eleven functions from the exercise sheet and the mock paper:'),
     # the plates
     ("flag: 'missed 30 Nov'", "flag: 'often missed'"),
