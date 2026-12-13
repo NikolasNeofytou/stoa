@@ -92,6 +92,16 @@
 .fsheet button:disabled{cursor:default}
 .whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
 .fb.found{border-left-color:var(--bad,#C8102E)}
+/* Mark the polarities, Swap the parts, unit prefixes (13 Dec 2026, from the ECE-100 research) */
+.polg{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.pfx{display:flex;gap:6px;margin:6px 0 4px}
+.pfx button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.pfx button.on{border:2px solid var(--acc);color:var(--acc);background:var(--cur,#E3EAFD)}
+.pfx button:disabled{cursor:default}
+.swp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.swpp{border:1px solid var(--line);padding:8px}
+.swpp svg{width:100%;height:auto;display:block}
+.swpl{font:700 13px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin:4px 0 0}
 /* answers by doing (phys-do.js): free-body tray, bars, stages, graphs, vectors, aim */
 .dragw{touch-action:none;user-select:none;-webkit-user-select:none}
 .dragw .hdl{cursor:grab}
