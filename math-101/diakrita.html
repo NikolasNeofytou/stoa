@@ -4695,5 +4695,33 @@ else document.querySelectorAll('#topics button').forEach((b) => b.setAttribute('
 
 })();
 </script>
+<!--stoa:theme--><style>/* Diakrita in Stoa's house style (13 Dec 2026): Agora pages (white, ink, cobalt, Inter, hairlines, no italics or small caps)
+   with glass for the drawings (beads, panes; defs #gbead #gbeadOn #gpane #gsh in the Stoa bar block). Injected by tools/stoa_shell.py. */
+:root{--color-bg:#fff;--color-surface:#fff;--color-text:#111;--color-text-muted:#777;--color-mark:#1F4FE0;--color-mark-text:#1F4FE0;--color-mark-bg:#E3EAFD;--color-focus:#1F4FE0;
+ --font-body:Inter,system-ui,sans-serif;--font-display:Inter,system-ui,sans-serif;--faint:#E3E3E3;--btn:#111;--on-btn:#fff;--halo:#C3D2F7;--paper:#fff}
+body{font-weight:500}
+*{font-style:normal!important}
+.bar,.topics button,.verdict .k,.slip .k{letter-spacing:0!important;text-transform:none!important;font-weight:700}
+.bar b{font-weight:900;letter-spacing:-.04em}.bar b::after{content:".";color:#1F4FE0}
+.topics button{font-weight:700;border-bottom:2px solid transparent!important}
+.topics button[aria-current="true"],.topics button[aria-pressed="true"]{color:#111;border-bottom-color:#1F4FE0!important}
+.tabs button{font-weight:700}
+.title h1,.detail h2,.write h2,.wclock{font-weight:900!important;letter-spacing:-.035em}
+.sheet .qline{font-weight:800;letter-spacing:-.02em}
+.plate,.write .model{border:1px solid #111!important;padding:0}
+.slip{border-left:4px solid #1F4FE0!important}
+.btn{font-weight:700}.btn.go{background:#1F4FE0;border-color:#1F4FE0;color:#fff}
+.btn:disabled.go{background:#C3D2F7;border-color:#C3D2F7;color:#fff}
+.pick label,.field label,.opts label,.detail label{color:#777;font-weight:600}
+th{font-weight:700}
+/* glass for the drawings */
+.v .dot{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;stroke-width:1;filter:url(#gsh)}
+.v.perm .dot,.v.on .dot{fill:url(#gbeadOn);stroke:none}
+.v .lab{font-weight:800}
+.tag.p rect{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.4;filter:url(#gsh)}
+.tag text,.wt,.v .note,.e .note{font-weight:600}
+svg.g circle[fill="var(--paper)"],svg.g circle[fill="#F3F1EA"]{fill:url(#gbead);filter:url(#gsh)}
+svg.g rect[fill="var(--paper)"]{fill:url(#gpane)}
+</style><!--/stoa:theme-->
 </body>
 </html>
