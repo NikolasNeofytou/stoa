@@ -1,0 +1,5 @@
+/* Hodos in Stoa's house style (13 Dec 2026): light only, white, ink, cobalt, Inter; voltage cobalt, current crimson, power green. Injected by tools/stoa_shell.py. */
+:root:root,:root:root[data-theme]{color-scheme:light!important;--color-bg:#fff;--color-surface:#F5F6F8;--color-text:#111;--color-text-muted:#777;--color-link:#1F4FE0;--color-border:#E3E3E3;--color-border-strong:#111;--color-focus:#1F4FE0;
+ --color-mark:#1F4FE0;--color-mark-bg:#E3EAFD;--color-mark-text:#1F4FE0;--color-v:#1F4FE0;--color-water:#1F4FE0;--color-i:#C8102E;--color-p:#0B7A4B;--color-rule:#E3E3E3;--color-seg-off:#EEEEEE;--halo:#1F4FE024;
+ --font-body:Inter,system-ui,sans-serif;--font-display:Inter,system-ui,sans-serif;--font-cond:Inter,system-ui,sans-serif;--font-greek:Inter,system-ui,sans-serif}
+h1,h2,.title{letter-spacing:-.03em}

@@ -23,6 +23,7 @@ PAGES = {
     "math-101/labs/algorithms-lab.html": ([("MATH-101", "../")], "Dijkstra and Kruskal", "Shortest paths and minimum spanning trees, one tap at a time."),
     "math-101/diakrita.html": ([("MATH-101", "./")], "Animations", "Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."),
     "ece-100/hodos/index.html": ([], "ECE-100 · Circuits", None),
+    "math-195/riemann/index.html": ([], "MATH-195 · Riemann sums", None),
 }
 
 # extra CSS for pages whose own layout fills the screen
@@ -89,8 +90,9 @@ def apply(rel, trail, title, desc):
     s = s[:m.end()] + headblk + s[m.end():]
     m = re.search(r"<body[^>]*>\n?", s)
     s = s[:m.end()] + bar + s[m.end():]
-    if rel == "math-101/diakrita.html":  # Diakrita keeps its own build; Stoa dresses it in the house style
-        css = (ROOT / "tools" / "diakrita_agora.css").read_text()
+    DRESS = {"math-101/diakrita.html": "diakrita_agora.css", "ece-100/hodos/index.html": "hodos_agora.css", "math-195/riemann/index.html": "riemann_agora.css"}
+    if rel in DRESS:  # built elsewhere; Stoa dresses them in the house style
+        css = (ROOT / "tools" / DRESS[rel]).read_text()
         theme = block("theme", f"<style>{css}</style>") + "\n"
         i = s.rindex("</body>")  # its own styles sit in <body>, so ours go last
         s = s[:i] + theme + s[i:]
