@@ -21,6 +21,10 @@ PAGES = {
     "math-101/labs/graphs-lab.html": ([("MATH-101", "../")], "Graphs", "Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."),
     "math-101/labs/graphs3-lab.html": ([("MATH-101", "../")], "Matrices, isomorphism, trees", "Adjacency matrices, isomorphism and trees, one tap at a time."),
     "math-101/labs/algorithms-lab.html": ([("MATH-101", "../")], "Dijkstra and Kruskal", "Shortest paths and minimum spanning trees, one tap at a time."),
+    "comp-113/labs/pointers-lab.html": ([("COMP-113", "../")], "Pointers", "Pointers drawn as boxes and arrows: watch a line run, predict it, then tap the box each arrow points at."),
+    "comp-113/labs/recursion-lab.html": ([("COMP-113", "../")], "Recursion", "The call stack as glass frames: calls going down, values coming back up, output before and after the call."),
+    "comp-113/labs/structs-lab.html": ([("COMP-113", "../")], "Structures", "Structs as boxes of members: copy on =, by value or by reference, dot or arrow, searching an array of structs."),
+    "comp-113/labs/arrays2d-lab.html": ([("COMP-113", "../")], "2D arrays", "Two-dimensional arrays as grids: initialising, rows, columns, diagonals, where total = 0 sits, passing to a function."),
     "math-101/diakrita.html": ([("MATH-101", "./")], "Animations", "Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."),
     "ece-100/hodos/index.html": ([], "ECE-100 · Circuits", None),
     "math-195/riemann/index.html": ([], "MATH-195 · Riemann sums", None),
@@ -128,4 +132,7 @@ if __name__ == "__main__":
     for rel, pairs in PATCHES.items():
         patch(rel, pairs)
     for rel, (trail, title, desc) in PAGES.items():
+        if not (ROOT / rel).exists():
+            print("shell: missing, skipped:", rel)
+            continue
         apply(rel, trail, title, desc)

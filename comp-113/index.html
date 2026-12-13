@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMP-113 · Stoa</title>
+<link rel="icon" href="../favicon.svg">
+<meta name="description" content="Tap-through drills and memory you can watch for COMP-113 Programming Principles II: pointers, structures, recursion, 2D arrays.">
+<meta property="og:title" content="COMP-113 · Stoa">
+<meta property="og:description" content="C++ you can watch run: pointers as boxes and arrows, the call stack as glass frames.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<style>
+/* VOICE: plain, exact, quick
+   IDEA: Agora (13 Dec 2026), Swiss: white, black, cobalt; big numerals and hairlines carry it (the MATH-101 hub's styles)
+   PICTURE: a pointer walking an int array in glass boxes up top, then the lectures as a numbered list
+   LIGHT ONLY, MINIMAL TEXT
+   COLOUR and TYPE: white, ink #111, red #1F4FE0, hairlines #E3E3E3; Inter 500-900 */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--line:#E3E3E3;--red:#1F4FE0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--ink)}
+.mast b{font:900 22px Inter,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.mast a.home{color:inherit;text-decoration:none;display:inline-block;padding:8px 0;margin:-8px 0}.mast a.home::after{content:".";color:var(--red)}.mast .sep{color:#BBB;margin:0 6px;font-weight:500}
+.mast span{font:700 13px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+@media(max-width:420px){.mast span{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end;padding:30px 0 10px}
+h1{font:900 clamp(52px,9vw,104px)/.88 Inter,sans-serif;margin:0 0 14px;letter-spacing:-.06em}
+h1 em{font-style:normal;color:var(--red)}
+.lede{margin:0;color:var(--mut);font-size:15px;font-weight:600}
+.plate{border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.plate svg{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--mut);margin-top:8px}
+.cap a{white-space:nowrap;display:inline-block;padding:12px 0;color:var(--red);text-decoration:none;font-weight:800}
+svg text{font-family:Inter,sans-serif;font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.hg .ln{stroke:#CFCFCF;stroke-width:1.5;fill:none}
+.hg .ln.t{stroke:var(--ink);stroke-width:3.5}
+.hg .ln.u{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 4}
+.hg .wt{font-size:12px;fill:var(--mut);font-weight:600}
+.hg .dot{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.45;stroke-width:1;r:8px;filter:url(#gsh)}.hg .dot.p{fill:url(#gbeadOn);stroke:none}
+.hg .lab{font-size:18px;font-weight:900;fill:var(--ink)}
+.hg .bx rect{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;rx:8px;filter:url(#gsh)}.hg .bx text{font-size:12px;font-weight:800;fill:var(--ink);stroke:none}
+.hg .tmp{font-size:12px;fill:var(--red)}
+.hg .now{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.hg .route{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.28;filter:url(#gsoft)}
+.hg .run{fill:url(#gbeadOn);stroke:#fff;stroke-width:2;filter:url(#gsh)}
+h2{font:900 15px Inter,sans-serif;margin:40px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px}
+.q{display:grid;grid-template-columns:52px 56px minmax(0,1fr) 34px;gap:4px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.q .num{grid-row:span 2;font:900 34px/1 Inter,sans-serif;letter-spacing:-.05em;align-self:start;padding-top:4px}
+.q .g{grid-row:span 2;width:56px;height:56px;color:var(--ink)}
+.q .g .k{color:var(--red)}
+.q .g text,.q .g text.k{stroke:none;paint-order:normal;font-weight:800}
+.q h3{margin:0;font:800 19px/1.2 Inter,sans-serif;letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
+.q h3 .n{display:none}
+.q .ring{grid-row:span 2;grid-column:4;width:34px;height:34px}
+.q .ring .bg{fill:none;stroke:var(--line);stroke-width:3}
+.q .ring .fg{fill:none;stroke:var(--red);stroke-width:3;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.q .ring text{font:800 9.5px Inter,sans-serif;fill:var(--ink);stroke:none}
+.q.soon{color:var(--mut)}.q.soon .g{opacity:.35}
+.q.soon h3 .pts{font-size:13px;font-weight:700;color:var(--mut);margin-left:auto;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts button{font:700 14px Inter,sans-serif;min-height:44px;padding:6px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.acts button:hover{border-color:var(--red);color:var(--red)}
+.acts .drill{background:var(--ink);color:#fff;padding:6px 18px}
+.acts .drill:hover{background:var(--red);border-color:var(--red);color:#fff}
+.acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--red);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:72ch}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:24px}}
+@media(max-width:420px){.q{grid-template-columns:40px 44px minmax(0,1fr) 30px;gap:4px 10px}.q .num{font-size:28px}.q .g{width:44px;height:44px}.q .ring{width:30px;height:30px}}
+/* the full-screen view */
+#view{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#view.on{display:flex}
+@media(prefers-reduced-motion:no-preference){#view.on{animation:vin .25s cubic-bezier(.2,.8,.2,1)}}
+.vbar{display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--ink)}
+.vbar button{border:0;background:var(--ink);color:#fff;font:800 14px Inter,sans-serif;padding:8px 14px;min-height:44px;cursor:pointer}
+.vbar span{font:900 19px Inter,sans-serif;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);scrollbar-width:none;align-items:center}
+.seg button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,sans-serif;padding:6px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg i{color:var(--mut);font-size:13px;font-weight:700;font-style:normal;flex:none}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media(prefers-reduced-motion:no-preference){
+ .q:not(.in){opacity:0;transform:translateY(10px)}
+ .q{transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+ .q .g .dr{stroke-dasharray:1 1;stroke-dashoffset:1}
+ .q.in .g .dr{animation:gdraw .9s .15s cubic-bezier(.3,.7,.2,1) forwards}
+ .q.in .g .dr.k{animation-delay:.45s}
+ .q .g .pop{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+ .q.in .g .pop{opacity:1;transform:none}
+ .hg .draw{stroke-dasharray:1 1;animation:draw .6s cubic-bezier(.3,.7,.2,1) both}
+ .hg .now{animation:rip .7s cubic-bezier(.2,.8,.2,1) both}
+ .hg .bx.nw,.hg .tmp.f{animation:ink .35s ease-out both}
+ .hg .route{stroke-dasharray:1 1;animation:draw var(--d,2s) cubic-bezier(.45,0,.25,1) both}
+}
+@keyframes gdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes draw{from{stroke-dashoffset:var(--o,1)}to{stroke-dashoffset:0}}
+@keyframes rip{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes ink{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(44px,6.4vw,76px)}
+.q .num{color:var(--ink)}.q.soon .num{color:var(--mut)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>
+<div class="wrap">
+<header class="mast"><b><a href="../" class="home">Stoa</a> <span class="sep">›</span> COMP-113</b><span>Programming Principles II</span></header>
+<section class="hero">
+ <div>
+  <h1>Programming<br>principles<em>.</em></h1>
+  <p class="lede">C++ you can watch run. Lectures 1–9, for the final.</p>
+ </div>
+ <figure class="pic" style="margin:0">
+  <div class="plate"><svg class="hg" id="hg" viewBox="0 0 360 200" role="img" aria-label="A pointer p walking along an int array, one box per p++"></svg></div>
+  <figcaption class="cap"><span id="hcap">p++ moves the arrow one box</span><a href="#ptr">Pointers ›</a></figcaption>
+ </figure>
+</section>
+
+<h2><span>Lectures</span><span style="color:#777">Done</span></h2>
+<div class="qs" id="qs"></div>
+
+<p class="foot">Student-made, from the COMP-113 slides and labs. Check against the lecture notes.</p>
+</div>
+<div id="view"><div class="vbar"><button id="home" type="button">‹ All lectures</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Drill or plate"></div><iframe id="fr" title="Drill or plate"></iframe></div>
+<script>
+{
+/* [lecture, title, small, key, drill page in labs/ (or ''), glyph, [[button, page in labs/ with #plate]]] ; key 'soon:…' greys it out */
+const T=[
+ ['1','Loops','while, for, do … while, break','soon:Jan','','loop',[]],
+ ['2','Functions','value, reference, globals','soon:Jan','','fn',[]],
+ ['3','1D arrays','min, max, totals, passing','soon:Jan','','row',[]],
+ ['4','2D arrays','rows, columns, diagonals, totals','arr','arrays2d-lab','grid',[]],
+ ['5','C-strings','boxes to the \\0, strlen and sizeof','str','','str',[['Boxes to the zero','pointers-lab.html#plate-4'],['reverseCopy','pointers-lab.html#plate-9']]],
+ ['6','Pointers','*p + 1, p++, swap, new and delete','ptr','pointers-lab','ptr',[['*p + 1 or *(p + 1)','pointers-lab.html#plate-2'],['Copy the arrow','pointers-lab.html#plate-3'],['swap','pointers-lab.html#plate-5'],['new, delete','pointers-lab.html#plate-6'],['Write it','pointers-lab.html#write']]],
+ ['7','Structures','copy on =, dot or arrow, search','st','structs-lab','st',[['An arrow to a struct','pointers-lab.html#plate-7']]],
+ ['8','Recursion','the stack down and back up','rec','recursion-lab','rec',[]],
+ ['9','Files','ifstream, ofstream, reading to the end','soon:Jan','','file',[]]];
+const RING={arr:['c113arrlab',['rules','init','total','lines','pass','chars']],st:['c113stlab',['rules','copy','byref','dot','search','ptr']],rec:['c113reclab',['rules','stack','order','rev','fib','str','bugs']]};
+const ring=k=>{const r=RING[k];if(!r)return'<span class="ring"></span>';let d={};try{d=JSON.parse(localStorage.getItem(r[0])||'{}')}catch(e){}
+ const n=r[1].filter(x=>d[x]).length,f=n/r[1].length,C=113.1;
+ return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${r[1].length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27" text-anchor="middle">${n?(f==1?'✓':n+'/'+r[1].length):''}</text></svg>`};
+const P='class="dr" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const K=P.replace('class="dr"','class="dr k"');
+const box=(x,y,w,h,i,k)=>`<rect class="pop${k?' k':''}" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.5" style="transition-delay:${i*80}ms"/>`;
+const G={
+ loop:`<path ${P} d="M44 18A18 18 0 1 0 49 36"/><path ${K} d="M38 12L45 18L38 24"/>`,
+ fn:`<text class="pop" x="8" y="40" font-size="22" font-style="italic" fill="currentColor" stroke="none">f</text><path ${P} d="M24 20Q18 31 24 42M44 20Q50 31 44 42"/><circle class="pop k" cx="34" cy="31" r="3.5" fill="currentColor" style="transition-delay:300ms"/>`,
+ row:[0,1,2,3].map(i=>box(4+i*14,22,12,18,i,i==2)).join(''),
+ grid:[0,1,2,3,4,5,6,7,8].map(i=>box(10+(i%3)*15,8+Math.floor(i/3)*15,12,12,i,i%4==0)).join(''),
+ str:['h','i',''].map((t,i)=>box(6+i*17,20,15,20,i,i==2)+`<text class="pop${i==2?' k':''}" x="${13.5+i*17}" y="35" font-size="${i==2?9:12}" text-anchor="middle" fill="currentColor" stroke="none" style="transition-delay:${i*80}ms">${t||'\\0'}</text>`).join(''),
+ ptr:box(6,8,20,16,0)+box(36,8,20,16,1)+`<path ${K} d="M16 54V40H46V28"/><path class="pop k" d="M42 30L46 24L50 30Z" fill="currentColor" stroke="none" style="transition-delay:500ms"/><rect class="pop k" x="6" y="44" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" style="transition-delay:200ms"/>`,
+ st:`<rect class="pop" x="10" y="8" width="42" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/><path ${P} d="M10 20H52M16 32H46M16 44H38"/><circle class="pop k" cx="45" cy="44" r="3" fill="currentColor" style="transition-delay:500ms"/>`,
+ rec:[0,1,2,3].map(i=>`<rect class="pop${i==3?' k':''}" x="${8+i*3}" y="${46-i*11}" width="${46-i*6}" height="9" fill="none" stroke="currentColor" stroke-width="1.5" style="transition-delay:${i*120}ms"/>`).join(''),
+ file:`<path ${P} d="M14 6H38L50 18V56H14Z"/><path ${P} d="M38 6V18H50"/><path ${K} d="M20 30H44M20 38H44M20 46H34"/>`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=i=>T[i][3];
+const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});
+const draw=()=>{qs.innerHTML=T.map((t,i)=>{const soon=t[3].startsWith('soon:');return `<article class="q${soon?' soon':''}"><span class="num">0${t[0]}</span><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3>${esc(t[1])}<span class="pts">${soon?'soon':''}</span></h3>${ring(soon?'':t[3])}<div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">${t[4]==='pointers-lab'?'Plates':'Drill'}</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`}).join('');
+ qs.querySelectorAll('.q').forEach(q=>io.observe(q))};
+draw();
+
+/* the full-screen view: a drill, or one plate of the pointer lab */
+let cur=-1,curW=null,nav=0;
+const show=(i,w)=>{const t=T[i];cur=i;curW=w;
+ const u=w<0?'labs/'+t[4]+'.html':'labs/'+t[6][w][1];
+ fr.src=u.replace('#','?v='+(++nav)+'#'); // a new query each time, so the plate page loads afresh and reads its hash
+ vt.textContent=t[1];
+ seg.innerHTML=(t[4]?`<button type="button" data-w="-1" aria-pressed="${w<0}">${t[4]==='pointers-lab'?'Plates':'Drill'}</button>`:'')+(t[6].length?`<i>Watch</i>`:'')+t[6].map((x,j)=>`<button type="button" data-w="${j}" aria-pressed="${w===j}">${esc(x[0])}</button>`).join('');
+ seg.querySelectorAll('button').forEach(b=>b.onclick=()=>go(i,+b.dataset.w));
+ view.classList.add('on');document.body.style.overflow='hidden';
+ seg.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});};
+const hide=()=>{view.classList.remove('on');fr.src='about:blank';document.body.style.overflow='';draw();qs.querySelectorAll('.q').forEach(q=>q.classList.add('in'))};
+const go=(i,w)=>{const h=key(i)+(w<0?'':'-w'+w);if(location.hash.slice(1)===h)show(i,w);else location.hash=h};
+qs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i,+b.dataset.w)});
+document.getElementById('home').onclick=()=>{const i=cur;hide();cur=-1;curW=null;history.replaceState(null,'',location.pathname+location.search);qs.querySelector(`button[data-i="${i}"]`)?.focus()};
+const fromHash=()=>{const [k,w]=location.hash.slice(1).split('-w'),i=T.findIndex((t,n)=>key(n)===k);
+ if(i>=0){const wi=w===undefined?(T[i][4]?-1:0):+w;if(i!==cur||wi!==curW||!view.classList.contains('on'))show(i,wi)}else if(view.classList.contains('on')){hide();cur=-1;curW=null}};
+window.addEventListener('hashchange',fromHash);fromHash();
+
+/* the hero plate: int a[5] in glass boxes, p underneath, p++ walks the arrow along; *p lights the box it reads */
+const hg=document.getElementById('hg'),cap=document.getElementById('hcap');
+const A=[12,7,30,4,19],X=i=>22+i*66,Y=34,W=56,H=48;
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let k=0;
+function frame(){
+ let h='';
+ A.forEach((v,i)=>{const on=i===k;h+=`<g class="bx"><rect x="${X(i)}" y="${Y}" width="${W}" height="${H}" style="${on?'stroke:#1F4FE0;stroke-opacity:1;stroke-width:2':''}"/><text x="${X(i)+W/2}" y="${Y+30}" text-anchor="middle" style="font-size:20px;font-weight:900;${on?'fill:#1F4FE0':''}">${v}</text><text x="${X(i)+W/2}" y="${Y+H+16}" text-anchor="middle" class="wt">a[${i}]</text></g>`});
+ const px=X(k)+W/2,addr=1000+4*k;
+ h+=`<g class="bx"><rect x="132" y="150" width="96" height="36" style="stroke:#1F4FE0;stroke-opacity:1;stroke-width:2"/><text x="148" y="173" style="font-size:13px;fill:#777">p</text><text x="196" y="174" text-anchor="middle" style="font-size:16px;font-weight:900;fill:#1F4FE0">${addr}</text></g>`;
+ h+=`<path class="ln t draw" pathLength="1" d="M180 150V136H${px}V${Y+H+22}" style="stroke:#1F4FE0;stroke-width:2.5"/><path d="M${px-6} ${Y+H+24}L${px} ${Y+H+20-2}L${px+6} ${Y+H+24}Z" fill="#1F4FE0"/>`;
+ h+=`<circle class="run" cx="180" cy="150" r="4"/>`;
+ hg.innerHTML=h;cap.textContent=k?`p++ · *p is ${A[k]}`:`p = a · *p is ${A[0]}`;
+}
+function tick(){frame();if(!motion)return;k=(k+1)%A.length;setTimeout(tick,k?1500:2600)}
+tick();
+}
+</script><script src="../assets/ascii-bg.js" defer></script>
+</body></html>

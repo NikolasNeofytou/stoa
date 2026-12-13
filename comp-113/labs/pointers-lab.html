@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta property="og:title" content="Pointers · Stoa"><meta property="og:description" content="Pointers drawn as boxes and arrows: watch a line run, predict it, then tap the box each arrow points at."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/comp-113/labs/pointers-lab.html"><!--/stoa:head-->
+<meta name="description" content="Pointers drawn as boxes and arrows: watch a line run, predict it, then tap the box each arrow points at.">
+<title>Pointers · COMP-113 · Stoa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts are added by the script below, so a slow font host never blocks the first paint -->
+<style>
+/* Version B (1 Dec): the memory plate is full width and its boxes are drawn in bytes; the code, the reading ribbon and the note sit in one band under it. Earlier layout: one engraved plate. Title, a key to reading a box, seven plate tabs, then code and notes side by side above one wide strip of memory that scrolls inside its own frame on a phone. Look and tokens are Euler's plate from Diakrita (rag paper, iron-gall ink, one Prussian blue, Libre Caslon). */
+:root {
+  --bg: #F3F1EA;
+  --surface: #EBE9E2;
+  --fg: #2A2420;
+  --muted: #6B655F;
+  --blue: #1F3D7A;
+  --tint: #DCE2EF;
+  --line: #CBC5B6;
+  --font-body: "Libre Caslon Text", Georgia, serif;
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+  --font-mono: "Courier Prime", "Courier New", monospace;
+  --step--1: clamp(0.833rem, 0.802rem + 0.158vw, 0.95rem);
+  --step-0: clamp(1rem, 0.949rem + 0.254vw, 1.188rem);
+  --step-1: clamp(1.2rem, 1.123rem + 0.386vw, 1.484rem);
+  --step-3: clamp(1.728rem, 1.568rem + 0.802vw, 2.319rem);
+  --step-4: clamp(2.074rem, 1.85rem + 1.119vw, 2.899rem);
+  --space-xs: clamp(0.75rem, 0.712rem + 0.191vw, 0.891rem);
+  --space-s: clamp(1rem, 0.949rem + 0.254vw, 1.188rem);
+  --space-m: clamp(1.5rem, 1.424rem + 0.381vw, 1.781rem);
+  --space-l: clamp(2rem, 1.898rem + 0.508vw, 2.375rem);
+  --space-xl: clamp(3rem, 2.847rem + 0.763vw, 3.563rem);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1511; --surface: #231E1A; --fg: #F3F1EA; --muted: #B6B3AD;
+    --blue: #8DB2F9; --tint: #26324A; --line: #3A332D; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1511; --surface: #231E1A; --fg: #F3F1EA; --muted: #B6B3AD;
+  --blue: #8DB2F9; --tint: #26324A; --line: #3A332D; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: var(--step-0); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: var(--space-l) var(--space-xl);
+}
+.page { max-width: 120rem; margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-l); }
+.narrow { width: 100%; max-width: 62rem; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-1); }
+h3 { font-size: var(--step-1); }
+p { margin: 0; }
+.eyebrow { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 52ch; margin-top: var(--space-xs); }
+header { display: flex; flex-direction: column; gap: var(--space-xs); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* the key */
+.key { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-m); align-items: center; border-block: 3px double var(--fg); padding-block: var(--space-s); }
+.key dl { margin: 0; display: grid; gap: var(--space-xs); font-size: var(--step-0); }
+.key dt { font-weight: 700; }
+.key dd { margin: 0; color: var(--muted); }
+.key h2 { grid-column: 1 / -1; }
+
+/* tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 8px 12px; background: var(--bg); border: 1.5px solid var(--line); text-align: left; font-size: var(--step--1); line-height: 1.25; }
+.tab .n { font-family: var(--font-mono); color: var(--muted); }
+.tab .flag { font-style: italic; color: var(--blue); }
+.tab[aria-pressed="true"] { border-color: var(--fg); background: var(--tint); box-shadow: 0 3px 0 var(--fg); }
+.tab[aria-pressed="true"] .n { color: var(--fg); }
+
+/* stage */
+.stage { display: flex; flex-direction: column; gap: var(--space-s); }
+.stage-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.code { margin: 0; background: var(--surface); border: 1.5px solid var(--fg); padding: 12px 0; font-family: var(--font-mono); font-size: var(--step--1); line-height: 1.6; overflow-x: auto; }
+.code .ln { display: block; padding: 1px 14px 1px 34px; position: relative; white-space: pre; }
+.code .ln.on { background: var(--tint); box-shadow: inset 3px 0 0 var(--blue); font-weight: 700; }
+.code .ln.on::before { content: "\25B8"; position: absolute; left: 12px; color: var(--blue); }
+.note { min-width: 0; border: 1.5px solid var(--line); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.note .kicker { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.note .say { font-style: italic; }
+.note .out { margin-top: auto; font-family: var(--font-mono); font-size: var(--step--1); border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); }
+.note .out b { color: var(--fg); font-weight: 700; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { min-height: 44px; padding: 8px 12px; text-align: left; background: var(--bg); border: 1.5px solid var(--fg); font-family: var(--font-mono); font-size: var(--step--1); }
+.opt:hover { background: var(--tint); }
+.link { background: none; border: 0; padding: 8px 0; min-height: 44px; text-align: left; color: var(--blue); text-decoration: underline; font-size: var(--step--1); }
+.chip { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; padding: 2px 10px; font-size: var(--step--1); font-weight: 700; border: 1.5px solid var(--blue); }
+.chip.yes { background: var(--blue); color: var(--bg); }
+.chip.no { background: transparent; color: var(--fg); border-color: var(--fg); }
+
+/* the plate of memory: full width, every box as wide as its bytes (an int or a pointer is four byte cells under one outline, a char is one), arcs above the boxes, flags on the target box on a phone */
+.plate { border: 1.5px solid var(--fg); outline: 1px solid var(--fg); outline-offset: 4px; margin: 5px; overflow-x: auto; background: var(--bg); min-width: 0; }
+.inner { position: relative; padding: 22px 26px 28px; --bw: 60px; --ug: 18px; --cg: 8px; --gp: 12px; }
+.rowlabel { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: right; margin-bottom: 4px; }
+.reg + .reg { margin-top: 30px; }
+.reg.cross { margin-top: 78px; } /* the stack-to-heap band: the margin is set from the arrows it holds */
+.row { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 30px var(--ug); padding-top: 10px; }
+.empty { position: absolute; left: 0; bottom: 36px; font-style: italic; color: var(--muted); font-size: var(--step--1); }
+.grp { flex: none; max-width: 100%; border: 1px dashed var(--muted); padding: 14px var(--gp) 4px; display: flex; flex-direction: column-reverse; gap: 6px; }
+.grp .gl { font-size: var(--step--1); color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.gcells { display: flex; flex-wrap: wrap; gap: 30px var(--cg); }
+.cell { display: block; flex: none; position: relative; text-align: left; }
+.cell.ph, .grp.ph { visibility: hidden; }
+.box { border: 2px solid var(--fg); background: var(--bg); position: relative; display: flex; flex-direction: column; }
+.cell.ptr .box { border: 4px double var(--blue); }
+.box .nm { display: flex; justify-content: space-between; gap: 6px; font-style: italic; font-size: var(--step--1); line-height: 1.35; padding: 1px 6px; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+.box .nm .to { font-style: normal; font-family: var(--font-mono); font-size: 0.75rem; color: var(--blue); align-self: center; }
+.box .vl { flex: 1; display: flex; align-items: center; justify-content: center; min-height: calc(var(--bw) * 1.05); padding: 2px 0; font-family: var(--font-mono); font-weight: 700; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.b4 .vl { font-size: clamp(1.25rem, calc(var(--bw) * 0.62), 3rem); }
+.b1 .vl { font-size: clamp(0.9rem, calc(var(--bw) * 0.4), 2.2rem); }
+.cell.ptr .vl { color: var(--blue); }
+.vl.unk { color: var(--muted); font-weight: 400; font-style: italic; }
+.vl.bump { animation: bump 560ms var(--ease); }
+.box .tag { font-size: 0.75rem; text-align: center; color: var(--muted); font-style: italic; line-height: 1.3; padding-bottom: 2px; }
+.bytes { margin-top: auto; display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--surface); }
+.by { min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.6; text-align: center; color: var(--muted); border-left: 1px solid var(--line); }
+.by:first-child { border-left: 0; font-weight: 700; color: var(--fg); }
+.by.tgt { background: var(--blue); color: var(--bg); }
+.by.tgt.g { background: var(--tint); color: var(--blue); outline: 1.5px dashed var(--blue); outline-offset: -3px; }
+.cell.hi .box { box-shadow: 0 0 0 3px var(--tint), 0 0 0 4.5px var(--blue); }
+.cell.foc .box { outline: 2px solid var(--fg); outline-offset: 4px; }
+.cell.freed .box { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px); }
+.cell.freed .vl { color: var(--muted); text-decoration: line-through; }
+.pflags { position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content; max-width: max(100%, 150px); display: flex; flex-wrap: wrap; gap: 3px; z-index: 2; }
+.pflag { background: var(--blue); color: var(--bg); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; padding: 0 6px; line-height: 1.7; white-space: nowrap; }
+.pflag.g { background: var(--bg); color: var(--blue); border: 1px dashed var(--blue); font-weight: 400; line-height: 1.55; }
+.pflag.d { background: var(--bg); color: var(--fg); border: 1.5px solid var(--fg); line-height: 1.5; }
+.inner.fm .row { padding-top: calc(var(--fh) + 6px); row-gap: calc(var(--fh) + 14px); }
+.inner.fm .gcells { row-gap: calc(var(--fh) + 14px); }
+.inner.fm .grp { padding-top: calc(var(--fh) + 10px); }
+.arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* an arrow: a bg-coloured casing under the line makes a crossing read as a hop; a dot at the pointer; a solid head on the first byte of the target */
+.arrow .case { fill: none; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; stroke-linecap: butt; }
+.arrow .ln { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: butt; }
+.arrow .hd { fill: var(--blue); }
+.arrow .dot { fill: var(--blue); stroke: var(--bg); stroke-width: 2; }
+.arrow.ghost .ln { stroke-width: 2; stroke-dasharray: 7 6; opacity: .72; }
+.arrow.ghost .hd { fill: var(--bg); stroke: var(--blue); stroke-width: 1.8; stroke-linejoin: round; opacity: .85; }
+.arrow.ghost .dot { fill: var(--bg); stroke: var(--blue); stroke-width: 1.8; }
+.arrow.dang .ln { stroke-width: 2.5; }
+.arrow .xs { stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.arrow .chip { fill: var(--bg); stroke: var(--blue); stroke-width: 1.3; }
+.arrow.ghost .chip { stroke-dasharray: 3 3; }
+.arrow.dang .chip { stroke: var(--fg); stroke-width: 1.6; }
+.arrow text { font-family: var(--font-body); font-style: italic; font-size: 14px; fill: var(--blue); text-anchor: middle; dominant-baseline: central; }
+.arrow.dang text { fill: var(--fg); font-style: normal; font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+.arrow.draw .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 380ms var(--ease) forwards; }
+.arrow.draw .hd, .arrow.draw .case, .arrow.draw .xs, .arrow.draw .chip, .arrow.draw text { opacity: 0; animation: pop 120ms 300ms var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { to { opacity: 1; } }
+@keyframes bump { from { background: var(--tint); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .arrow.draw .ln { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .arrow.draw .hd, .arrow.draw .case, .arrow.draw .xs, .arrow.draw .chip, .arrow.draw text { animation: none; opacity: 1; }
+  .vl.bump { animation: none; }
+}
+
+/* the bench: the plate full width, then one band under it (the code, the reading ribbon, the note) */
+.bench { display: grid; gap: var(--space-s); grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "plate" "bar" "note" "rib"; }
+.bench > .bar { grid-area: bar; }
+.bench > .plate { grid-area: plate; }
+.bench > .code { grid-area: code; }
+.bench > .note { grid-area: note; }
+.bench > .rib { grid-area: rib; }
+@media (min-width: 1000px) {
+  .bench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "plate plate plate" "bar bar bar" "code rib note"; gap: var(--space-m); }
+}
+
+/* the reading ribbon */
+.rib { min-width: 0; border-top: 3px double var(--fg); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; align-content: start; }
+.rib .rl { font-family: var(--font-mono); font-size: var(--step--1); color: var(--fg); background: var(--tint); padding: 2px 8px; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+.rib .none { color: var(--muted); font-style: italic; font-size: var(--step--1); }
+.rib ol { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); column-gap: 18px; }
+.rib li { counter-increment: s; border-bottom: 1px solid var(--line); }
+.rs { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); column-gap: 6px; width: 100%; padding: 9px 4px 10px; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+button.rs { cursor: pointer; }
+button.rs:hover, .rs.on { background: var(--tint); }
+.rs::before { content: counter(s); grid-row: 1 / span 3; font-family: var(--font-mono); font-size: 0.8rem; width: 1.5rem; height: 1.5rem; line-height: 1.35rem; text-align: center; border: 1.5px solid var(--blue); border-radius: 50%; color: var(--blue); }
+.rs .x { font-family: var(--font-mono); font-size: var(--step--1); overflow-wrap: anywhere; }
+.rs .r { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.15; color: var(--blue); overflow-wrap: anywhere; }
+.rs .w { font-size: var(--step--1); color: var(--muted); font-style: italic; line-height: 1.3; }
+li.fin .rs .r { justify-self: start; background: var(--blue); color: var(--bg); padding: 0 .35em; }
+.rs.hid .r, .rs.hid .w { color: var(--muted); }
+li.fin .rs.hid .r { background: transparent; color: var(--muted); padding: 0; }
+
+/* controls */
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.btn { min-height: 44px; padding: 8px 18px; background: var(--bg); border: 1.5px solid var(--fg); }
+.btn.go { background: var(--blue); border-color: var(--blue); color: var(--bg); font-weight: 700; }
+.btn[disabled], .mode[disabled] { background: var(--surface); border-color: var(--line); color: var(--muted); cursor: default; }
+.bar .grow { flex: 1 1 8rem; }
+.modes { display: inline-flex; }
+.mode { min-height: 44px; padding: 8px 14px; background: var(--bg); border: 1.5px solid var(--fg); margin-left: -1.5px; font-size: var(--step--1); }
+.mode:first-child { margin-left: 0; }
+.mode[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--bg); font-weight: 700; position: relative; }
+.score { font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* your turn: tap the box, type the value, meet the named slip */
+code { font-family: var(--font-mono); font-size: .92em; background: var(--tint); padding: 0 .25em; }
+button.cell { background: none; border: 0; padding: 0; }
+.cell.tap .box { outline: 1.5px dashed var(--blue); outline-offset: 3px; }
+.cell.tap:hover .box { background: var(--tint); }
+.cell.wrong .box { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px); border-style: dashed; }
+.ask-q { font-weight: 700; }
+.entry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.entry input { flex: 1 1 8rem; min-width: 0; min-height: 44px; padding: 6px 10px; background: var(--bg); color: var(--fg); border: 1.5px solid var(--fg); font-family: var(--font-mono); font-size: var(--step-0); }
+.slip { border: 1.5px solid var(--fg); border-left-width: 5px; background: var(--surface); padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; font-size: var(--step--1); }
+.slip .kicker { color: var(--blue); }
+.slip .sn { font-family: var(--font-display); font-size: var(--step-0); }
+.slip .src { color: var(--muted); font-style: italic; }
+.note .out .ol { display: block; }
+
+/* hold these */
+.hold h2 { margin-bottom: var(--space-xs); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 400; font-style: italic; color: var(--muted); border-bottom: 1.5px solid var(--fg); }
+td:first-child { font-family: var(--font-mono); white-space: nowrap; font-weight: 700; }
+footer { font-size: var(--step--1); color: var(--muted); }
+
+/* two views: the plates, and Write it */
+.view { display: flex; flex-direction: column; gap: var(--space-l); }
+.view[hidden] { display: none; }
+.vbar { display: flex; }
+.vbtn { min-height: 44px; padding: 8px 18px; background: var(--bg); border: 1.5px solid var(--fg); margin-left: -1.5px; }
+.vbtn:first-child { margin-left: 0; }
+.vbtn { font-size: var(--step--1); }
+.vbtn[aria-pressed="true"] { background: var(--tint); border-color: var(--fg); font-weight: 700; position: relative; box-shadow: 0 3px 0 var(--fg); }
+
+/* write it: blank paper, a timer, a hint ladder, the model, a self-mark */
+.strip { border-block: 3px double var(--fg); padding-block: var(--space-s); display: flex; flex-direction: column; gap: 6px; }
+.strip .nums { display: flex; flex-wrap: wrap; gap: 4px 28px; font-variant-numeric: tabular-nums; }
+.strip .nums span { color: var(--muted); font-size: var(--step--1); }
+.strip .nums b { font-family: var(--font-display); font-size: var(--step-1); font-weight: 400; color: var(--fg); }
+.strip .todo { color: var(--muted); font-size: var(--step--1); }
+.srcline { font-size: var(--step--1); color: var(--muted); font-style: italic; }
+.tcode { margin: 0; }
+.timer { font-family: var(--font-mono); font-size: var(--step-3); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.timer.end { color: var(--blue); }
+.ladder { display: flex; flex-direction: column; gap: 8px; }
+.hint { border: 1.5px solid var(--line); border-left: 5px solid var(--blue); background: var(--surface); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; font-size: var(--step--1); }
+.hint .code { background: var(--bg); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); cursor: pointer; font-size: var(--step--1); }
+.checks label.on { border-color: var(--blue); background: var(--tint); }
+.checks input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--blue); }
+.checks input:disabled + span { color: var(--muted); }
+textarea.slipbox { width: 100%; min-height: 9.5rem; resize: vertical; background: var(--bg); color: var(--fg); border: 1.5px solid var(--fg); padding: 10px 12px; font-family: var(--font-mono); font-size: var(--step--1); line-height: 1.5; }
+.msg { font-size: var(--step--1); color: var(--muted); }
+
+@media (max-width: 720px) {
+  .key { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 719px) {
+  .inner { padding: 18px 10px 22px; }
+}
+
+/* Stoa · Agora (13 Dec 2026): white, ink #111, cobalt #1F4FE0, crimson for a wrong answer, hairlines, Inter, square corners.
+   Memory boxes are glass panes: a white-to-cobalt gradient and a soft cobalt shadow. Light only. */
+:root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--surface:#F5F7FD;--fg:#111;--muted:#777;--blue:#1F4FE0;--tint:#E3EAFD;--line:#E3E3E3;--bad:#C8102E;
+ --font-body:Inter,system-ui,sans-serif;--font-display:Inter,system-ui,sans-serif;--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:light;--bg:#fff;--surface:#F5F7FD;--fg:#111;--muted:#777;--blue:#1F4FE0;--tint:#E3EAFD;--line:#E3E3E3}}
+*{border-radius:0}
+body{margin:0;padding:0;font-weight:500;overflow-x:clip}
+.page{padding:22px max(18px,env(safe-area-inset-right,0px)) 64px max(18px,env(safe-area-inset-left,0px));gap:28px}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-weight:900;font-size:clamp(44px,8vw,72px);line-height:.92;letter-spacing:-.055em}
+h1::after{content:".";color:var(--blue)}
+h2,h3{font-weight:800}
+.eyebrow{font:700 13px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.lede{color:var(--muted);font-weight:600;font-size:16px}
+.key{border-block:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line)}
+.key dt{font-weight:800}
+.tab{border:1px solid var(--line);font-family:Inter,system-ui,sans-serif;font-weight:700}
+.tab .n{font:900 13px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--muted)}
+.tab .flag{font-style:normal;font-weight:700;color:var(--blue)}
+.tab[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg);box-shadow:none}
+.tab[aria-pressed="true"] .n,.tab[aria-pressed="true"] .flag{color:#fff}
+.code{border:0;background:#F6F6F6;border-left:3px solid var(--fg)}
+.code .ln.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--blue)}
+.note{border:0;border-top:1px solid var(--fg);padding:12px 0}
+.note .say{font-style:normal}
+.opt{border:2px solid var(--fg);font-weight:700}
+.opt:hover{background:#F5F5F5}
+.link{color:var(--blue);font-weight:700}
+.chip{border-width:2px}
+.chip.no{border-color:var(--bad);color:var(--bad)}
+/* the plate of memory, glass */
+.plate{border:0;outline:0;margin:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);
+ background:radial-gradient(120% 90% at 20% 0%,#F7F9FF 0,#fff 60%)}
+.grp{border:1px dashed #B9C6EE}
+.grp .gl,.box .nm,.box .tag,.empty{font-style:normal}
+.box{border:1.5px solid var(--fg);background:linear-gradient(180deg,#fff 0,#EEF2FD 100%);box-shadow:0 2px 5px rgba(31,79,224,.16),inset 0 1px 0 #fff}
+.box .nm{background:rgba(255,255,255,.7);border-bottom:1px solid rgba(31,79,224,.15);font-weight:600}
+.cell.ptr .box{border:2px solid var(--blue);background:linear-gradient(180deg,#fff 0,#DCE5FB 100%);box-shadow:0 2px 6px rgba(31,79,224,.28),inset 0 1px 0 #fff}
+.bytes{background:rgba(255,255,255,.55);border-top:1px solid rgba(31,79,224,.15)}
+.by{border-left:1px solid rgba(31,79,224,.12)}
+.by.tgt{background:var(--blue);color:#fff}
+.cell.hi .box{box-shadow:0 0 0 3px var(--tint),0 0 0 4.5px var(--blue),0 4px 10px rgba(31,79,224,.25)}
+.cell.freed .box,.cell.wrong .box{background:repeating-linear-gradient(135deg,#fff 0 5px,#F2F2F2 5px 6px);box-shadow:none}
+.cell.wrong .box{border-color:var(--bad)}
+.pflag{font-weight:800}
+.arrow text{font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:700}
+.arrow .hd,.arrow .dot{filter:drop-shadow(0 1px 1.5px rgba(31,79,224,.35))}
+/* controls */
+.btn,.mode,.vbtn{border:2px solid var(--fg);font-family:Inter,system-ui,sans-serif;font-weight:700}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.btn[disabled],.mode[disabled]{background:#F6F6F6;border-color:var(--line);color:var(--muted)}
+.mode{margin-left:-2px}.vbtn{margin-left:-2px}
+.mode[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.vbtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff;box-shadow:none}
+.rib{border-top:1px solid var(--fg)}
+.rs::before{font-family:Inter,system-ui,sans-serif;font-weight:800;border-width:1.5px}
+.rs .r{font-weight:800}
+.rs .w{font-style:normal}
+.entry input{border:2px solid var(--fg)}
+.slip{border:0;border-left:4px solid var(--bad);background:#FFF6F7}
+.slip .kicker{color:var(--bad)}
+.slip .sn{font-weight:800}
+.slip .src{font-style:normal}
+.strip{border-block:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line)}
+.strip .nums b{font-weight:900;letter-spacing:-.03em}
+.srcline{font-style:normal}
+.hint{border:0;border-left:4px solid var(--blue);background:#F5F7FD}
+.checks label{border:1px solid var(--line)}
+.checks label.on{border-color:var(--blue);background:var(--tint)}
+.timer{font-weight:800}
+th{font-style:normal;font-weight:800;font-size:12px;color:var(--muted);border-bottom:1px solid var(--fg)}
+td:first-child{color:var(--blue)}
+footer{font-size:13px}
+</style>
+</head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">COMP-113</a><i>›</i><span aria-current="page">Pointers</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+
+<div class="page">
+  <header class="narrow">
+    <p class="eyebrow">COMP-113 · Lectures 5–7</p>
+    <h1>Pointers</h1>
+    <p class="lede">Nine short programs drawn as boxes and arrows. Watch a line run, predict it, or take your turn: tap the box each arrow points at and type what changes.</p>
+  </header>
+
+  <div class="vbar narrow" role="group" aria-label="Which part of the page">
+    <button class="vbtn" type="button" data-view="plates" aria-pressed="true">The plates</button>
+    <button class="vbtn" type="button" data-view="write" aria-pressed="false">Write it</button>
+  </div>
+
+  <div class="view" id="platesView">
+  <section class="key narrow" aria-labelledby="keyh">
+    <h2 id="keyh">How to read a box</h2>
+    <div class="plate"><div class="inner" id="keyplate"></div></div>
+    <dl>
+      <div><dt>The name at the top</dt><dd>What the program calls the box.</dd></div>
+      <div><dt>The small numbers under the box</dt><dd>Its bytes, each with its own house number. An int or a pointer takes four, a char takes one. The first number is the box's address. These are small made-up numbers. Real ones look like 0x7ffd5c3a.</dd></div>
+      <div><dt>The big value</dt><dd>What is stored. A cobalt box is a pointer, and its value is a house number. The solid arrow draws that number. A dashed arrow is a sum you read, like p + 1: it shows where that address lands, and nothing moves.</dd></div>
+    </dl>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Plates"></nav>
+
+  <section class="stage" aria-labelledby="stagehead">
+    <div class="stage-head">
+      <h2 id="stagehead"></h2>
+      <p class="score" id="score"></p>
+    </div>
+    <div class="bench">
+      <div class="plate"><div class="inner" id="inner"></div></div>
+      <pre class="code" id="code" aria-label="The program"></pre>
+      <aside class="rib" id="rib" aria-label="How the line reads"></aside>
+      <div class="note" id="note" aria-live="polite"></div>
+        <div class="bar">
+        <button class="btn" id="back" type="button">Back</button>
+        <button class="btn go" id="next" type="button">Next</button>
+        <button class="btn" id="reset" type="button">Start again</button>
+        <span class="grow"></span>
+        <div class="modes" role="group" aria-label="How to work the plate">
+          <button class="mode" type="button" data-mode="watch" aria-pressed="false">Watch</button>
+          <button class="mode" type="button" data-mode="predict" aria-pressed="true">Predict</button>
+          <button class="mode" type="button" data-mode="turn" aria-pressed="false">Your turn</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hold narrow" aria-labelledby="holdh">
+    <h2 id="holdh">Ten lines to hold on the paper</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Write</th><th>Read it as</th></tr></thead>
+        <tbody>
+          <tr><td>&amp;x</td><td>The house number of x.</td></tr>
+          <tr><td>*p</td><td>Follow the arrow. It is the box p points at, to read or to write.</td></tr>
+          <tr><td>*p + 1</td><td>Read the box, then add 1. The arrow does not move.</td></tr>
+          <tr><td>*(p + 1)</td><td>Go one box along, then read it. The arrow does not move.</td></tr>
+          <tr><td>p++</td><td>The arrow itself moves one box: 4 bytes for an int, 1 for a char.</td></tr>
+          <tr><td>q = p</td><td>Copy the arrow. Both now point at the same box.</td></tr>
+          <tr><td>*q = *p</td><td>Copy the value from one box into the other. Both arrows stay put.</td></tr>
+          <tr><td>q-&gt;x</td><td>The same as (*q).x. Follow the arrow, then take the member. A struct takes a dot, a pointer takes an arrow, and arr[2] is a struct, so arr[2].y.</td></tr>
+          <tr><td>new / delete</td><td>Make a box with no name, then give it back. The arrow still holds the old number afterwards.</td></tr>
+          <tr><td>char s[n]</td><td>Holds at most n − 1 letters. One box is for the '\0'. strlen counts to it, sizeof counts all n.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="view narrow" id="writeView" hidden>
+    <p class="lede">The paper gives you a blank page, so practise on one. Eleven functions from the exercise sheet and the mock paper: ten minutes on paper, no peeking, then the model answer and a checklist you tick yourself. Open a hint only when you are stuck. Each one is counted.</p>
+    <section class="strip" id="wprog" aria-label="Your progress"></section>
+    <nav class="tabs" id="wtabs" aria-label="Write-it prompts"></nav>
+    <section class="stage" id="wstage" aria-label="The prompt"></section>
+  </div>
+
+  <footer class="narrow">Student-made, from the COMP-113 slides and labs (Lectures 5–7) and the class mock paper. Check against the lecture notes.</footer>
+</div>
+
+<script>
+(function () {
+  try { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap'; document.head.appendChild(fl); } catch (e) {}
+  var NS = 'http://www.w3.org/2000/svg';
+  if (typeof document !== 'undefined' && !document.documentElement.lang) document.documentElement.lang = 'en';
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- the programs ---------- */
+  var ZERO = '\\0';
+
+  /* ---------- named slips: the name and the "Actually" wording are copied from confusions.md ---------- */
+  var SLIPS = {
+    plusParen: {
+      name: '`*p + 1` against `*(p + 1)`',
+      src: 'A common slip',
+      actually: '`*` binds tighter than `+`, so `*p + 1` is (the value at p) + 1 = 11. The next element is `*(p + 1)` = 20. The brackets decide whether you add to the value or move the pointer.'
+    },
+    strSize: {
+      name: '`strlen` against `sizeof`',
+      src: 'A common slip',
+      actually: "`strlen` counts the characters before `'\\0'`, so it is 4. `sizeof(s)` is the declared size, 10 bytes, because a `char` is 1 byte. A string of n letters needs an array of n + 1 for the `'\\0'`, so \"midterm\" (7 letters) needs 8."
+    },
+    structCopy: {
+      name: 'A struct assignment copies every member',
+      src: 'A common slip',
+      actually: '`q = p;` copies every member into q, and then the two are separate variables with nothing linking them. Same as `int b = a; b = 10;` leaving `a` alone.'
+    },
+    arrowDot: {
+      name: 'Dot or arrow',
+      src: 'A common slip',
+      actually: '`->` needs a pointer on its left: `q->x` for `point *q = new point;`. Check the type of what is left of the operator: a pointer takes `->`, a struct takes `.`.'
+    }
+  };
+  // the typed line for *p + 1 and *(p + 1): the next element where the value was wanted, or the other way round
+  function plusOut(got) {
+    var t = String(got).trim().split(/\s+/);
+    return t[0] === '20' || t[1] === '11' ? 'plusParen' : null;
+  }
+  function plusSingle(wrong) { return function (got) { return String(got).trim() === wrong ? 'plusParen' : null; }; }
+  function anyWrong(id) { return function () { return id; }; }
+  function hi0(c) { return c.step.hi[0]; }
+
+  var PROGRAMS = [
+    {
+      id: 1, title: 'A box, a number, an arrow',
+      intro: 'A pointer is a box that holds a house number. Run five lines and watch the arrow appear.',
+      code: ['int x = 5;', 'int *p = &x;', 'cout << *p;', '*p = 9;', 'cout << x;'],
+      cells: [
+        { id: 'x', name: 'x', addr: 1000, kind: 'int' },
+        { id: 'p', name: 'p', addr: 1004, kind: 'ptr' }
+      ],
+      steps: [
+        { line: 0, set: { x: 5 }, note: 'x is a box. Its house number is 1000 and it holds 5.' },
+        { line: 1, set: { p: { to: 'x' } }, hi: ['x'],
+          ask: { q: 'What does p hold after this line?', opts: ['5', '1000, the address of x', '1004'], ok: 1 },
+          say: 'p holds the address of x.',
+          note: '&x reads as the house number of x. p stores that number, and the arrow is the number drawn.' },
+        { line: 2, out: '5', hi: ['x'],
+          ask: { q: 'What does cout << *p print?', opts: ['1000', '5', '1004'], ok: 1 },
+          say: 'Follow the arrow, read the box.',
+          note: '*p means the box p points at. Following the arrow lands on x, which holds 5.' },
+        { line: 3, set: { x: 9 }, hi: ['x'],
+          ask: { q: 'After *p = 9, what is x?', opts: ['5', '9', '1000'], ok: 1 },
+          note: '*p on the left of = is a write into the box p points at. x changes although its name never appears on the line.' },
+        { line: 4, out: '9', hi: ['x'], note: 'x and *p are the same box under two names.' }
+      ]
+    },
+    {
+      id: 2, title: '*p + 1 or *(p + 1)', flag: 'often missed', turn: true,
+      intro: 'The brackets decide whether you do arithmetic on the number or move along the boxes.',
+      code: ['int a[] = {10, 20, 30};', 'int *p = a;', 'cout << *p + 1;', 'cout << *(p + 1);', 'p++;', '*p = 7;', 'cout << *(p + 1);'],
+      cells: [
+        { id: 'a0', name: 'a[0]', addr: 1000, kind: 'int', group: 'a  ·  int[3]' },
+        { id: 'a1', name: 'a[1]', addr: 1004, kind: 'int', group: 'a  ·  int[3]' },
+        { id: 'a2', name: 'a[2]', addr: 1008, kind: 'int', group: 'a  ·  int[3]' },
+        { id: 'p', name: 'p', addr: 1012, kind: 'ptr' }
+      ],
+      steps: [
+        { line: 0, set: { a0: 10, a1: 20, a2: 30 }, note: 'Three int boxes side by side. An int takes 4 bytes, so the house numbers go up by 4.' },
+        { line: 1, set: { p: { to: 'a0' } }, hi: ['a0'], note: 'The name a stands for the address of a[0]. So p = a puts p\'s arrow on the first box, and p holds 1000.' },
+        { line: 2, out: '11', hi: ['a0'],
+          turn: [
+            { kind: 'tap', q: 'cout << *p + 1. Tap the box the * reads first.', expect: hi0, slip: function (got) { return got === 'a1' ? 'plusParen' : null; } },
+            { kind: 'out', slip: plusSingle('20') }
+          ],
+          ask: { q: 'What does cout << *p + 1 print?', opts: ['11', '20', '10'], ok: 0, slips: { 1: 'plusParen' } },
+          say: 'Read the box first, then add.',
+          note: '* grabs the box before + gets a turn. *p reads 10, and 10 + 1 is 11. The arrow has not moved.' },
+        { line: 3, out: '20', hi: ['a1'], ghost: [{ from: 'p', to: 'a1', label: 'p + 1' }],
+          turn: [
+            { kind: 'tap', q: 'cout << *(p + 1). Go one box along from p, then read. Tap the box it reads.', expect: hi0, slip: function (got) { return got === 'a0' ? 'plusParen' : null; } },
+            { kind: 'out', slip: plusSingle('11') }
+          ],
+          ask: { q: 'What does cout << *(p + 1) print?', opts: ['11', '20', '30'], ok: 1, slips: { 0: 'plusParen' } },
+          say: 'Go one box along, then read.',
+          note: 'The brackets change the order. p + 1 is the address one box further along, shown as the dashed arrow. Then * reads that box. p itself still points at a[0].' },
+        { line: 4, set: { p: { to: 'a1' } }, hi: ['a1'],
+          ask: { q: 'p++ runs. What moves?', opts: ['p\'s arrow moves to a[1]', 'a[0] becomes 11', 'Nothing changes'], ok: 0 },
+          note: 'p++ changes p itself. Its arrow slides one box along and stays there. p + 1 gave you a place to read and left p alone.' },
+        { line: 5, set: { a1: 7 }, hi: ['a1'], note: 'p now points at a[1], so *p is a[1]. The 7 is written there.' },
+        { line: 6, out: '30', hi: ['a2'], ghost: [{ from: 'p', to: 'a2', label: 'p + 1' }],
+          turn: [
+            { kind: 'tap', q: 'p is on a[1] now. Tap the box *(p + 1) reads.', expect: hi0 },
+            { kind: 'out' }
+          ],
+          ask: { q: 'What does cout << *(p + 1) print now?', opts: ['7', '30', '20'], ok: 1 },
+          note: 'p is on a[1], so p + 1 is a[2], which holds 30.' }
+      ]
+    },
+    {
+      id: 3, title: 'Copy the arrow or copy the box', turn: true,
+      intro: 'Two lines that look alike do different jobs. One copies a value between two boxes. The other copies an arrow.',
+      code: ['int a = 4, b = 8;', 'int *p = &a, *q = &b;', '*q = *p;', 'q = p;', '*q = 1;'],
+      cells: [
+        { id: 'a', name: 'a', addr: 1000, kind: 'int' },
+        { id: 'b', name: 'b', addr: 1004, kind: 'int' },
+        { id: 'p', name: 'p', addr: 1008, kind: 'ptr' },
+        { id: 'q', name: 'q', addr: 1012, kind: 'ptr' }
+      ],
+      steps: [
+        { line: 0, set: { a: 4, b: 8 }, note: 'Two int boxes.' },
+        { line: 1, set: { p: { to: 'a' }, q: { to: 'b' } }, note: 'p points at a. q points at b.' },
+        { line: 2, set: { b: 4 }, hi: ['b'],
+          ask: { q: '*q = *p runs. What changes?', opts: ['The arrow q', 'The value in box b', 'The value in box a'], ok: 1 },
+          note: '*p reads the box p points at, which is 4. *q is the box q points at, which is b, so b becomes 4. Both arrows stay where they were.' },
+        { line: 3, set: { q: { to: 'a' } },
+          ask: { q: 'q = p runs. What changes?', opts: ['The value in a', 'The arrow q', 'The value in b'], ok: 1 },
+          say: 'q now points where p points.',
+          note: 'q = p copies the address. q and p lead to the same box, and b is left alone with its 4.' },
+        { line: 4, set: { a: 1 }, hi: ['a'],
+          ask: { q: 'After *q = 1, what is a?', opts: ['4', '1', 'Both a and b become 1'], ok: 1 },
+          note: 'q leads to a, so a becomes 1. *p would read 1 too, because p leads to a as well. b still holds 4.' }
+      ]
+    },
+    {
+      id: 4, title: 'A string, boxes to the zero', flag: 'often missed', turn: true,
+      intro: 'A string is a run of char boxes that ends at a zero. The pointer p walks along it and n counts.',
+      code: ['char s[10] = "code";', 'const char *p = s;', 'int n = 0;', "while (*p != '\\0') {", '    n++;  p++;', '}', 'cout << n;'],
+      cells: [
+        { id: 's0', name: 's[0]', addr: 2000, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's1', name: 's[1]', addr: 2001, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's2', name: 's[2]', addr: 2002, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's3', name: 's[3]', addr: 2003, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's4', name: 's[4]', addr: 2004, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's5', name: 's[5]', addr: 2005, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's6', name: 's[6]', addr: 2006, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's7', name: 's[7]', addr: 2007, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's8', name: 's[8]', addr: 2008, kind: 'char', group: 's  ·  char[10]' },
+        { id: 's9', name: 's[9]', addr: 2009, kind: 'char', group: 's  ·  char[10]' },
+        { id: 'p', name: 'p', addr: 3000, kind: 'ptr' },
+        { id: 'n', name: 'n', addr: 3004, kind: 'int' }
+      ],
+      steps: [
+        { line: 0, set: { s0: 'c', s1: 'o', s2: 'd', s3: 'e', s4: ZERO, s5: ZERO, s6: ZERO, s7: ZERO, s8: ZERO, s9: ZERO },
+          turn: [
+            { kind: 'tap', q: 'The word "code" is stored. Tap the box that closes the string, the \\0 that strlen stops at.',
+              expect: function (c) { var id = null; c.p.cells.forEach(function (x) { if (id === null && c.after[x.id].v === ZERO) id = x.id; }); return id; },
+              slip: anyWrong('strSize') },
+            { kind: 'num', q: 'How many boxes does char s[10] reserve? Type the number, it is sizeof(s).',
+              expect: function (c) { return c.p.cells.filter(function (x) { return x.group && x.group.indexOf('s ') === 0; }).length; },
+              slip: anyWrong('strSize') }
+          ],
+          ask: { q: 'The array is declared char s[10]. How many boxes does it reserve?', opts: ['4', '5', '10'], ok: 2, slips: { 0: 'strSize', 1: 'strSize' } },
+          note: 'The declaration reserves 10 boxes whatever you put in them, so sizeof(s) is 10. The word fills four, the fifth holds the end marker \\0, and the rest are zeros too.' },
+        { line: 1, set: { p: { to: 's0' } }, hi: ['s0'], note: 's is the address of its first box, so p starts on s[0]. A char is 1 byte, so the house numbers go up by 1.' },
+        { line: 2, set: { n: 0 }, note: 'n is the counter.' },
+        { line: [3, 4], set: { n: 1, p: { to: 's1' } }, hi: ['s0'], note: "*p was 'c', which is not '\\0', so the body runs. n counts it and p moves one box along." },
+        { line: [3, 4], set: { n: 2, p: { to: 's2' } }, hi: ['s1'], note: "*p was 'o'. Count it, move on." },
+        { line: [3, 4], set: { n: 3, p: { to: 's3' } }, hi: ['s2'], note: "*p was 'd'. Count it, move on." },
+        { line: [3, 4], set: { n: 4, p: { to: 's4' } }, hi: ['s3'], note: "*p was 'e'. Count it, move on." },
+        { line: 3, hi: ['s4'],
+          ask: { q: "p is on the fifth box and *p is '\\0'. What does the loop do?", opts: ['Runs again', 'Stops'], ok: 1 },
+          note: "The test *p != '\\0' is false, so the loop stops. p has ended on the zero." },
+        { line: 6, out: '4',
+          turn: [
+            { kind: 'out', q: 'cout << n. What does it print?' },
+            { kind: 'num', q: 'strlen(s) is 4 and sizeof(s) is 10. What is the smallest char array that holds "midterm"? Type the number.', expect: function () { return 'midterm'.length + 1; }, slip: anyWrong('strSize') }
+          ],
+          ask: { q: 'strlen(s) is 4 and sizeof(s) is 10. What is the smallest char array that holds "midterm"?', opts: ['7 boxes', '8 boxes', '9 boxes'], ok: 1, slips: { 0: 'strSize', 2: 'strSize' } },
+          note: 'strlen counts the boxes before the first \\0. sizeof counts all of them. "midterm" is seven letters plus the \\0, so char w[8] is the smallest array that holds it.' }
+      ]
+    },
+    {
+      id: 5, title: 'swap through two arrows', turn: true,
+      intro: 'swap works because it is handed two addresses, not two numbers.',
+      code: ['int x = 3, y = 8;', 'swap(&x, &y);', '// inside swap(int *a, int *b):', '    int t = *a;', '    *a = *b;', '    *b = t;', '// swap ends', 'cout << x << " " << y;'],
+      cells: [
+        { id: 'x', name: 'x', addr: 1000, kind: 'int', group: 'main' },
+        { id: 'y', name: 'y', addr: 1004, kind: 'int', group: 'main' },
+        { id: 'a', name: 'a', addr: 2000, kind: 'ptr', group: 'swap(int *a, int *b)', hidden: true },
+        { id: 'b', name: 'b', addr: 2004, kind: 'ptr', group: 'swap(int *a, int *b)', hidden: true },
+        { id: 't', name: 't', addr: 2008, kind: 'int', group: 'swap(int *a, int *b)', hidden: true }
+      ],
+      steps: [
+        { line: 0, set: { x: 3, y: 8 }, note: 'main has two int boxes.' },
+        { line: 1, set: { a: { live: true, to: 'x' }, b: { live: true, to: 'y' } },
+          ask: { q: 'What do a and b hold when swap starts?', opts: ['The numbers 3 and 8', 'The addresses of x and y', 'Copies of x and y'], ok: 1 },
+          note: '&x and &y are the house numbers of x and y. swap gets copies of those two numbers, so its arrows lead back into main\'s boxes.' },
+        { line: 3, set: { t: { live: true, v: 3 } }, hi: ['x'], note: '*a follows a to x and reads 3. t is an ordinary local box that keeps a copy of the number.' },
+        { line: 4, set: { x: 8 }, hi: ['x'], note: '*a on the left of = is x\'s box, so this writes. *b on the right is y\'s box, so this reads 8. x becomes 8.' },
+        { line: 5, set: { y: 3 }, hi: ['y'], note: '*b is y\'s box, written this time. t\'s 3 goes in, and the two values have traded places.' },
+        { line: 6, set: { a: { gone: true }, b: { gone: true }, t: { gone: true } },
+          ask: { q: 'swap\'s boxes vanish as it returns. Do x and y keep the swapped values?', opts: ['Yes, they were written through the arrows', 'No, they go back to 3 and 8'], ok: 0 },
+          note: 'The frame is gone but the writes landed in main\'s own boxes. If swap had taken (int a, int b) it would have swapped copies, and main would print 3 8.' },
+        { line: 7, out: '8 3', hi: ['x', 'y'], note: 'x is 8 and y is 3.' }
+      ]
+    },
+    {
+      id: 6, title: 'new, delete and a dangling arrow',
+      intro: 'new makes a box that has no name. delete gives it back, and any arrow still pointing at it is left hanging.',
+      code: ['int *p = new int;', '*p = 42;', 'int *q = p;', 'delete p;', 'cout << *q;', 'p = nullptr;'],
+      cells: [
+        { id: 'p', name: 'p', addr: 1000, kind: 'ptr', region: 'stack' },
+        { id: 'q', name: 'q', addr: 1004, kind: 'ptr', region: 'stack' },
+        { id: 'h', name: '', addr: 5000, kind: 'int', region: 'heap', hidden: true }
+      ],
+      steps: [
+        { line: 0, set: { h: { live: true }, p: { to: 'h' } },
+          ask: { q: 'new int made a box. Does the box have a name?', opts: ['Yes, p', 'No, only the arrow leads to it'], ok: 1 },
+          note: 'new takes a free box from the heap and returns its address. The box has no name of its own. p is the only way to reach it, so losing p would lose the box.' },
+        { line: 1, set: { h: 42 }, hi: ['h'], note: '*p follows the arrow, so 42 goes into the heap box.' },
+        { line: 2, set: { q: { to: 'h' } },
+          ask: { q: 'int *q = p runs. How many int boxes exist now?', opts: ['Two', 'Still one, with two arrows to it'], ok: 1 },
+          note: 'Copying a pointer copies the address. There is still one box, and two arrows lead to it.' },
+        { line: 3, set: { h: { freed: true } },
+          ask: { q: 'After delete p, can p and q still be used to read the box?', opts: ['Yes, they still point there', 'No, the box was given back'], ok: 1 },
+          note: 'delete hands the box back. The arrows still hold the old house number, but the box is no longer yours. They are dangling pointers.' },
+        { line: 4, out: '?', hi: ['h'],
+          ask: { q: 'cout << *q runs. What happens?', opts: ['It prints 42 every time', 'Undefined: anything, or a crash'], ok: 1 },
+          note: 'Reading through a dangling arrow is undefined behaviour. It might print 42 today and crash tomorrow. On the paper, say undefined.' },
+        { line: 5, set: { p: { to: null } }, note: 'nullptr is an arrow that points nowhere, and you can test it with if (p). q is still dangling. Nulling p does nothing for q.' }
+      ]
+    },
+    {
+      id: 7, title: 'An arrow to a struct',
+      intro: 'A struct is boxes side by side, and a pointer to it holds the address where it starts. The question is which spelling follows the arrow.',
+      code: ['struct point { int x, y; };', 'point a = {3, 7};', 'point *q = &a;', 'q->x = 10;', '(*q).y = 2;', 'point b = a;  b.x = 0;'],
+      cells: [
+        { id: 'ax', name: 'a.x', addr: 1000, kind: 'int', group: 'a  ·  point' },
+        { id: 'ay', name: 'a.y', addr: 1004, kind: 'int', group: 'a  ·  point' },
+        { id: 'q', name: 'q', addr: 1008, kind: 'ptr' },
+        { id: 'bx', name: 'b.x', addr: 1012, kind: 'int', group: 'b  ·  point', hidden: true },
+        { id: 'by', name: 'b.y', addr: 1016, kind: 'int', group: 'b  ·  point', hidden: true }
+      ],
+      steps: [
+        { line: 1, set: { ax: 3, ay: 7 }, note: 'a.x sits at the address where a starts, 1000, and a.y follows 4 bytes later.' },
+        { line: 2, set: { q: { to: 'ax' } }, hi: ['ax'], note: '&a is the address where a starts, so q points at the front of a.' },
+        { line: 3, set: { ax: 10 }, hi: ['ax'],
+          ask: { q: 'q is a pointer to a point. Which spelling reaches x?', opts: ['q.x', 'q->x'], ok: 1, slips: { 0: 'arrowDot' } },
+          note: '-> means follow the arrow, then take the member. q->x is the same as (*q).x.' },
+        { line: 4, set: { ay: 2 }, hi: ['ay'], note: '(*q).y is the long spelling of q->y. The brackets matter because . binds tighter than *.' },
+        { line: 5, set: { bx: { live: true, v: 0 }, by: { live: true, v: 2 } },
+          ask: { q: 'After b.x = 0, what is a.x?', opts: ['0', '10'], ok: 1, slips: { 0: 'structCopy' } },
+          note: 'b = a copies every member into a new, separate struct. Changing b.x leaves a alone, and q still points at a.' }
+      ]
+    },
+    {
+      id: 8, title: 'Q7(a): two arrows in an array', flag: 'mock paper', turn: true,
+      intro: 'The fragment from question 7(a) of the mock paper, line for line. The key says it prints 11 20, then 30 40 30, then 10 20 99 30 50.',
+      code: ['int a[5] = {10, 20, 30, 40, 50};', 'int *p = a;', 'int *q = &a[3];', 'int i;',
+        'cout << *p + 1 << " " << *(p + 1) << endl;', 'p = p + 2;',
+        'cout << *p << " " << p[1] << " " << *(q - 1) << endl;',
+        '*q = *p;', 'q = p;', '*q = 99;', 'for (i = 0; i < 5; i++)', '    cout << a[i] << " ";'],
+      cells: [
+        { id: 'a0', name: 'a[0]', addr: 1000, kind: 'int', group: 'a  ·  int[5]' },
+        { id: 'a1', name: 'a[1]', addr: 1004, kind: 'int', group: 'a  ·  int[5]' },
+        { id: 'a2', name: 'a[2]', addr: 1008, kind: 'int', group: 'a  ·  int[5]' },
+        { id: 'a3', name: 'a[3]', addr: 1012, kind: 'int', group: 'a  ·  int[5]' },
+        { id: 'a4', name: 'a[4]', addr: 1016, kind: 'int', group: 'a  ·  int[5]' },
+        { id: 'p', name: 'p', addr: 1020, kind: 'ptr' },
+        { id: 'q', name: 'q', addr: 1024, kind: 'ptr' },
+        { id: 'i', name: 'i', addr: 1028, kind: 'int' }
+      ],
+      steps: [
+        { line: 0, set: { a0: 10, a1: 20, a2: 30, a3: 40, a4: 50 }, note: 'Five int boxes, 4 bytes apart.' },
+        { line: 1, set: { p: { to: 'a0' } }, hi: ['a0'], note: 'p = a puts p on a[0].' },
+        { line: 2, set: { q: { to: 'a3' } }, hi: ['a3'], note: '&a[3] is the house number of a[3], so q starts on the fourth box.' },
+        { line: 3, note: 'i is a box with nothing in it yet. It matters only in the last loop.' },
+        { line: 4, out: '11 20', hi: ['a0', 'a1'], ghost: [{ from: 'p', to: 'a1', label: 'p + 1' }],
+          turn: [{ kind: 'out', q: 'cout << *p + 1 << " " << *(p + 1). Type the line it prints, with a space between.', slip: plusOut }],
+          ask: { q: 'What does this line print?', opts: ['11 20', '20 30', '11 11'], ok: 0, slips: { 1: 'plusParen' } },
+          say: 'Read then add. Go along then read.',
+          note: '*p + 1 reads a[0] and adds 1: 11. *(p + 1) goes one box along and reads a[1]: 20. Neither moves p.' },
+        { line: 5, set: { p: { to: 'a2' } }, hi: ['a2'], note: 'p = p + 2 moves the arrow itself two boxes along, from a[0] to a[2].' },
+        { line: 6, out: '30 40 30', hi: ['a2', 'a3'], ghost: [{ from: 'p', to: 'a3', label: 'p[1]' }, { from: 'q', to: 'a2', label: 'q - 1' }],
+          note: '*p is a[2], 30. p[1] means *(p + 1), a[3], 40. *(q - 1) is one box before a[3], so a[2], 30. No arrow moves.' },
+        { line: 7, set: { a3: 30 }, hi: ['a3'],
+          ask: { q: '*q = *p runs. What changes?', opts: ['The arrow q', 'The value in a[3]', 'The value in a[2]'], ok: 1 },
+          note: '*q = *p copies a value: the box q points at (a[3]) gets what the box p points at holds (30).' },
+        { line: 8, set: { q: { to: 'a2' } }, hi: ['a2'], note: 'q = p copies an address. q points at a[2] too, and nothing in a changes.' },
+        { line: 9, set: { a2: 99 }, hi: ['a2'], note: 'q leads to a[2], so a[2] becomes 99. p leads there too.' },
+        { line: [10, 11], set: { i: 5 }, out: '10 20 99 30 50', hi: ['a0', 'a1', 'a2', 'a3', 'a4'],
+          note: 'The loop prints a[0] to a[4], a space after each: 10 20 99 30 50. Then i is 5 and the test i < 5 fails.' }
+      ]
+    },
+    {
+      id: 9, title: 'Q6(c): reverseCopy', flag: 'mock paper', turn: true,
+      intro: 'The function question 6(c) of the mock paper asks for, run on "exam". The key: dest ends as "maxe", and the \\0 goes in dest[len].',
+      code: ['char src[] = "exam";', 'char dest[5];', 'reverseCopy(src, dest);', '// inside reverseCopy(char src[], char dest[]):',
+        '    int len = 0, i;', "    while (src[len] != '\\0')", '        len++;', '    for (i = 0; i < len; i++)',
+        '        dest[i] = src[len - 1 - i];', "    dest[len] = '\\0';", '// reverseCopy ends', 'cout << dest;'],
+      cells: [
+        { id: 'src0', name: 'src[0]', addr: 2000, kind: 'char', group: 'src  ·  char[5]' },
+        { id: 'src1', name: 'src[1]', addr: 2001, kind: 'char', group: 'src  ·  char[5]' },
+        { id: 'src2', name: 'src[2]', addr: 2002, kind: 'char', group: 'src  ·  char[5]' },
+        { id: 'src3', name: 'src[3]', addr: 2003, kind: 'char', group: 'src  ·  char[5]' },
+        { id: 'src4', name: 'src[4]', addr: 2004, kind: 'char', group: 'src  ·  char[5]' },
+        { id: 'dst0', name: 'dest[0]', addr: 2010, kind: 'char', group: 'dest  ·  char[5]' },
+        { id: 'dst1', name: 'dest[1]', addr: 2011, kind: 'char', group: 'dest  ·  char[5]' },
+        { id: 'dst2', name: 'dest[2]', addr: 2012, kind: 'char', group: 'dest  ·  char[5]' },
+        { id: 'dst3', name: 'dest[3]', addr: 2013, kind: 'char', group: 'dest  ·  char[5]' },
+        { id: 'dst4', name: 'dest[4]', addr: 2014, kind: 'char', group: 'dest  ·  char[5]' },
+        { id: 'len', name: 'len', addr: 3000, kind: 'int', group: 'reverseCopy', hidden: true },
+        { id: 'i', name: 'i', addr: 3004, kind: 'int', group: 'reverseCopy', hidden: true }
+      ],
+      steps: [
+        { line: 0, set: { src0: 'e', src1: 'x', src2: 'a', src3: 'm', src4: ZERO },
+          ask: { q: 'How many char boxes does char src[] = "exam" take?', opts: ['4', '5', '8'], ok: 1, slips: { 0: 'strSize' } },
+          note: 'Four letters and the \\0 that ends them: five boxes. This is question 6(a)i of the mock paper.' },
+        { line: 1, note: 'dest has five boxes and nothing in them yet. Four will hold letters and the last must be given its \\0.' },
+        { line: [2, 3], note: 'An array name is the address of its first box, so reverseCopy is handed both addresses. Writing dest[i] inside it writes into main\'s own dest.' },
+        { line: 4, set: { len: { live: true, v: 0 }, i: { live: true } }, note: 'Two local boxes. len starts at 0, and i has nothing in it yet.' },
+        { line: [5, 6], set: { len: 4 }, hi: ['src4'],
+          ask: { q: 'What is len when the while loop stops?', opts: ['3', '4', '5'], ok: 1 },
+          note: 'len goes up while src[len] is not \\0. It stops at 4, the index of the \\0, which is the length of the word.' },
+        { line: [7, 8], set: { i: 0, dst0: 'm' }, hi: ['src3'],
+          turn: [{ kind: 'tap', q: 'i is 0 and len is 4. dest[0] = src[len - 1 - i]. Tap the src box that is copied.', expect: hi0 }, { kind: 'val', cell: 'dst0' }],
+          note: 'dest[0] = src[4 - 1 - 0] = src[3], the m. The last letter goes first.' },
+        { line: [7, 8], set: { i: 1, dst1: 'a' }, hi: ['src2'],
+          turn: [{ kind: 'tap', q: 'i is 1. Tap the src box that is copied into dest[1].', expect: hi0 }, { kind: 'val', cell: 'dst1' }],
+          note: 'dest[1] = src[4 - 1 - 1] = src[2], the a.' },
+        { line: [7, 8], set: { i: 2, dst2: 'x' }, hi: ['src1'],
+          turn: [{ kind: 'tap', q: 'i is 2. Tap the src box that is copied into dest[2].', expect: hi0 }, { kind: 'val', cell: 'dst2' }],
+          note: 'dest[2] = src[4 - 1 - 2] = src[1], the x.' },
+        { line: [7, 8], set: { i: 3, dst3: 'e' }, hi: ['src0'],
+          turn: [{ kind: 'tap', q: 'i is 3. Tap the src box that is copied into dest[3].', expect: hi0 }, { kind: 'val', cell: 'dst3' }],
+          note: 'dest[3] = src[4 - 1 - 3] = src[0], the e.' },
+        { line: 7, set: { i: 4 }, note: 'i++ makes 4, the test i < len fails, and the loop ends. dest holds four letters and the fifth box is still empty.' },
+        { line: 9, set: { dst4: ZERO }, hi: ['dst4'],
+          turn: [{ kind: 'val', cell: 'dst4', q: 'dest[len] = \'\\0\'. What goes into dest[4]? Type \\0.' }],
+          note: 'dest[len] is dest[4]. The \\0 closes dest as a proper string. Without it, cout would run on into whatever the box held before.' },
+        { line: [10, 11], set: { len: { gone: true }, i: { gone: true } }, out: 'maxe', hi: ['dst0', 'dst1', 'dst2', 'dst3'],
+          note: 'reverseCopy has returned and its boxes are gone, but dest in main keeps the writes. cout prints dest up to the \\0: maxe. src never changed.' }
+      ]
+    }
+  ];
+
+  /* ---------- the reading ribbon: how each line evaluates, one short walk per step ----------
+     [what is evaluated, what it comes to, boxes to light, in words]. The last one is the result of the line.
+     The first column never holds a computed number, so the ribbon can stay hidden until he has answered. */
+  function R(pre, a, b) { var o = []; for (var i = a; i <= b; i++) o.push(pre + i); return o; }
+  function ev(list) { return list.map(function (e, i) { return { x: e[0], r: e[1], ids: e[2], w: e[3], fin: i === list.length - 1 }; }); }
+  var EVALS = {
+    1: [
+      [['int x', 'box at 1000', ['x'], 'A new int box, 4 bytes: 1000 to 1003.'], ['= 5', 'x := 5', ['x'], 'The number is stored in the box.']],
+      [['&x', '1000', ['x'], 'The house number of x.'], ['int *p', 'box at 1004', ['p'], 'A new pointer box beside it.'], ['p = &x', 'p := 1000', ['p'], 'p stores the number. The arrow is that number drawn.']],
+      [['p', '1000', ['p'], 'p holds the address of x.'], ['*p', 'x', ['x'], 'Follow the number to its box.'], ['cout << *p', '5', ['x'], 'The value stored in x.']],
+      [['*p', 'x', ['x'], 'On the left of =, *p is the box itself: a place to write.'], ['*p = 9', 'x := 9', ['x'], 'x changes although its name is not on the line.']],
+      [['x', '9', ['x'], 'Read the box by its own name.'], ['cout << x', '9', ['x'], 'The same box as *p, so the same 9.']]
+    ],
+    2: [
+      [['a', '1000 to 1011', R('a', 0, 2), 'Three int boxes side by side: 3 × 4 = 12 bytes.'], ['{10, 20, 30}', 'stored', R('a', 0, 2), 'One number into each box.']],
+      [['a', '1000', ['a0'], 'The name a is the address of a[0].'], ['int *p', 'box at 1012', ['p'], 'A new pointer box after the array.'], ['p = a', 'p := 1000', ['p', 'a0'], 'p holds 1000: its arrow lands on a[0].']],
+      [['p', '1000', ['p'], 'p holds the address of a[0].'], ['*p', 'a[0]', ['a0'], '* grabs the box first, before + gets a turn.'], ['*p + 1', '10 + 1', ['a0'], 'Read the 10, then add 1 to the number.'], ['cout <<', '11', ['a0'], 'Printed. The arrow has not moved: p still points at a[0].']],
+      [['p', '1000', ['p'], 'p holds the address of a[0].'], ['p + 1', '1004', ['a1'], 'One int along: 1000 + 4 bytes. p itself does not change.'], ['*(p + 1)', 'a[1]', ['a1'], 'Follow the new number to its box.'], ['cout <<', '20', ['a1'], 'The value stored in a[1].']],
+      [['p', '1000', ['p'], 'p holds the address of a[0].'], ['p + 1', '1004', ['a1'], 'One int along: 4 bytes.'], ['p++', 'p := 1004', ['p', 'a1'], 'The new number is stored back in p: the arrow slides to a[1].']],
+      [['p', '1004', ['p'], 'p holds the address of a[1].'], ['*p', 'a[1]', ['a1'], 'On the left of =, the box itself.'], ['*p = 7', 'a[1] := 7', ['a1'], 'The 7 replaces the 20.']],
+      [['p', '1004', ['p'], 'p holds the address of a[1].'], ['p + 1', '1008', ['a2'], 'One int along: 1004 + 4 bytes.'], ['*(p + 1)', 'a[2]', ['a2'], 'Follow the new number to its box.'], ['cout <<', '30', ['a2'], 'The value stored in a[2].']]
+    ],
+    3: [
+      [['int a = 4', 'box at 1000', ['a'], 'The 4 goes in.'], ['int b = 8', 'box at 1004', ['b'], 'The 8 goes in, 4 bytes along.']],
+      [['&a', '1000', ['a'], 'The house number of a.'], ['&b', '1004', ['b'], 'The house number of b.'], ['p, q', 'p := 1000, q := 1004', ['p', 'q'], 'Two pointer boxes, each holding a number.']],
+      [['*p', 'a', ['a'], 'Right of =: read the box p points at. It holds 4.'], ['*q', 'b', ['b'], 'Left of =: the box q points at, to write into.'], ['*q = *p', 'b := 4', ['b'], 'A value is copied. Neither arrow moves.']],
+      [['p', '1000', ['p'], 'p holds the address of a.'], ['q = p', 'q := 1000', ['q', 'a'], 'The arrow is copied: q now points at a. b keeps its 4.']],
+      [['q', '1000', ['q'], 'q now holds the address of a.'], ['*q', 'a', ['a'], 'The box q points at.'], ['*q = 1', 'a := 1', ['a'], 'a becomes 1. b is untouched.']]
+    ],
+    4: [
+      [['char s[10]', '10 boxes', R('s', 0, 9), '2000 to 2009: ten boxes of 1 byte each.'], ['"code"', 'c o d e', R('s', 0, 3), 'Four letters, one box each.'], ['strlen(s)', '4', R('s', 0, 3), "The boxes before the first '\\0'."], ['sizeof(s)', '10', R('s', 0, 9), 'All the boxes, whatever is in them.']],
+      [['s', '2000', ['s0'], 'The array name is the address of its first box.'], ['const char *p', 'box at 3000', ['p'], 'A pointer box: 4 bytes.'], ['p = s', 'p := 2000', ['p', 's0'], 'p starts on s[0]. A char is 1 byte, so the next box is 2001.']],
+      [['int n', 'box at 3004', ['n'], 'An int: 4 bytes.'], ['n = 0', 'n := 0', ['n'], 'The counter starts at zero.']],
+      [['p', '2000', ['p'], 'p holds the address of s[0].'], ['*p', "'c'", ['s0'], 'The box p points at.'], ["*p != '\\0'", 'true', ['s0'], 'A letter, not the end: the body runs.'], ['n++, p++', 'n = 1, p := 2001', ['n', 'p'], 'n counts the letter. p moves one char: 1 byte.']],
+      [['p', '2001', ['p'], 'p holds the address of s[1].'], ['*p', "'o'", ['s1'], 'The box p points at.'], ["*p != '\\0'", 'true', ['s1'], 'A letter, not the end: the body runs.'], ['n++, p++', 'n = 2, p := 2002', ['n', 'p'], 'n counts the letter. p moves one char.']],
+      [['p', '2002', ['p'], 'p holds the address of s[2].'], ['*p', "'d'", ['s2'], 'The box p points at.'], ["*p != '\\0'", 'true', ['s2'], 'A letter, not the end: the body runs.'], ['n++, p++', 'n = 3, p := 2003', ['n', 'p'], 'n counts the letter. p moves one char.']],
+      [['p', '2003', ['p'], 'p holds the address of s[3].'], ['*p', "'e'", ['s3'], 'The box p points at.'], ["*p != '\\0'", 'true', ['s3'], 'A letter, not the end: the body runs.'], ['n++, p++', 'n = 4, p := 2004', ['n', 'p'], 'n counts the letter. p moves one char.']],
+      [['p', '2004', ['p'], 'p holds the address of s[4].'], ['*p', "'\\0'", ['s4'], 'The box p points at holds the zero.'], ["*p != '\\0'", 'false', ['s4'], 'The zero equals the zero, so the test fails.'], ['while', 'stops', ['n'], 'The loop ends. n stays 4.']],
+      [['n', '4', ['n'], 'n holds the number of letters.'], ['cout << n', '4', ['n'], 'strlen is 4. sizeof(s) is still 10.']]
+    ],
+    5: [
+      [['int x = 3', 'box at 1000', ['x'], 'x holds 3.'], ['int y = 8', 'box at 1004', ['y'], 'y holds 8.']],
+      [['&x', '1000', ['x'], 'The house number of x.'], ['&y', '1004', ['y'], 'The house number of y.'], ['a, b', 'a := 1000, b := 1004', ['a', 'b'], "swap gets copies of the two numbers: its arrows lead back into main's boxes."]],
+      [['a', '1000', ['a'], 'a holds the address of x.'], ['*a', 'x', ['x'], 'Read: the box a points at holds 3.'], ['int t = *a', 't := 3', ['t'], 't is an ordinary local box. It keeps a copy.']],
+      [['b', '1004', ['b'], 'b holds the address of y.'], ['*b', 'y', ['y'], 'Right of =: read the box b points at. It holds 8.'], ['a', '1000', ['a'], 'a holds the address of x.'], ['*a = *b', 'x := 8', ['x'], 'Left of =: write into the box a points at.']],
+      [['t', '3', ['t'], 'The copy kept in t.'], ['b', '1004', ['b'], 'b holds the address of y.'], ['*b = t', 'y := 3', ['y'], "Written through b into y's box."]],
+      [['swap ends', 'a, b, t gone', ['x', 'y'], "The frame is given back. The writes landed in main's own boxes, so x and y keep them."]],
+      [['x', '8', ['x'], 'Written through a.'], ['y', '3', ['y'], 'Written through b.'], ['cout << x << " " << y', '8 3', ['x', 'y'], 'x, a space, then y.']]
+    ],
+    6: [
+      [['new int', '5000', ['h'], 'A free box from the heap. Its address comes back. The box has no name.'], ['p = new int', 'p := 5000', ['p', 'h'], 'p is the only way to reach the box.']],
+      [['p', '5000', ['p'], 'p holds the address of the heap box.'], ['*p', 'heap box', ['h'], 'Follow the number to the box.'], ['*p = 42', 'box := 42', ['h'], '42 goes into the heap box.']],
+      [['p', '5000', ['p'], 'p holds the address of the heap box.'], ['q = p', 'q := 5000', ['q', 'h'], 'The number is copied, not the box. One box, two arrows.']],
+      [['p', '5000', ['p'], 'p holds the address of the heap box.'], ['delete p', 'box given back', ['h'], 'The heap takes the box back. p and q still hold the number.']],
+      [['q', '5000', ['q'], 'q still holds the old number.'], ['*q', 'heap box', ['h'], 'The box at that number was given back by delete.'], ['cout << *q', 'undefined', ['h'], 'Not yours any more: anything can happen. On the paper, say undefined.']],
+      [['nullptr', 'no address', [], 'An arrow that points nowhere.'], ['p = nullptr', 'p := nullptr', ['p'], 'p points nowhere. q still holds the old number, so q is still dangling.']]
+    ],
+    7: [
+      [['point a', 'box at 1000', ['ax', 'ay'], 'Two ints side by side: a.x at 1000, a.y 4 bytes later.'], ['{3, 7}', 'a.x = 3, a.y = 7', ['ax', 'ay'], 'One number into each member.']],
+      [['&a', '1000', ['ax'], 'The address where a starts, which is a.x.'], ['q = &a', 'q := 1000', ['q', 'ax'], 'q points at the front of a.']],
+      [['q', '1000', ['q'], 'q holds the address of a.'], ['q->x', 'a.x', ['ax'], 'Follow the arrow, then take member x. The same as (*q).x.'], ['q->x = 10', 'a.x := 10', ['ax'], 'The 10 replaces the 3.']],
+      [['*q', 'a', ['ax', 'ay'], 'Follow the arrow to the whole struct.'], ['(*q).y', 'a.y', ['ay'], 'Then take member y: 4 bytes along.'], ['(*q).y = 2', 'a.y := 2', ['ay'], 'The 2 replaces the 7.']],
+      [['b = a', 'b.x = 10, b.y = 2', ['bx', 'by'], 'Every member is copied into new, separate boxes.'], ['b.x = 0', 'b.x := 0', ['bx'], 'Only b changes. a.x stays 10 and q still points at a.']]
+    ],
+    8: [
+      [['int a[5]', '1000 to 1019', R('a', 0, 4), 'Five int boxes of 4 bytes: 20 bytes.'], ['{10, 20, 30, 40, 50}', 'stored', R('a', 0, 4), 'One number into each box.']],
+      [['a', '1000', ['a0'], 'The array name is the address of a[0].'], ['int *p', 'box at 1020', ['p'], 'A pointer box after the array.'], ['p = a', 'p := 1000', ['p', 'a0'], 'p starts on a[0].']],
+      [['&a[3]', '1012', ['a3'], 'Three boxes along: 1000 + 3 × 4.'], ['int *q', 'box at 1024', ['q'], 'Another pointer box.'], ['q = &a[3]', 'q := 1012', ['q', 'a3'], 'q starts on the fourth box.']],
+      [['int i', 'box at 1028', ['i'], 'A box with nothing in it yet. It matters only in the last loop.']],
+      [['*p', '10', ['a0'], 'p holds 1000: the box a[0].'], ['*p + 1', '11', ['a0'], 'Read first, then add. p has not moved.'], ['p + 1', '1004', ['a1'], 'One int along: 1000 + 4 bytes.'], ['*(p + 1)', '20', ['a1'], 'Follow 1004 to a[1].'], ['cout <<', '11 20', ['a0', 'a1'], 'The two numbers, with a space between.']],
+      [['p', '1000', ['p'], 'p holds the address of a[0].'], ['p + 2', '1008', ['a2'], 'Two ints along: 1000 + 2 × 4.'], ['p = p + 2', 'p := 1008', ['p', 'a2'], 'The arrow itself moves to a[2].']],
+      [['*p', '30', ['a2'], 'p holds 1008: the box a[2].'], ['p[1]', '40', ['a3'], 'The same as *(p + 1): 1008 + 4 = 1012, which is a[3].'], ['q - 1', '1008', ['a2'], 'One int back from 1012.'], ['*(q - 1)', '30', ['a2'], 'The box at 1008 is a[2].'], ['cout <<', '30 40 30', ['a2', 'a3'], 'Three numbers. No arrow moves.']],
+      [['*p', '30', ['a2'], 'Right of =: read the box p points at.'], ['*q', 'a[3]', ['a3'], 'Left of =: the box q points at, to write into.'], ['*q = *p', 'a[3] := 30', ['a3'], 'A value is copied. Neither arrow moves.']],
+      [['p', '1008', ['p'], 'p holds the address of a[2].'], ['q = p', 'q := 1008', ['q', 'a2'], 'The arrow is copied. Nothing in a changes.']],
+      [['q', '1008', ['q'], 'q holds the address of a[2].'], ['*q', 'a[2]', ['a2'], 'The box q points at. p leads there too.'], ['*q = 99', 'a[2] := 99', ['a2'], 'The 99 replaces the 30.']],
+      [['i = 0 to 4', 'i < 5', ['i'], 'The loop runs while i is below 5.'], ['i++', 'i = 5', ['i'], 'After a[4] the test i < 5 fails and the loop ends.'], ['cout << a[i]', '10 20 99 30 50', R('a', 0, 4), 'Each box read by its index, a space after each.']]
+    ],
+    9: [
+      [['"exam"', '4 letters', R('src', 0, 3), 'e, x, a, m: one box each.'], ["'\\0'", '1 more box', ['src4'], 'The end marker takes the fifth box.'], ['sizeof(src)', '5', R('src', 0, 4), '4 letters + the \\0 = 5 boxes.']],
+      [['char dest[5]', '5 boxes', R('dst', 0, 4), '2010 to 2014. Nothing in them yet.']],
+      [['src', '2000', ['src0'], 'The array name is the address of its first box.'], ['dest', '2010', ['dst0'], 'Same for dest.'], ['reverseCopy(src, dest)', 'two addresses', ['src0', 'dst0'], "Writing dest[i] inside writes into main's own dest."]],
+      [['int len = 0', 'box at 3000', ['len'], 'len holds 0.'], ['int i', 'box at 3004', ['i'], 'Nothing in i yet.']],
+      [['src[0] to src[3]', 'letters', R('src', 0, 3), 'Not the zero, so len++ runs each time.'], ["src[4] != '\\0'", 'false', ['src4'], 'src[4] is the \\0: the test fails.'], ['len', '4', ['len'], 'The index of the \\0 is the length of the word.']],
+      [['len - 1 - i', '3', ['len', 'i'], 'len is 4 and i is 0.'], ['src[len - 1 - i]', "'m'", ['src3'], 'The box read, counting back from the end.'], ['dest[i]', "dest[0] := 'm'", ['dst0'], 'Written into dest from the front.']],
+      [['len - 1 - i', '2', ['len', 'i'], 'len is 4 and i is 1.'], ['src[len - 1 - i]', "'a'", ['src2'], 'The box read, counting back from the end.'], ['dest[i]', "dest[1] := 'a'", ['dst1'], 'Written into dest from the front.']],
+      [['len - 1 - i', '1', ['len', 'i'], 'len is 4 and i is 2.'], ['src[len - 1 - i]', "'x'", ['src1'], 'The box read, counting back from the end.'], ['dest[i]', "dest[2] := 'x'", ['dst2'], 'Written into dest from the front.']],
+      [['len - 1 - i', '0', ['len', 'i'], 'len is 4 and i is 3.'], ['src[len - 1 - i]', "'e'", ['src0'], 'The box read, counting back from the end.'], ['dest[i]', "dest[3] := 'e'", ['dst3'], 'Written into dest from the front.']],
+      [['i++', 'i = 4', ['i'], 'One more pass done.'], ['i < len', 'false', ['i', 'len'], 'The test fails: the loop ends. dest holds four letters.']],
+      [['len', '4', ['len'], 'len holds 4.'], ['dest[len]', 'dest[4]', ['dst4'], 'The fifth box of dest.'], ["dest[len] = '\\0'", 'dest[4] := \\0', ['dst4'], 'The end marker closes dest as a string.']],
+      [['reverseCopy ends', 'len, i gone', [], 'Its local boxes are given back. dest keeps the writes.'], ['dest', 'm a x e \\0', R('dst', 0, 4), 'Four letters, then the \\0.'], ['cout << dest', 'maxe', R('dst', 0, 3), 'Prints from the front up to the \\0.']]
+    ]
+  };
+  PROGRAMS.forEach(function (p) {
+    var list = EVALS[p.id] || [];
+    p.steps.forEach(function (s, i) { if (list[i]) s.eval = ev(list[i]); });
+  });
+
+  var KEYPROG = {
+    cells: [
+      { id: 'x', name: 'x', addr: 1000, kind: 'int' },
+      { id: 'p', name: 'p', addr: 1004, kind: 'ptr' }
+    ]
+  };
+
+  /* ---------- state of a program after k steps ---------- */
+  function stateAt(prog, k) {
+    var st = {};
+    prog.cells.forEach(function (c) { st[c.id] = { v: c.init, to: undefined, live: !c.hidden, gone: false, freed: false }; });
+    var outs = [];
+    for (var i = 0; i < k; i++) {
+      var step = prog.steps[i];
+      if (step.set) {
+        Object.keys(step.set).forEach(function (id) {
+          var val = step.set[id], s = st[id];
+          if (val !== null && typeof val === 'object') Object.keys(val).forEach(function (f) { s[f] = val[f]; });
+          else s.v = val;
+        });
+      }
+      if (step.out != null) outs.push(step.out);
+    }
+    return { st: st, outs: outs };
+  }
+
+  function addrOf(prog, id) {
+    for (var i = 0; i < prog.cells.length; i++) if (prog.cells[i].id === id) return prog.cells[i].addr;
+    return '?';
+  }
+  function disp(prog, c, s) {
+    if (c.kind === 'ptr') {
+      if (s.to === undefined) return '?';
+      if (s.to === null) return 'nullptr';
+      return String(addrOf(prog, s.to));
+    }
+    if (s.v === undefined) return '?';
+    if (c.kind === 'char') return s.v === ZERO ? ZERO : "'" + s.v + "'";
+    return String(s.v);
+  }
+
+  /* ---------- drawing the plate: every box as wide as its bytes; arcs above the boxes, or flags on the target box on a phone ---------- */
+  function isVisible(c, s) { return (!c.hidden || s.live) && !s.gone; }
+  function cellById(prog, id) { for (var i = 0; i < prog.cells.length; i++) if (prog.cells[i].id === id) return prog.cells[i]; }
+  function bytesOf(c) { return c.kind === 'char' ? 1 : 4; }
+  function regOf(prog, id) { var c = cellById(prog, id); return c && c.region === 'heap' ? 'heap' : 'stack'; }
+  var BMIN = 34, BMAX = 75;
+
+  // the units of a region: a group of cells (an array, a struct, a frame) or one loose cell
+  function regionsOf(prog) {
+    var hasHeap = prog.cells.some(function (c) { return c.region === 'heap'; });
+    return (hasHeap ? ['stack', 'heap'] : ['stack']).map(function (rn) {
+      var units = [], last = null;
+      prog.cells.forEach(function (c) {
+        if ((c.region === 'heap' ? 'heap' : 'stack') !== rn) return;
+        if (c.group && last && last.grp === c.group) last.cells.push(c);
+        else { last = { grp: c.group || null, cells: [c] }; units.push(last); }
+      });
+      return { name: rn, units: units };
+    });
+  }
+  // how many lines the units take at byte width bw in a row W wide; a group too wide for a line is split evenly
+  function layoutOf(units, bw, W, g) {
+    var lines = 0, cur = -1, ks = [];
+    function place(w) { if (cur < 0 || cur + g.ug + w > W) { lines++; cur = w; } else cur += g.ug + w; }
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i], n = u.cells.length, cwm = 0;
+      u.cells.forEach(function (c) { cwm = Math.max(cwm, bytesOf(c) * bw); });
+      if (!u.grp) { if (cwm > W) return null; place(cwm); ks.push(1); continue; }
+      var full = n * cwm + (n - 1) * g.cg + 2 * g.gp + 2;
+      if (full <= W) { place(full); ks.push(n); continue; }
+      var kmax = Math.floor((W - 2 * g.gp - 2 + g.cg) / (cwm + g.cg));
+      if (kmax < 1) return null;
+      var ln = Math.ceil(n / kmax);
+      lines += ln; cur = -1; ks.push(Math.ceil(n / ln));
+    }
+    return { lines: lines, ks: ks };
+  }
+  // one byte width for the whole plate: the widest that keeps the fewest lines
+  function planFor(prog, W, g) {
+    var regs = regionsOf(prog), bw = BMAX, single = true;
+    regs.forEach(function (r) {
+      var base = layoutOf(r.units, BMIN, W, g);
+      if (!base) { bw = BMIN; return; }
+      var b = BMAX;
+      while (b > BMIN) { var l = layoutOf(r.units, b, W, g); if (l && l.lines === base.lines) break; b--; }
+      bw = Math.min(bw, b);
+    });
+    regs.forEach(function (r) {
+      var l = layoutOf(r.units, bw, W, g) || layoutOf(r.units, BMIN, W, g);
+      r.ks = l ? l.ks : r.units.map(function (u) { return u.cells.length; });
+      r.lines = l ? l.lines : 9;
+      if (r.lines > 1) single = false;
+    });
+    return { bw: bw, regs: regs, single: single };
+  }
+  // the room a plate needs for its arrows, over every step (so the plate keeps its height as it runs): lanes above each row, a band between the rows, flags on a box
+  var LANE = 26;
+  function needFrom(prog, st, ghosts, need) {
+    need = need || { pad: { stack: 10, heap: 10 }, crossN: 0, flags: 0, lines: 0 };
+    var items = [], onBox = {}, wOn = {};
+    prog.cells.forEach(function (c) {
+      var s = st[c.id];
+      if (c.kind === 'ptr' && isVisible(c, s) && s.to && isVisible(cellById(prog, s.to), st[s.to])) items.push({ f: c.id, t: s.to, g: false });
+    });
+    ghosts.forEach(function (g) { items.push({ f: g.from, t: g.to, g: true, l: g.label }); });
+    items.forEach(function (o) {
+      onBox[o.t] = (onBox[o.t] || 0) + 1; need.flags = Math.max(need.flags, onBox[o.t]);
+      var tc = cellById(prog, o.t), txt = o.g ? '▽ ' + (o.l || 'p + 1') : (tc && st[o.t] && st[o.t].freed ? '✕ ' + nameOf(prog, o.f) + ', freed' : '▼ ' + nameOf(prog, o.f)), w = txt.length * 7.4 + 17;
+      var line = wOn[o.t] || (wOn[o.t] = { n: 1, x: 0 });
+      if (line.x && line.x + w > 150) { line.n++; line.x = w + 3; } else line.x += w + 3;
+      need.lines = Math.max(need.lines, line.n);
+    });
+    ['stack', 'heap'].forEach(function (rn) {
+      var same = items.filter(function (o) { return regOf(prog, o.f) === rn && regOf(prog, o.t) === rn; });
+      if (same.length) need.pad[rn] = Math.max(need.pad[rn], 44 + (same.length - 1) * LANE);
+    });
+    need.crossN = Math.max(need.crossN, items.filter(function (o) { return regOf(prog, o.f) !== regOf(prog, o.t); }).length);
+    return need;
+  }
+  function arcNeed(prog) {
+    if (prog._need) return prog._need;
+    var need = { pad: { stack: 10, heap: 10 }, crossN: 0, flags: 0, lines: 0 };
+    for (var k = 0; k <= prog.steps.length; k++) needFrom(prog, stateAt(prog, k).st, k > 0 ? (prog.steps[k - 1].ghost || []) : [], need);
+    return (prog._need = need);
+  }
+  function plateW(inner) {
+    var cs = getComputedStyle(inner);
+    var w = inner.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    return w > 60 ? w : 320;
+  }
+  // inside an array the group label already says "a", so the box says only [2]
+  function shortName(c, grp) {
+    var n = c.name;
+    if (!n) return 'no name';
+    if (grp) { var base = grp.split(/\s/)[0]; if (n.indexOf(base + '[') === 0) return n.slice(base.length); }
+    return n;
+  }
+
+  function renderPlate(inner, prog, view, prev, labels, opts) {
+    opts = opts || {};
+    inner._ctx = { prog: prog, view: view, labels: labels, opts: opts };
+    inner.textContent = '';
+    var W = plateW(inner), phone = window.innerWidth < 720;
+    var g = W < 560 ? { ug: 10, cg: 4, gp: 8 } : { ug: 18, cg: 8, gp: 12 };
+    var plan = planFor(prog, W - 2, g);
+    var arcs = plan.single && (!phone || !!opts.key) && W >= 260;
+    inner._W = W; inner._phone = phone; inner._arcs = arcs;
+    inner.style.setProperty('--bw', plan.bw + 'px');
+    inner.style.setProperty('--ug', g.ug + 'px');
+    inner.style.setProperty('--cg', g.cg + 'px');
+    inner.style.setProperty('--gp', g.gp + 'px');
+    var fn = prog.steps ? arcNeed(prog) : needFrom(prog, view.st, view.ghosts || []);
+    inner.style.setProperty('--fh', (fn.lines * 22 + Math.max(fn.lines - 1, 0) * 3) + 'px');
+    inner.classList.toggle('fm', !arcs && fn.flags > 0);
+    var need = prog.steps ? arcNeed(prog) : needFrom(prog, view.st, view.ghosts || []);
+    var hasHeap = plan.regs.length > 1, next = { vals: {}, to: {} };
+    plan.regs.forEach(function (r) {
+      var reg = mk('div', 'reg' + (r.name === 'heap' && need.crossN && arcs ? ' cross' : ''));
+      if (r.name === 'heap' && need.crossN && arcs) reg.style.marginTop = Math.max(78, 56 + need.crossN * LANE) + 'px';
+      if (labels) reg.appendChild(mk('div', 'rowlabel', r.name === 'heap' ? 'Heap · boxes with no name' : (hasHeap ? 'Stack · boxes with names' : 'Boxes in memory')));
+      var row = mk('div', 'row');
+      row.dataset.row = r.name;
+      if (arcs) row.style.paddingTop = need.pad[r.name] + 'px';
+      var anyVis = false;
+      r.units.forEach(function (u, ui) {
+        var vis = u.cells.map(function (c) { return isVisible(c, view.st[c.id]); });
+        var anyV = vis.some(Boolean);
+        if (anyV) anyVis = true;
+        if (!u.grp) { row.appendChild(cellEl(prog, u.cells[0], view, prev, next, vis[0], plan.bw, null)); return; }
+        var ge = mk('div', 'grp' + (anyV ? '' : ' ph')), tot = 0, cwm = 0, k = r.ks[ui];
+        u.cells.forEach(function (c) { tot += bytesOf(c); cwm = Math.max(cwm, bytesOf(c) * plan.bw); });
+        if (k < u.cells.length) ge.style.width = (k * cwm + (k - 1) * g.cg + 2 * g.gp + 2) + 'px';
+        ge.appendChild(mk('div', 'gl', u.grp + '  ·  ' + tot + ' bytes'));
+        var gc = mk('div', 'gcells');
+        u.cells.forEach(function (c, i) { gc.appendChild(cellEl(prog, c, view, prev, next, vis[i], plan.bw, u.grp)); });
+        ge.appendChild(gc);
+        row.appendChild(ge);
+      });
+      if (!anyVis) row.appendChild(mk('div', 'empty', 'nothing allocated yet'));
+      reg.appendChild(row);
+      inner.appendChild(reg);
+    });
+    var arrows = [];
+    prog.cells.forEach(function (c) {
+      var s = view.st[c.id];
+      if (c.kind !== 'ptr' || !isVisible(c, s)) return;
+      next.to[c.id] = s.to;
+      if (s.to && isVisible(cellById(prog, s.to), view.st[s.to])) {
+        arrows.push({ from: c.id, to: s.to, fresh: !!prev && prev.to[c.id] !== s.to, dang: !!view.st[s.to].freed });
+      }
+    });
+    (view.ghosts || []).forEach(function (gh) { arrows.push({ from: gh.from, to: gh.to, ghost: true, label: gh.label }); });
+    // the byte an arrow lands on is its first, drawn filled (a ghost arrow: dashed)
+    arrows.filter(function (a) { return !a.ghost; }).concat(arrows.filter(function (a) { return a.ghost; })).forEach(function (a) {
+      var b = inner.querySelector('[data-id="' + a.to + '"] .by');
+      if (!b) return;
+      if (a.ghost) { if (!b.classList.contains('tgt')) b.classList.add('tgt', 'g'); }
+      else { b.classList.remove('g'); b.classList.add('tgt'); }
+    });
+    if (!arcs) {
+      arrows.forEach(function (a) {
+        var tb = inner.querySelector('[data-id="' + a.to + '"] .box');
+        if (!tb) return;
+        var fl = tb.querySelector('.pflags');
+        if (!fl) { fl = mk('div', 'pflags'); fl.setAttribute('aria-hidden', 'true'); tb.appendChild(fl); }
+        fl.appendChild(mk('span', 'pflag' + (a.ghost ? ' g' : a.dang ? ' d' : ''), a.ghost ? '\u25BD ' + a.label : a.dang ? '\u2715 ' + nameOf(prog, a.from) + ', freed' : '\u25BC ' + nameOf(prog, a.from)));
+      });
+    }
+    inner._arrows = arrows;
+    drawArrows(inner);
+    if (!arcs) { // a flag on a narrow box at the end of a line is kept inside the plate
+      var iw = inner.getBoundingClientRect().right - 8;
+      [].forEach.call(inner.querySelectorAll('.pflags'), function (fl) { if (fl.getBoundingClientRect().right > iw) { fl.style.left = 'auto'; fl.style.right = '0'; } });
+    }
+    return next;
+  }
+
+  function cellEl(prog, c, view, prev, next, live, bw, grp) {
+    var s = view.st[c.id], B = bytesOf(c), t = disp(prog, c, s);
+    var el = mk(view.tap && live ? 'button' : 'div', 'cell b' + B + (c.kind === 'ptr' ? ' ptr' : '') + (live ? '' : ' ph') + (live && view.hi.has(c.id) ? ' hi' : '') + (live && s.freed ? ' freed' : '') + (live && view.tap ? ' tap' : '') + (live && view.wrong === c.id ? ' wrong' : ''));
+    el.style.width = (B * bw) + 'px';
+    var box = mk('div', 'box'), nm = mk('div', 'nm');
+    nm.appendChild(mk('span', null, shortName(c, grp)));
+    if (live && c.kind === 'ptr' && s.to !== undefined) nm.appendChild(mk('span', 'to', s.to === null ? '→ nowhere' : '→ ' + (cellById(prog, s.to).name || 'heap box')));
+    box.appendChild(nm);
+    var vl = mk('div', 'vl' + (t === '?' ? ' unk' : ''), t);
+    box.appendChild(vl);
+    if (live && s.freed) box.appendChild(mk('div', 'tag', 'given back'));
+    var by = mk('div', 'bytes');
+    by.style.setProperty('--nb', B);
+    for (var k = 0; k < B; k++) by.appendChild(mk('span', 'by', String(c.addr + k)));
+    box.appendChild(by);
+    el.appendChild(box);
+    if (!live) { el.setAttribute('aria-hidden', 'true'); return el; }
+    el.dataset.id = c.id;
+    if (view.tap) { el.type = 'button'; el.addEventListener('click', function () { view.tap(c.id); }); }
+    var label = (c.name || 'unnamed heap box') + ', address ' + c.addr + (B > 1 ? ' to ' + (c.addr + B - 1) + ', ' + B + ' bytes' : ', 1 byte') + ', holds ' + t;
+    if (c.kind === 'ptr' && s.to) label += ', points at ' + (cellById(prog, s.to).name || 'the heap box');
+    if (!view.tap) el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', view.tap ? 'Tap to answer: ' + label : label);
+    var key = t + (s.freed ? ' freed' : '');
+    next.vals[c.id] = key;
+    if (prev && prev.vals[c.id] !== key) vl.classList.add('bump');
+    return el;
+  }
+
+  // Arrows above the boxes, in lanes: a stem up from a dot on the pointer's box, a run along its own lane, a drop onto the first byte of the target.
+  // Across (stack to heap) the same, in the band between the rows. Lanes are chosen so arrows cross as little as possible; where two must, the later one hops the earlier.
+  var SVGNS = NS;
+  function roundedPath(pts, r) {
+    var p = pts.filter(function (q, i) { return i === 0 || Math.abs(q[0] - pts[i - 1][0]) > 0.01 || Math.abs(q[1] - pts[i - 1][1]) > 0.01; });
+    if (p.length < 2) return 'M' + p[0][0] + ',' + p[0][1];
+    var d = 'M' + p[0][0] + ',' + p[0][1];
+    for (var i = 1; i < p.length - 1; i++) {
+      var a = p[i - 1], b = p[i], c = p[i + 1];
+      var l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), k = Math.min(r, l1 / 2, l2 / 2);
+      var p1 = [b[0] - (b[0] - a[0]) / l1 * k, b[1] - (b[1] - a[1]) / l1 * k], p2 = [b[0] + (c[0] - b[0]) / l2 * k, b[1] + (c[1] - b[1]) / l2 * k];
+      d += ' L' + p1[0] + ',' + p1[1] + ' Q' + b[0] + ',' + b[1] + ' ' + p2[0] + ',' + p2[1];
+    }
+    return d + ' L' + p[p.length - 1][0] + ',' + p[p.length - 1][1];
+  }
+  function perms(n) {
+    var out = [];
+    (function rec(a, rest) { if (!rest.length) { out.push(a); return; } rest.forEach(function (x, i) { rec(a.concat(x), rest.slice(0, i).concat(rest.slice(i + 1))); }); })([], Array.apply(null, Array(n)).map(function (_, i) { return i; }));
+    return out;
+  }
+  // L[i] = the lane of item i (0 = the lane nearest the boxes it starts from). Sets each item's stem x (sx) and drop x (tx) so no stem or drop crosses a run of its own neighbours.
+  function spreadBand(items, L, n, down) {
+    var bySrc = {}, byTgt = {};
+    items.forEach(function (o, i) { o.L = L[i]; (bySrc[o.a.from] = bySrc[o.a.from] || []).push(o); (byTgt[o.a.to] = byTgt[o.a.to] || []).push(o); });
+    Object.keys(bySrc).forEach(function (id) {
+      var list = bySrc[id], lefts = list.filter(function (o) { return o.dir < 0; }).sort(function (p, q) { return p.L - q.L; }), rights = list.filter(function (o) { return o.dir > 0; }).sort(function (p, q) { return q.L - p.L; });
+      var all = lefts.concat(rights), m = all.length, st = Math.min(20, list[0].f.bw * 0.7 / Math.max(m - 1, 1));
+      all.forEach(function (o, k) { o.sx = o.f.cx + (k - (m - 1) / 2) * st; });
+    });
+    Object.keys(byTgt).forEach(function (id) {
+      var list = byTgt[id], rank = function (o) { return down ? n - 1 - o.L : o.L; };
+      var fromL = list.filter(function (o) { return o.dir > 0; }).sort(function (p, q) { return rank(p) - rank(q); }), fromR = list.filter(function (o) { return o.dir < 0; }).sort(function (p, q) { return rank(q) - rank(p); });
+      var all = fromL.concat(fromR), m = all.length, st = Math.max(6, Math.min(15, (list[0].t.fw - 16) / Math.max(m - 1, 1)));
+      all.forEach(function (o, k) { o.tx = o.t.fx + (k - (m - 1) / 2) * st; });
+    });
+  }
+  function polyOf(o, laneY, sy, ty) { return [[o.sx, sy], [o.sx, laneY], [o.tx, laneY], [o.tx, ty]]; }
+  function crossings(polys) {
+    var n = 0;
+    for (var i = 0; i < polys.length; i++) for (var j = i + 1; j < polys.length; j++) {
+      for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) {
+        var p = polys[i], q = polys[j], pv = Math.abs(p[a][0] - p[a + 1][0]) < 0.01, qv = Math.abs(q[b][0] - q[b + 1][0]) < 0.01;
+        if (pv === qv) continue;
+        var v = pv ? [p[a], p[a + 1]] : [q[b], q[b + 1]], h = pv ? [q[b], q[b + 1]] : [p[a], p[a + 1]];
+        var x = v[0][0], y = h[0][1];
+        if (x > Math.min(h[0][0], h[1][0]) + 0.5 && x < Math.max(h[0][0], h[1][0]) - 0.5 && y > Math.min(v[0][1], v[1][1]) + 0.5 && y < Math.max(v[0][1], v[1][1]) - 0.5) n++;
+      }
+    }
+    return n;
+  }
+
+  function drawArrows(inner) {
+    var old = inner.querySelector('svg.arrows');
+    if (old) old.remove();
+    var spec = inner._arrows || [];
+    if (!inner._arcs || !spec.length) return;
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'arrows');
+    svg.setAttribute('aria-hidden', 'true');
+    inner.appendChild(svg);
+    var ir = inner.getBoundingClientRect();
+    function place(id) {
+      var box = inner.querySelector('[data-id="' + id + '"] .box');
+      if (!box) return null;
+      var r = box.getBoundingClientRect(), fb = box.querySelector('.by'), fr = fb ? fb.getBoundingClientRect() : r;
+      return { t: r.top - ir.top, b: r.bottom - ir.top, cx: (r.left + r.right) / 2 - ir.left, fx: (fr.left + fr.right) / 2 - ir.left, fw: fr.width, bw: r.width, row: box.closest('.row').dataset.row };
+    }
+    var items = [];
+    spec.forEach(function (a) {
+      var f = place(a.from), t = place(a.to);
+      if (f && t) items.push({ a: a, f: f, t: t, same: f.row === t.row, dir: t.fx < f.cx ? -1 : 1 });
+    });
+    // what a label must keep clear of: the row labels and the group labels
+    var rects = [];
+    function measure() {
+      rects = [];
+      [].forEach.call(inner.querySelectorAll('.rowlabel, .gl'), function (e) { var rg = document.createRange(); rg.selectNodeContents(e); var r = rg.getBoundingClientRect(); rects.push({ l: r.left - ir.left - 4, r: r.right - ir.left + 4, t: r.top - ir.top - 2, b: r.bottom - ir.top + 2, row: e.classList.contains('rowlabel'), el: e }); });
+    }
+    measure();
+    var bands = {};
+    items.forEach(function (o) { var k = o.same ? o.f.row : 'across'; (bands[k] = bands[k] || []).push(o); });
+    var layout = [];
+    Object.keys(bands).forEach(function (k) {
+      var list = bands[k], n = list.length, down = k === 'across', laneAt;
+      var sy = function (o) { return down ? o.f.b : o.f.t; }, ty = function (o) { return o.t.t; };
+      if (down) {
+        var rowEl = inner.querySelector('.row[data-row="stack"]'), top0 = rowEl.getBoundingClientRect().bottom - ir.top;
+        var heapLabel = rects.filter(function (r) { return r.row && r.el.textContent.indexOf('Heap') === 0; })[0];
+        var bottom = heapLabel ? heapLabel.t - 8 : Math.min.apply(null, list.map(function (o) { return o.t.t; })) - 24;
+        var pitch = Math.max(18, Math.min(LANE, (bottom - top0 - 30) / Math.max(n - 1, 1)));
+        laneAt = function (L) { return top0 + 20 + L * pitch; };
+        // a drop must not pass through the heap's row label: put the label on the other side if it would
+        if (heapLabel) {
+          if (list.some(function (o) { return o.t.fx + 10 > heapLabel.l && o.t.fx - 10 < heapLabel.r; })) { heapLabel.el.style.textAlign = 'left'; measure(); }
+        }
+      } else {
+        var rowE = inner.querySelector('.row[data-row="' + k + '"]'), tops = [].map.call(rowE.querySelectorAll('.box, .grp'), function (e) { return e.getBoundingClientRect().top - ir.top; }), top0u = Math.min.apply(null, tops);
+        laneAt = function (L) { return top0u - 22 - L * LANE; };
+      }
+      var order = perms(n), best = null;
+      if (n > 6) { var srt = list.map(function (o, i) { return i; }).sort(function (p, q) { return Math.abs(list[p].f.cx - list[p].t.fx) - Math.abs(list[q].f.cx - list[q].t.fx); }); var Ls = []; srt.forEach(function (idx, r) { Ls[idx] = r; }); order = [Ls]; }
+      order.forEach(function (L) {
+        spreadBand(list, L, n, down);
+        var polys = list.map(function (o) { return polyOf(o, laneAt(o.L), sy(o), ty(o)); });
+        var cost = crossings(polys) * 10000;
+        list.forEach(function (o) { cost += o.L * (Math.abs(o.sx - o.tx) + 40) * (down ? 0.2 : 1) / 100 + (o.a.ghost && !down ? 0.5 * (n - o.L) : 0); });
+        if (!best || cost < best.cost) best = { cost: cost, L: L.slice() };
+      });
+      spreadBand(list, best.L, n, down);
+      list.forEach(function (o) { o.laneY = laneAt(o.L); o.sy = sy(o); o.ty = ty(o); o.pts = polyOf(o, o.laneY, o.sy, o.ty); o.band = k; });
+      layout = layout.concat(list);
+    });
+    // later arrows are drawn over earlier ones: ghosts first, so a real arrow hops a ghost
+    layout.sort(function (p, q) { return (q.a.ghost ? 1 : 0) - (p.a.ghost ? 1 : 0); });
+    layout.forEach(function (o) {
+      var a = o.a, tip = o.ty - 1, headBase = tip - 13, pts = o.pts.slice(), g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'arrow' + (a.ghost ? ' ghost' : '') + (a.dang ? ' dang' : '') + (a.fresh ? ' draw' : ''));
+      pts[3] = [o.tx, headBase + 1];
+      var d = roundedPath(pts, 10);
+      var cs = document.createElementNS(SVGNS, 'path'); cs.setAttribute('class', 'case'); cs.setAttribute('d', d); g.appendChild(cs);
+      var ln = document.createElementNS(SVGNS, 'path'); ln.setAttribute('class', 'ln'); ln.setAttribute('d', d); ln.setAttribute('pathLength', '1'); g.appendChild(ln);
+      var dot = document.createElementNS(SVGNS, 'circle'); dot.setAttribute('class', 'dot'); dot.setAttribute('cx', o.sx); dot.setAttribute('cy', o.sy); dot.setAttribute('r', a.ghost ? 4 : 5); g.appendChild(dot);
+      var hd = document.createElementNS(SVGNS, 'polygon'); hd.setAttribute('class', 'hd');
+      hd.setAttribute('points', o.tx + ',' + tip + ' ' + (o.tx - 6.5) + ',' + headBase + ' ' + (o.tx + 6.5) + ',' + headBase);
+      g.appendChild(hd);
+      svg.appendChild(g);
+      o.g = g;
+    });
+    // labels: a chip on the run of its own lane, where no other arrow and no other label is
+    layout.forEach(function (o) {
+      var a = o.a, text = a.ghost && a.label ? a.label : a.dang ? '\u2715 dangling' : null;
+      if (!text) return;
+      var t = document.createElementNS(SVGNS, 'text'); t.textContent = text; t.setAttribute('x', 0); t.setAttribute('y', o.laneY);
+      o.g.appendChild(t);
+      var w = t.getComputedTextLength() + 16, h = 22, x1 = Math.min(o.sx, o.tx), x2 = Math.max(o.sx, o.tx), mid = (x1 + x2) / 2, pick = mid, bestD = 1e9;
+      var others = layout.filter(function (p) { return p !== o && p.band === o.band; });
+      var clash = function (cx) {
+        var L = cx - w / 2 - 5, R = cx + w / 2 + 5, T = o.laneY - h / 2 - 2, B = o.laneY + h / 2 + 2;
+        if (others.some(function (p) { return p.pts.some(function (q, i) { return i < 3 && Math.abs(q[0] - p.pts[i + 1][0]) < 0.01 && q[0] > L && q[0] < R && Math.max(q[1], p.pts[i + 1][1]) > T && Math.min(q[1], p.pts[i + 1][1]) < B; }); })) return true;
+        return rects.some(function (r) { return r.r > L && r.l < R && r.b > T && r.t < B; });
+      };
+      if (x2 - x1 > w + 28) { for (var cx = x1 + w / 2 + 14; cx <= x2 - w / 2 - 14; cx += 4) if (!clash(cx) && Math.abs(cx - mid) < bestD) { bestD = Math.abs(cx - mid); pick = cx; } }
+      var rc = document.createElementNS(SVGNS, 'rect'); rc.setAttribute('class', 'chip'); rc.setAttribute('x', pick - w / 2); rc.setAttribute('y', o.laneY - h / 2); rc.setAttribute('width', w); rc.setAttribute('height', h); rc.setAttribute('rx', 4);
+      o.g.insertBefore(rc, t); t.setAttribute('x', pick);
+    });
+    spec.forEach(function (a) { a.fresh = false; });
+  }
+
+  /* ---------- Your turn: what he decides, derived from stateAt (no second copy of the answers) ---------- */
+  var tcache = {};
+  function norm(s) { return String(s).trim().replace(/\s+/g, ' '); }
+  function nameOf(prog, id) { var c = cellById(prog, id); return c ? (c.name || 'the heap box') : String(id); }
+
+  // the tasks for step i: [{kind: tap | val | num | out, expect, q?, cell?, slip?}]
+  function tasksFor(p, i) {
+    if (!p.turn) return [];
+    var key = p.id + ':' + i;
+    if (tcache[key]) return tcache[key];
+    var step = p.steps[i], b = stateAt(p, i).st, a = stateAt(p, i + 1).st;
+    var ctx = { p: p, step: step, before: b, after: a };
+    var out = [];
+    if (step.turn) {
+      step.turn.forEach(function (t) {
+        var r = {};
+        Object.keys(t).forEach(function (k) { r[k] = t[k]; });
+        if (typeof t.expect === 'function') r.expect = t.expect(ctx);
+        else if (t.expect === undefined) {
+          if (t.kind === 'tap') r.expect = a[t.cell].to;
+          else if (t.kind === 'val') r.expect = a[t.cell].v;
+          else if (t.kind === 'out') r.expect = step.out;
+        }
+        out.push(r);
+      });
+    } else {
+      p.cells.forEach(function (c) {
+        if (c.kind !== 'ptr') return;
+        var x = b[c.id], y = a[c.id];
+        if (y.to && y.to !== x.to && isVisible(c, y) && isVisible(cellById(p, y.to), b[y.to])) out.push({ kind: 'tap', cell: c.id, expect: y.to });
+      });
+      if (i > 0) {
+        var vals = p.cells.filter(function (c) {
+          return c.kind !== 'ptr' && isVisible(c, a[c.id]) && a[c.id].v !== undefined && a[c.id].v !== b[c.id].v;
+        });
+        if (vals.length <= 2) vals.forEach(function (c) { out.push({ kind: 'val', cell: c.id, expect: a[c.id].v }); });
+      }
+      if (step.out != null && step.out !== '?') out.push({ kind: 'out', expect: step.out });
+    }
+    tcache[key] = out;
+    return out;
+  }
+
+  function normChar(s) { var t = String(s).trim(); if (t.length > 1 && t[0] === "'" && t[t.length - 1] === "'") t = t.slice(1, -1); return t; }
+
+  // got is a cell id for tap, text for the rest. Returns {ok, slip}
+  function checkTask(p, t, got) {
+    var ok;
+    if (t.kind === 'tap') ok = got === t.expect;
+    else if (t.kind === 'out') ok = norm(got) === norm(t.expect);
+    else if (t.kind === 'num') ok = norm(got) !== '' && Number(norm(got)) === Number(t.expect);
+    else if (cellById(p, t.cell).kind === 'char') ok = normChar(got) === t.expect;
+    else ok = norm(got) !== '' && Number(norm(got)) === Number(t.expect);
+    var slip = null;
+    if (!ok && t.slip) slip = typeof t.slip === 'function' ? t.slip(got, t) : t.slip;
+    return { ok: ok, slip: slip || null };
+  }
+
+  function promptOf(p, t) {
+    if (t.q) return t.q;
+    if (t.kind === 'tap') return 'After this line, tap the box ' + nameOf(p, t.cell) + ' points at.';
+    if (t.kind === 'out') return 'What does this line print? Type it exactly.';
+    var c = cellById(p, t.cell);
+    if (c.kind === 'char') return 'After this line, which letter is in ' + c.name + '? Type it, or type \\0 for the zero.';
+    return 'After this line, what does ' + c.name + ' hold? Type the number.';
+  }
+  function answerText(p, t) {
+    if (t.kind === 'tap') return nameOf(p, t.expect);
+    return String(t.expect);
+  }
+
+  /* ---------- Write it: functions to write on blank paper, from his own sheet and mock ----------
+     task      = the wording of the exercise sheet or mock (two come from the 30 Nov diagnostic and are marked notes)
+     model     = his key's code, word for word, where the key has it
+     checks    = what he ticks; t is the thing to look for, a is the reason, in the words of his notes or confusions file
+                 ("MODEL:" means the reason is a line of the model answer); th is a Thought copied from confusions when one fits */
+  function L(raw) { return raw.replace(/^\n/, '').replace(/\n$/, '').split('\n'); }
+  var WRITE_SECS = 600;
+  var PROMPTS = [
+    {
+      id: 1, name: 'length', title: 'length of a C-string, with a pointer', source: 'Diagnostic Q6 · types 10 and 13', kind: 'notes',
+      task: ["Write `int length(const char *s)`. Use a pointer, no `[ ]` and no `<cstring>`. It returns how many characters come before the `'\\0'`."],
+      hints: [
+        "Walk a pointer along the boxes, counting one for each box, until it lands on the zero. Hand the count back.",
+        "Start a counter at 0, then loop while `*s != '\\0'`.",
+        { code: L(String.raw`
+int length(const char *s)
+{
+    int n;
+
+    n = 0;
+    while (____________)
+    {
+        n++;
+        ____;
+    }
+    return ____;
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// the number of characters before the '\0'
+int length(const char *s)
+{
+    int n;
+
+    n = 0;
+    while (*s != '\0')
+    {
+        n++;
+        s++;
+    }
+    return n;
+}`) }],
+      modelNote: "Written for this page.",
+      checks: [
+        { t: "The loop runs while `*s != '\\0'`: it stops at the zero, not at a fixed number.", th: "`char s[10] = \"code\";` has `strlen` 10 and a size of about 80 bytes", a: "`strlen` counts the characters before `'\\0'`, so it is 4. `sizeof(s)` is the declared size, 10 bytes, because a `char` is 1 byte." },
+        { t: "`s++` is its own statement inside the loop.", a: "Walk: `while (*p != '\\0') { …; p++; }`, the move as its own statement." },
+        { t: "The count leaves out the `'\\0'`: for `\"code\"` it returns 4.", a: "`strlen(s)` is 3: it doesn't count the `'\\0'`." },
+        { t: "Pointer notation only: `*s` and `s++`, no `[ ]`, no `<cstring>`.", a: "No `<string>`, no `<cctype>`; `<cstring>` only where the question allows it." },
+        { t: "One `return n;` after the loop.", a: "Locals at the top, one `return` of the right type." }
+      ],
+      retest: "Write `int length(const char *s)` again from a blank page, with a pointer. For `\"code\"` it must give 4."
+    },
+    {
+      id: 2, name: 'sumArray', title: 'a recursive total of an array', source: 'Exercise sheet 22(d) · type 21', kind: 'sheet',
+      task: ["Write a recursive `int sumArray(int a[], int size)` that returns the total of the first `size` elements. For `{4, -2, 9, 1, 3}` it returns 15."],
+      hints: [
+        "The total of `size` numbers is the last number plus the total of the `size - 1` numbers before it. With no numbers, the total is 0.",
+        "Base case first: `if (size == 0)` and it returns 0.",
+        { code: L(String.raw`
+int sumArray(int a[], int size)
+{
+    if (________)
+        return ____;
+    else
+        return a[____] + sumArray(a, ____);
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// the total of the first size elements of a
+int sumArray(int a[], int size)
+{
+    if (size == 0)                      // base case: no elements
+        return 0;
+    else                                // recursive step: last element + the rest
+        return a[size - 1] + sumArray(a, size - 1);
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "The base case comes first and it returns: `if (size == 0) return 0;`.", a: "Factorial and `countChar(word + 1, ch)`: base case first, then the recursive step." },
+        { t: "The call shrinks the size: `sumArray(a, size - 1)`.", a: "`countChar(word, ch)` (no `+ 1`) calls itself on the same word forever." },
+        { t: "It adds the last element, `a[size - 1]`, not `a[size]`.", a: "An array: pass the size and shrink it: `a[size - 1] + sumArray(a, size - 1)`, base `size == 0`." },
+        { t: "No loop anywhere.", a: "A recursive function: `if` the base case `return …; else return …` the smaller call. No loop." },
+        { t: "The smallest sizes were tried by hand: size 0 gives 0.", a: "Test by hand on the smallest two values." }
+      ],
+      retest: "Write `sumArray` again from a blank page. `{4, -2, 9, 1, 3}` must give 15, and size 0 must give 0."
+    },
+    {
+      id: 3, name: 'swap', title: 'swap two ints through pointers, and the call', source: 'Drill · L6 slide 40 · type 13', kind: 'notes',
+      task: ["Write `void swap(int *a, int *b)`. It swaps the two `int`s that `a` and `b` point at. Then write the call from `main` for `int x = 3, y = 8;`."],
+      hints: [
+        "Two addresses come in. Park one value in a local box, copy the second value over the first, then put the parked value into the second.",
+        "`int temp;` then `temp = *a;`. The call is `swap(&x, &y);`.",
+        { code: L(String.raw`
+void swap(int *a, int *b)
+{
+    int temp;
+
+    temp = ____;
+    ____ = ____;
+    ____ = temp;
+}
+// in main:  swap(____, ____);`) }
+      ],
+      model: [
+        { code: L(String.raw`
+// swaps the two ints that a and b point at
+void swap(int *a, int *b)
+{
+    int temp;
+
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}`) },
+        { label: 'In main:', code: L(String.raw`
+int x = 3, y = 8;
+
+swap(&x, &y);
+cout << x << " " << y << endl;      // 8 3`) }
+      ],
+      modelNote: "Written for this page in the shape of the swap on Lecture 6, slide 40.",
+      checks: [
+        { t: "The parameters are `int *a, int *b` and the function uses `*a` and `*b`.", a: "With pointers, the call passes `&x` and the function uses `*a` (slide 40)." },
+        { t: "It writes through the pointers. It does not assign to `a` and `b` themselves.", a: "`p = q` moves the arrow. `*p = *q` copies the value at the end of one arrow into the other." },
+        { t: "The first value is saved in a local first: `temp = *a;`.", a: "The swap is slide 40's, run only when the first is bigger." },
+        { t: "The call passes addresses: `swap(&x, &y);`, not `swap(x, y);`.", a: "`sort2(x, y);` doesn't compile: the function wants two addresses, and `x` and `y` are `int`s." }
+      ],
+      retest: "Write `swap(int *a, int *b)` and its call again from a blank page. With `x = 3, y = 8` it must print 8 3."
+    },
+    {
+      id: 4, name: 'reverseCopy', title: 'copy a C-string backwards', source: 'Mock Q6(c) · type 10', kind: 'mock',
+      task: ["By hand (no `<cstring>`), write `void reverseCopy(char src[], char dest[])`. It puts the letters of `src` into `dest` in reverse order, so `\"exam day\"` gives `\"yad maxe\"`. At the end `dest` must be a proper C-string. `src` doesn't change, and `dest` is big enough."],
+      hints: [
+        "Three jobs, in order: find how long `src` is, copy its letters in from the back, close `dest`.",
+        "`int len = 0, i;` then walk `len` up while `src[len] != '\\0'`.",
+        { code: L(String.raw`
+void reverseCopy(char src[], char dest[])
+{
+    int len = 0, i;
+    while (____________)
+        len++;
+    for (i = 0; i < len; i++)
+        dest[i] = src[____________];
+    dest[____] = '\0';
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+void reverseCopy(char src[], char dest[])
+{
+    int len = 0, i;
+    while (src[len] != '\0')
+        len++;
+    for (i = 0; i < len; i++)
+        dest[i] = src[len - 1 - i];
+    dest[len] = '\0';
+}`) }],
+      modelNote: "The answer key, word for word. Plate 9 draws it.",
+      checks: [
+        { t: "It finds the length first, walking to the `'\\0'`.", a: "First find the length: walk to the `'\\0'`." },
+        { t: "It copies `dest[i] = src[len - 1 - i];` for `i` from 0 up to `len - 1`.", a: "`src[len - i]` starts on the `'\\0'`, so `dest` comes out empty: lose the index marks." },
+        { t: "It closes `dest` with `dest[len] = '\\0';` after the loop.", a: "without the closing `'\\0'`, `cout` runs on into whatever is in memory." },
+        { t: "It only reads `src` and only writes into `dest`.", a: "`src` doesn't change, and `dest` is big enough." },
+        { t: "It is done by hand, with no `<cstring>`.", a: "No `<string>`, no `<cctype>`; `<cstring>` only where the question allows it." }
+      ],
+      retest: "Write `reverseCopy` again from a blank page. `\"exam day\"` must give `\"yad maxe\"`, and an empty string must give an empty string."
+    },
+    {
+      id: 5, name: 'Append', title: 'add one string to the end of another', source: 'Mock Q7(c) · type 13', kind: 'mock',
+      task: ["This `Append` should add `s2` to the end of `s`."],
+      extra: "Write it from a blank page, with the header `void Append(char *s, char *s2)`. With `char a[10] = \"sun\";` and `char b[] = \"set\";`, the call `Append(a, b); cout << a;` must print `sunset`.",
+      hints: [
+        "Two pointers. Walk `s` to the end of its string, then copy `s2` across one letter at a time, then close the result.",
+        "`while (*s != '\\0')` and `s++;` moves `s` to the end of the first string.",
+        { code: L(String.raw`
+void Append(char *s, char *s2)
+{
+    while (____________)
+        s++;
+    while (____________)
+    {
+        *s = ____;
+        ____;
+        ____;
+    }
+    *s = '\0';
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+void Append(char *s, char *s2)
+{
+    while (*s != '\0')
+        s++;
+    while (*s2 != '\0')
+    {
+        *s = *s2;
+        s++;
+        s2++;
+    }
+    *s = '\0';
+}`) }],
+      modelNote: "The function printed in the mock paper, with the one line the key adds: `s++;` after `*s = *s2;`.",
+      checks: [
+        { t: "The first loop walks `s` to the `'\\0'` of the first string.", a: "The first loop moves `s` to the `'\\0'` after `sun`, at `a[3]`." },
+        { t: "In the copy loop it reads from `s2` and writes at `s`: `*s = *s2;`.", a: "`s2` is where you read and `s` is where you write." },
+        { t: "`s++` is inside the copy loop.", th: "unclear why both `s` and `s2` move in the copy loop", a: "Only `s2++`: every character lands on the same spot and the final `'\\0'` writes over it, so \"Hi\" + \"yo\" stays \"Hi\"." },
+        { t: "`s2++` is inside the copy loop.", a: "Only `s++`: `*s2` stays `'y'` and never reaches `'\\0'`, so the loop never ends and writes past the array." },
+        { t: "It ends with `*s = '\\0';` after the copy loop.", a: "End with `*w = '\\0';`." }
+      ],
+      retest: "In `Append`, what does \"ab\" + \"cd\" give if the copy loop keeps `s2++` but forgets `s++`? Then write `Append` again from a blank page."
+    },
+    {
+      id: 6, name: 'countDigits', title: 'recursion on a C-string', source: 'Mock Q9(c) · type 21', kind: 'mock',
+      task: ["Write a recursive function `int countDigits(char s[])` that returns how many characters of `s` are digits, `'0'` to `'9'`. No loops. `countDigits(\"R2-D2 1977\")` returns 6, and an empty string gives 0."],
+      hints: [
+        "Look at the first character. Nothing left: 0. A digit: 1 plus the count for the rest. Anything else: just the count for the rest.",
+        "Base case: `if (s[0] == '\\0') return 0;`",
+        { code: L(String.raw`
+int countDigits(char s[])
+{
+    if (________)
+        return ____;
+    else if (________________)
+        return ____ + countDigits(____);
+    else
+        return countDigits(____);
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// how many characters of s are digits
+int countDigits(char s[])
+{
+    if (s[0] == '\0')                       // base case: nothing left
+        return 0;
+    else if (s[0] >= '0' && s[0] <= '9')    // a digit: count it, then the rest
+        return 1 + countDigits(s + 1);
+    else                                    // not a digit: just the rest
+        return countDigits(s + 1);
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "The base case is the empty string, `s[0] == '\\0'`, and it returns 0.", a: "Base case: the string is empty, `word[0] == '\\0'`: return 0 (or -1 for \"not found\")." },
+        { t: "It looks at the first character only: `s[0]`.", a: "Look at the first character only: `word[0]`." },
+        { t: "Both recursive calls go on `s + 1`.", a: "`countDigits(s)` instead of `s + 1` never gets closer to the `'\\0'` and never stops." },
+        { t: "A digit adds 1 to the count for the rest. Any other character adds nothing.", a: "MODEL: return 1 + countDigits(s + 1);" },
+        { t: "No loop: only `if` and `else` with a call.", a: "A recursive function: `if` the base case `return …; else return …` the smaller call. No loop." }
+      ],
+      retest: "Write `countDigits` again from a blank page. `\"R2-D2 1977\"` must give 6, `\"\"` must give 0 and `\"no digits\"` must give 0."
+    },
+    {
+      id: 7, name: 'rowOfMax', title: 'a 2D array: the row with the biggest total', source: 'Exercise sheet 8(a) · type 8', kind: 'sheet',
+      task: ["With `const int COLS = 3;` declared globally, write `int rowOfMax(int m[][COLS], int rows)`. It returns the index of the row with the largest total (the first one if two are equal). For `{{2, 7, 1}, {4, 4, 4}, {9, 0, 0}}` the totals are 10, 12 and 9, so it returns 1."],
+      hints: [
+        "Add up each row on its own. Remember which row has the biggest total so far, and what that total was.",
+        "`best = 0; bestRow = 0;` then `for (i = 0; i < rows; i++)`, and `total = 0;` is the first line inside it.",
+        { code: L(String.raw`
+const int COLS = 3;
+
+int rowOfMax(int m[][COLS], int rows)
+{
+    int i, j, total, best, bestRow;
+
+    best = 0;
+    bestRow = 0;
+    for (i = 0; i < rows; i++)
+    {
+        ____________;
+        for (j = 0; j < COLS; j++)
+            total = ____________;
+        if (____________)
+        {
+            best = total;
+            bestRow = i;
+        }
+    }
+    return ____;
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+const int COLS = 3;
+
+// index of the row with the largest total (the first one on a tie)
+int rowOfMax(int m[][COLS], int rows)
+{
+    int i, j, total, best, bestRow;
+
+    best = 0;
+    bestRow = 0;
+    for (i = 0; i < rows; i++)
+    {
+        total = 0;                     // reset for each row
+        for (j = 0; j < COLS; j++)
+            total = total + m[i][j];
+        if (i == 0 || total > best)    // > keeps the first row on a tie
+        {
+            best = total;
+            bestRow = i;
+        }
+    }
+    return bestRow;
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "The header carries the column size: `int m[][COLS], int rows`.", a: "The column size is required; the row count is passed in." },
+        { t: "`total = 0;` sits inside the outer loop, before the inner one.", a: "A reset before the outer loop runs once in total, and the sum carries on across rows." },
+        { t: "The loops run `i < rows` and `j < COLS`, never `<=`.", a: "Loops run `i = 0; i < size`. Never `<= size`." },
+        { t: "It replaces the best row only when the new total is bigger, so a tie keeps the first row.", a: "MODEL: if (i == 0 || total > best)" },
+        { t: "It returns the row index, not the total.", a: "MODEL: return bestRow;" }
+      ],
+      retest: "Write `rowOfMax` again from a blank page. `{{2, 7, 1}, {4, 4, 4}, {9, 0, 0}}` must give 1."
+    },
+    {
+      id: 8, name: 'Player', title: 'a struct by value and by reference', source: 'Exercise sheet 17(b) · type 17', kind: 'sheet',
+      task: [
+        "With `const int GAMES = 4;` declared globally:",
+        { code: L(String.raw`
+struct Player
+{
+    char name[20];
+    int points[GAMES];
+    double average;
+};`) },
+        "Write `double computeAverage(Player p)`, which returns the average of the points, and `void bonus(Player &p, int extra)`, which adds `extra` to the points of every game. Then write the `main` lines that store the average in `p`, give a bonus of 3, and store the new average. For Anna with 12, 20, 7 and 15 the averages are 13.5 and 16.5."
+      ],
+      hints: [
+        "`computeAverage` adds the four points and divides by `GAMES` as a decimal. `bonus` adds `extra` to each of the four points, and it has to change the caller's `Player`.",
+        "The header of the second: `void bonus(Player &p, int extra)`.",
+        { code: L(String.raw`
+double computeAverage(Player p)
+{
+    int i, total;
+
+    total = 0;
+    for (i = 0; i < ____; i++)
+        total = total + ____;
+    return ____________;
+}
+
+void bonus(Player ____, int extra)
+{
+    int i;
+
+    for (i = 0; i < GAMES; i++)
+        ____ = ____ + extra;
+}`) }
+      ],
+      model: [
+        { code: L(String.raw`
+// the average of the player's points
+double computeAverage(Player p)
+{
+    int i, total;
+
+    total = 0;
+    for (i = 0; i < GAMES; i++)
+        total = total + p.points[i];
+    return (double) total / GAMES;
+}
+
+// adds extra to the points of every game
+void bonus(Player &p, int extra)
+{
+    int i;
+
+    for (i = 0; i < GAMES; i++)
+        p.points[i] = p.points[i] + extra;
+}`) },
+        { label: 'In main:', code: L(String.raw`
+p.average = computeAverage(p);   // the function returns it, main stores it
+bonus(p, 3);
+p.average = computeAverage(p);`) }
+      ],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "`bonus` takes `Player &p`: the `&` is there.", a: "Without the `&`, `bonus` would add 3 to a copy and the average would stay 13.5." },
+        { t: "`computeAverage` takes the struct by value and only returns the number.", a: "a by-value function that sets `s.average = …` changes only its copy: the caller's `average` stays what it was." },
+        { t: "The division is done on a `double`: `(double) total / GAMES`.", a: "`(double) total / count` turns 17 into 17.0 first: 17.0 / 4 = 4.25." },
+        { t: "`main` stores the result in `p.average`, before and after `bonus(p, 3);`.", a: "`main` stores it: `st.average = computeAverage(st);`." },
+        { t: "`bonus` adds `extra` to every `p.points[i]`, for `i < GAMES`.", a: "MODEL: p.points[i] = p.points[i] + extra;" }
+      ],
+      retest: "Write both functions and the `main` lines again from a blank page. Anna's 12, 20, 7 and 15 must give 13.5, and 16.5 after the bonus."
+    },
+    {
+      id: 9, name: 'findStudent', title: 'search an array of structs', source: 'Mock Q8(c) · type 16', kind: 'mock',
+      task: [
+        "`<cstring>` is included, and",
+        { code: L(String.raw`
+struct Student
+{
+    char id[8];
+    char surname[20];
+    double average;
+};`) },
+        "Write `int findStudent(Student list[], int size, char key[])`. It returns the index of the student whose `id` is `key`, or `-1` if there is none. For the ids `U1043`, `U2210`, `U3307`, the key `U2210` gives 1 and `U9999` gives -1."
+      ],
+      hints: [
+        "Look at each student in turn. The first one whose id matches `key`, return that index. Only after every student has failed, return -1.",
+        "`for (i = 0; i < size; i++)` and the test is `strcmp(list[i].id, key) == 0`.",
+        { code: L(String.raw`
+int findStudent(Student list[], int size, char key[])
+{
+    int i;
+
+    for (i = 0; i < ____; i++)
+        if (____________________)
+            return ____;
+    return ____;
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// the index of the student whose id is key, or -1 if there is none
+int findStudent(Student list[], int size, char key[])
+{
+    int i;
+
+    for (i = 0; i < size; i++)
+        if (strcmp(list[i].id, key) == 0)
+            return i;
+    return -1;              // only once every student has been checked
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "It compares with `strcmp(list[i].id, key) == 0`, not with `==`.", th: "not sure why `if (c[i].id == key)` is wrong", a: "`list[i].id == key` compares two addresses and is never true: no marks for the test." },
+        { t: "`return i;` is inside the loop, on the match.", a: "Search: `if (list[i].year == y) return i;` inside the loop, `return -1;` after it." },
+        { t: "`return -1;` is after the loop, not in an `else`.", th: "`for (...) if (m[i].year == y) return i; else return -1;` finds 2001 in years 1968, 2001, 2009 and returns 1", a: "`return` ends the whole function. On `i = 0` the year doesn't match, so the `else` returns -1 at once and the loop never sees element 1." },
+        { t: "The index goes on the array and the dot after it: `list[i].id`.", a: "The index goes on the array, the dot after it." },
+        { t: "The loop runs `i < size`.", a: "Loops run `i = 0; i < size`. Never `<= size`." }
+      ],
+      retest: "Write `findStudent` again from a blank page. For `U1043`, `U2210`, `U3307` the keys `U2210`, `U9999`, `U1043` and `U3307` must give 1, -1, 0 and 2."
+    },
+    {
+      id: 10, name: 'evensOnly', title: 'new, a returned array, and delete', source: 'Exercise sheet 14(a) · type 14', kind: 'sheet',
+      task: ["Write `int *evensOnly(int *list, int size, int &count)`. It returns a new array holding only the even elements of `list`, in order, and puts how many there are in `count`. For `{3, 8, 6, 1, 4}` it returns `{8, 6, 4}` with `count` 3. Then write the `main` that calls it, prints the result and gives the memory back."],
+      hints: [
+        "Walk the list twice. The first time, count the evens, so `new` knows the size. The second time, copy them into the new array. Return it.",
+        "`count = 0;` then count the even ones with `% 2 == 0`.",
+        { code: L(String.raw`
+int *evensOnly(int *list, int size, int &count)
+{
+    int i, j;
+    int *result;
+
+    count = 0;
+    for (i = 0; i < size; i++)
+        if (____________)
+            count++;
+    result = new int [____];
+    j = 0;
+    for (i = 0; i < size; i++)
+        if (____________)
+        {
+            *(result + j) = ____________;
+            j++;
+        }
+    return ____;
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// a new array of the even elements; how many goes into count
+int *evensOnly(int *list, int size, int &count)
+{
+    int i, j;
+    int *result;
+
+    count = 0;
+    for (i = 0; i < size; i++)            // first pass: how many evens
+        if (*(list + i) % 2 == 0)
+            count++;
+    result = new int [count];
+    j = 0;
+    for (i = 0; i < size; i++)            // second pass: copy them
+        if (*(list + i) % 2 == 0)
+        {
+            *(result + j) = *(list + i);
+            j++;
+        }
+    return result;
+}
+
+int main()
+{
+    int list[5] = {3, 8, 6, 1, 4};
+    int count, i;
+    int *evens;
+
+    evens = evensOnly(list, 5, count);
+    for (i = 0; i < count; i++)
+        cout << *(evens + i) << " ";
+    cout << endl;
+    delete [] evens;                      // give the memory back
+    return 0;
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "It counts first, so `new` gets the right size: `result = new int [count];`.", a: "Count first, so `new` gets the right size; then copy." },
+        { t: "It returns `result`, the `new` array, never a local array.", a: "returning a local array (`int result[6]`) returns the address of memory that is gone." },
+        { t: "`count` is a reference parameter and is set to the number of evens.", a: "Yes/no as `int` 1 or 0; a second result through `int &` or a pointer parameter." },
+        { t: "A second index `j` moves only after a copy.", a: "Copy when the letter is not `ch`; always move the read pointer; move the write pointer only after a copy." },
+        { t: "`main` gives the memory back with `delete [] evens;`.", a: "`new int` pairs with `delete p`; `new int [n]` pairs with `delete [] p`." }
+      ],
+      retest: "Write `evensOnly` and its `main` again from a blank page. `{3, 8, 6, 1, 4}` must print 8 6 4."
+    },
+    {
+      id: 11, name: 'isSorted', title: 'is a 1D array in order', source: 'Exercise sheet 6(b) · type 6', kind: 'sheet',
+      task: ["Write `int isSorted(int list[], int size)`. It returns 1 if every element is less than or equal to the next one, and 0 otherwise: `{1, 3, 3, 7}` gives 1 and `{2, 5, 4}` gives 0."],
+      hints: [
+        "Compare each number with the one after it. The first time one is bigger than its next, the answer is 0. If you get through them all, the answer is 1.",
+        "Loop `i` from 0 to `size - 2`, comparing `list[i]` with `list[i + 1]`.",
+        { code: L(String.raw`
+int isSorted(int list[], int size)
+{
+    int i;
+    for (i = 0; i < ________; i++)
+        if (____________)
+            return ____;
+    return ____;
+}`) }
+      ],
+      model: [{ code: L(String.raw`
+// 1 if every element is <= the next one, 0 otherwise
+int isSorted(int list[], int size)
+{
+    int i;
+    for (i = 0; i < size - 1; i++)
+        if (list[i] > list[i + 1])
+            return 0;
+    return 1;
+}`) }],
+      modelNote: "The answer key, word for word.",
+      checks: [
+        { t: "The loop stops at `size - 1`, so `list[i + 1]` is never past the end.", a: "Compare each element with the next one, so the loop stops at `size - 1`: `list[i + 1]` with `i = size - 1` would be past the end." },
+        { t: "`return 0;` comes at the first pair that is out of order.", a: "Compare: one loop, `return 0` at the first difference, `return 1` after the loop." },
+        { t: "`return 1;` is after the loop, not inside it.", a: "`else return -1;` inside the loop returns at the first element that doesn't match." },
+        { t: "Equal neighbours are allowed: the test is `>`, not `>=`.", a: "It returns 1 if every element is less than or equal to the next one, and 0 otherwise: `{1, 3, 3, 7}` gives 1 and `{2, 5, 4}` gives 0." }
+      ],
+      retest: "Write `isSorted` again from a blank page. `{1, 3, 3, 7}` must give 1 and `{2, 5, 4}` must give 0."
+    }
+  ];
+
+  // one entry per box he left unticked, in the shape of confusions.md. The page only builds the text: he pastes it.
+  function slipText(p, unticked, date) {
+    return unticked.map(function (i) {
+      var c = p.checks[i];
+      var act = c.a.indexOf('MODEL:') === 0 ? 'In the model answer: `' + c.a.slice(6).trim() + '`' : c.a;
+      return '## ' + date + ' · Write it, ' + p.name + ' (' + p.source + ')\n' +
+        '- **Thought:** ' + (c.th || 'my paper did not have this: ' + c.t.charAt(0).toLowerCase() + c.t.slice(1)) + '\n' +
+        '- **Actually:** ' + act + '\n' +
+        '- **Re-test:** ' + p.retest + '\n' +
+        '- **Re-tested:**';
+    }).slice(0, 3).join('\n\n');
+  }
+  function summary(res) {
+    var done = 0, sum = 0, hints = 0, todo = [];
+    PROMPTS.forEach(function (p) {
+      var r = res && res[p.id];
+      if (r && typeof r.ticks === 'number' && r.of > 0) { done++; sum += r.ticks / r.of; hints += (typeof r.hints === 'number' ? r.hints : 0); }
+      else todo.push(p.name);
+    });
+    return { done: done, total: PROMPTS.length, avg: done ? Math.round(100 * sum / done) : null, hints: hints, todo: todo };
+  }
+
+  window.__write = { PROMPTS: PROMPTS, slipText: slipText, summary: summary, WRITE_SECS: WRITE_SECS };
+  window.__plate = { PROGRAMS: PROGRAMS, SLIPS: SLIPS, ZERO: ZERO, stateAt: stateAt, tasksFor: tasksFor, checkTask: checkTask, isVisible: isVisible, cellById: cellById };
+  if (typeof document === 'undefined' || !document.getElementById('tabs')) return;
+
+  /* ---------- the app ---------- */
+  var cur = 0, pos = -1, mode = 'predict', prev = null;
+  var answers = {}, revealed = {}, tstate = {};
+  PROGRAMS.forEach(function (p) { answers[p.id] = {}; revealed[p.id] = {}; tstate[p.id] = {}; });
+
+  var elTabs = document.getElementById('tabs'), elHead = document.getElementById('stagehead'),
+      elScore = document.getElementById('score'), elCode = document.getElementById('code'),
+      elNote = document.getElementById('note'), elInner = document.getElementById('inner'),
+      elBack = document.getElementById('back'), elNext = document.getElementById('next'),
+      elReset = document.getElementById('reset'), elModes = [].slice.call(document.querySelectorAll('.mode'));
+
+  var elRib = document.getElementById('rib');
+  function prog() { return PROGRAMS[cur]; }
+  function effMode(p) { return mode === 'turn' && !p.turn ? 'predict' : mode; }
+  function ts(p, i) { return tstate[p.id][i] || (tstate[p.id][i] = { i: 0, tries: 0, last: null, res: [] }); }
+  function isRevealed(p, i) {
+    var m = effMode(p);
+    if (m === 'watch') return true;
+    if (m === 'turn' && tasksFor(p, i).length) return !!revealed[p.id][i];
+    return !p.steps[i].ask || !!revealed[p.id][i];
+  }
+  function tally(p) {
+    var asked = 0, right = 0;
+    Object.keys(answers[p.id]).forEach(function (i) {
+      var a = answers[p.id][i];
+      if (a >= 0) { asked++; if (a === p.steps[i].ask.ok) right++; }
+    });
+    Object.keys(tstate[p.id]).forEach(function (i) {
+      tstate[p.id][i].res.forEach(function (r) { asked++; if (r === 'right') right++; });
+    });
+    return { asked: asked, right: right };
+  }
+
+  function rich(parent, text) {
+    text.split('`').forEach(function (part, i) {
+      if (!part) return;
+      parent.appendChild(i % 2 ? mk('code', null, part) : document.createTextNode(part));
+    });
+    return parent;
+  }
+  function slipCard(id) {
+    var s = SLIPS[id], d = mk('div', 'slip');
+    d.appendChild(mk('div', 'kicker', 'A named slip'));
+    d.appendChild(rich(mk('div', 'sn'), s.name));
+    var a = mk('p');
+    a.appendChild(mk('b', null, 'Actually: '));
+    rich(a, s.actually);
+    d.appendChild(a);
+    d.appendChild(mk('div', 'src', s.src));
+    return d;
+  }
+
+  function buildTabs() {
+    elTabs.textContent = '';
+    PROGRAMS.forEach(function (p, i) {
+      var b = mk('button', 'tab');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === cur));
+      b.appendChild(mk('span', 'n', 'Plate ' + p.id));
+      b.appendChild(mk('span', 't', p.title));
+      if (p.flag) b.appendChild(mk('span', 'flag', p.flag));
+      b.addEventListener('click', function () { select(i); });
+      elTabs.appendChild(b);
+    });
+  }
+
+  function select(i) {
+    cur = i; pos = -1; prev = null;
+    var id = prog().id;
+    answers[id] = {}; revealed[id] = {}; tstate[id] = {};
+    try { location.hash = 'plate-' + id; } catch (e) {}
+    buildTabs();
+    render();
+  }
+
+  // Your turn: the answer arrives as a cell id (tap) or typed text
+  function submit(got) {
+    var p = prog(), s = ts(p, pos), tasks = tasksFor(p, pos), t = tasks[s.i];
+    if (!t) return;
+    var r = checkTask(p, t, got);
+    if (r.ok) { s.res.push(s.tries ? 'retry' : 'right'); moveOn(p, s, tasks); }
+    else { s.tries++; s.last = { got: got, slip: r.slip }; }
+    render();
+  }
+  function showMe() {
+    var p = prog(), s = ts(p, pos), tasks = tasksFor(p, pos);
+    s.res.push('shown');
+    moveOn(p, s, tasks);
+    render();
+  }
+  function moveOn(p, s, tasks) {
+    s.i++; s.tries = 0; s.last = null;
+    if (s.i >= tasks.length) revealed[p.id][pos] = true;
+  }
+
+  // the reading ribbon: how the line just run (or about to run) evaluates, step by step. Its results stay hidden until he has answered.
+  function renderRib(p, step, rev) {
+    elRib.textContent = '';
+    elRib.appendChild(mk('h3', null, 'How the line reads'));
+    if (!step) { elRib.appendChild(mk('p', 'none', 'Press Start. Each line is then broken into the small steps it takes.')); return; }
+    elRib.appendChild(mk('div', 'rl', [].concat(step.line).map(function (i) { return p.code[i].trim(); }).join('   ')));
+    if (!step.eval || !step.eval.length) { elRib.appendChild(mk('p', 'none', 'This line only makes boxes. Nothing is read or followed.')); return; }
+    var hidden = !rev, ol = mk('ol');
+    step.eval.forEach(function (e) {
+      var li = mk('li', e.fin ? 'fin' : ''), s = mk(hidden ? 'div' : 'button', 'rs' + (hidden ? ' hid' : ''));
+      s.appendChild(mk('span', 'x', e.x));
+      s.appendChild(mk('span', 'r', hidden ? '?' : e.r));
+      s.appendChild(mk('span', 'w', hidden ? 'Answer first.' : e.w));
+      if (!hidden) {
+        s.type = 'button';
+        s.setAttribute('aria-pressed', 'false');
+        s.addEventListener('click', function () {
+          var on = s.getAttribute('aria-pressed') !== 'true';
+          [].forEach.call(elRib.querySelectorAll('.rs.on'), function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+          [].forEach.call(elInner.querySelectorAll('.foc'), function (x) { x.classList.remove('foc'); });
+          if (!on) return;
+          s.classList.add('on'); s.setAttribute('aria-pressed', 'true');
+          e.ids.forEach(function (id) { var c = elInner.querySelector('[data-id="' + id + '"]'); if (c) c.classList.add('foc'); });
+        });
+      }
+      li.appendChild(s);
+      ol.appendChild(li);
+    });
+    elRib.appendChild(ol);
+  }
+
+  function render() {
+    var p = prog(), em = effMode(p);
+    var step = pos >= 0 ? p.steps[pos] : null;
+    var rev = step ? isRevealed(p, pos) : true;
+    var k = pos < 0 ? 0 : (rev ? pos + 1 : pos);
+    var st = stateAt(p, k);
+    var tasks = step && em === 'turn' ? tasksFor(p, pos) : [];
+    var tst = tasks.length ? ts(p, pos) : null;
+    var active = (step && !rev && tasks.length) ? tasks[tst.i] : null;
+    var hi = new Set(), ghosts = [];
+    if (step && rev) { (step.hi || []).forEach(function (h) { hi.add(h); }); ghosts = step.ghost || []; }
+
+    elModes.forEach(function (b) {
+      var m = b.dataset.mode;
+      b.setAttribute('aria-pressed', String(m === em));
+      if (m === 'turn') {
+        b.disabled = !p.turn;
+        b.title = p.turn ? '' : 'Your turn is on plates 2, 3, 4, 5, 8 and 9';
+      }
+    });
+
+    elHead.textContent = 'Plate ' + p.id + ' · ' + p.title;
+    var t = tally(p);
+    elScore.textContent = t.asked ? 'Right the first time: ' + t.right + ' of ' + t.asked : '';
+
+    // code
+    elCode.textContent = '';
+    var on = step ? [].concat(step.line) : [];
+    p.code.forEach(function (ln, i) { elCode.appendChild(mk('span', 'ln' + (on.indexOf(i) >= 0 ? ' on' : ''), ln)); });
+
+    // note
+    elNote.textContent = '';
+    if (!step) {
+      elNote.appendChild(mk('div', 'kicker', 'Before you start'));
+      elNote.appendChild(mk('p', null, p.intro));
+      if (em === 'turn') elNote.appendChild(mk('p', null, 'Your turn: after each line you tap the box an arrow now points at, or type the value that changed. The page checks you, and names the slip if you miss.'));
+      elNote.appendChild(mk('p', 'say', 'Press Start to run the first line.'));
+    } else {
+      var phase = rev ? ' · line ran' : (active ? ' · your turn, line about to run' : ' · line about to run');
+      elNote.appendChild(mk('div', 'kicker', 'Step ' + (pos + 1) + ' of ' + p.steps.length + phase));
+      if (active) {
+        elNote.appendChild(mk('div', 'kicker', 'Question ' + (tst.i + 1) + ' of ' + tasks.length));
+        elNote.appendChild(mk('p', 'ask-q', promptOf(p, active)));
+        if (active.kind === 'tap') elNote.appendChild(mk('p', 'say', 'Tap a box on the plate.'));
+        else {
+          var form = mk('form', 'entry'), inp = mk('input');
+          inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.setAttribute('autocapitalize', 'off');
+          inp.setAttribute('aria-label', 'Your answer');
+          var isChar = !!active.cell && cellById(p, active.cell).kind === 'char';
+          inp.setAttribute('inputmode', (active.kind === 'out' || isChar) ? 'text' : 'numeric');
+          if (tst.last) inp.value = tst.last.got;
+          var go = mk('button', 'btn go', 'Check');
+          go.type = 'submit';
+          form.appendChild(inp); form.appendChild(go);
+          form.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim() !== '') submit(inp.value); });
+          elNote.appendChild(form);
+          if (tst.last) setTimeout(function () { inp.focus(); }, 0);
+        }
+        if (tst.last) {
+          elNote.appendChild(mk('span', 'chip no', '✗ Not quite'));
+          if (tst.last.slip) elNote.appendChild(slipCard(tst.last.slip));
+          else elNote.appendChild(mk('p', null, 'Look at the plate again and try once more.'));
+        }
+        var sh = mk('button', 'link', 'Show me the answer');
+        sh.type = 'button';
+        sh.addEventListener('click', showMe);
+        elNote.appendChild(sh);
+      } else if (!rev) {
+        elNote.appendChild(mk('p', null, step.ask.q));
+        var opts = mk('div', 'opts');
+        step.ask.opts.forEach(function (o, i) {
+          var b = mk('button', 'opt', o);
+          b.type = 'button';
+          b.addEventListener('click', function () { answers[p.id][pos] = i; revealed[p.id][pos] = true; render(); });
+          opts.appendChild(b);
+        });
+        elNote.appendChild(opts);
+        var sk = mk('button', 'link', 'Just show me');
+        sk.type = 'button';
+        sk.addEventListener('click', function () { answers[p.id][pos] = -1; revealed[p.id][pos] = true; render(); });
+        elNote.appendChild(sk);
+      } else {
+        var a = answers[p.id][pos];
+        if (tasks.length && tst.res.length) {
+          var clean = tst.res.every(function (r) { return r === 'right'; });
+          elNote.appendChild(mk('span', 'chip ' + (clean ? 'yes' : 'no'), clean ? '✓ Right the first time' : '✗ Needed another go'));
+          if (tst.res.indexOf('shown') >= 0) elNote.appendChild(mk('p', null, 'You asked to be shown: ' + tasks.map(function (x, j) { return tst.res[j] === 'shown' ? answerText(p, x) : null; }).filter(Boolean).join(', ') + '.'));
+        } else if (step.ask && em !== 'watch' && a !== undefined && a >= 0) {
+          var ok = a === step.ask.ok;
+          elNote.appendChild(mk('span', 'chip ' + (ok ? 'yes' : 'no'), ok ? '✓ Right' : '✗ Not quite'));
+          if (!ok) {
+            elNote.appendChild(mk('p', null, 'The answer is ' + step.ask.opts[step.ask.ok] + '.'));
+            var sid = step.ask.slips && step.ask.slips[a];
+            if (sid) elNote.appendChild(slipCard(sid));
+          }
+        }
+        if (step.say) elNote.appendChild(mk('p', 'say', '“' + step.say + '”'));
+        elNote.appendChild(mk('p', null, step.note));
+      }
+    }
+    var out = mk('div', 'out');
+    out.appendChild(document.createTextNode('Printed so far: '));
+    if (!st.outs.length) out.appendChild(mk('b', 'ol', 'nothing'));
+    st.outs.forEach(function (o) { out.appendChild(mk('b', 'ol', o)); });
+    elNote.appendChild(out);
+
+    // plate
+    var view = { st: st.st, hi: hi, ghosts: ghosts };
+    if (active && active.kind === 'tap') { view.tap = function (id) { submit(id); }; if (tst.last) view.wrong = tst.last.got; }
+    prev = renderPlate(elInner, p, view, prev, true);
+    renderRib(p, step, rev);
+
+    // controls
+    elBack.disabled = pos < 0;
+    var last = pos === p.steps.length - 1;
+    if (pos >= 0 && !rev) { elNext.textContent = 'Answer to continue'; elNext.disabled = true; }
+    else if (last) {
+      if (cur < PROGRAMS.length - 1) { elNext.textContent = 'Next plate'; elNext.disabled = false; }
+      else { elNext.textContent = 'End of the plates'; elNext.disabled = true; }
+    } else { elNext.textContent = pos < 0 ? 'Start' : 'Next'; elNext.disabled = false; }
+  }
+
+  elNext.addEventListener('click', function () {
+    var p = prog();
+    if (pos === p.steps.length - 1) { if (cur < PROGRAMS.length - 1) select(cur + 1); return; }
+    pos++; render();
+  });
+  elBack.addEventListener('click', function () { if (pos >= 0) { pos--; render(); } });
+  elReset.addEventListener('click', function () { select(cur); });
+  elModes.forEach(function (b) {
+    b.addEventListener('click', function () { if (!b.disabled) { mode = b.dataset.mode; render(); } });
+  });
+
+  // key plate
+  (function () {
+    var st = stateAt({ cells: KEYPROG.cells, steps: [{ set: { x: 5, p: { to: 'x' } } }] }, 1);
+    var kp = document.getElementById('keyplate');
+    renderPlate(kp, KEYPROG, { st: st.st, hi: new Set(), ghosts: [] }, null, false, { key: true });
+  })();
+
+  var m = /plate-(\d+)/.exec(location.hash || '');
+  if (m && PROGRAMS[+m[1] - 1]) cur = +m[1] - 1;
+  buildTabs();
+  render();
+
+  // the plate is laid out from its own width: draw it again when that width (or phone against desktop) changes, else only the arcs
+  function redraw() {
+    [elInner, document.getElementById('keyplate')].forEach(function (el) {
+      var c = el && el._ctx;
+      if (!c || el.offsetParent === null) return;
+      if (Math.abs(plateW(el) - el._W) > 1 || (window.innerWidth < 720) !== el._phone) renderPlate(el, c.prog, c.view, null, c.labels, c.opts);
+      else drawArrows(el);
+    });
+  }
+  var rzTimer = 0;
+  window.addEventListener('resize', function () { clearTimeout(rzTimer); rzTimer = setTimeout(redraw, 60); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  /* ---------- Write it: the screen ---------- */
+  var WKEY = 'pointer-plate-write-it-v1';
+  var wcur = 0, wst = {}, saveOk = true;
+  var elViews = [].slice.call(document.querySelectorAll('.vbtn')),
+      elPlates = document.getElementById('platesView'), elWrite = document.getElementById('writeView'),
+      elWProg = document.getElementById('wprog'), elWTabs = document.getElementById('wtabs'), elWStage = document.getElementById('wstage');
+
+  // progress lives in localStorage, and the page works without it
+  function loadRes() {
+    try { var raw = localStorage.getItem(WKEY); var o = raw ? JSON.parse(raw) : {}; return o && typeof o === 'object' ? o : {}; }
+    catch (e) { saveOk = false; return {}; }
+  }
+  var wres = loadRes();
+  function saveRes() { try { localStorage.setItem(WKEY, JSON.stringify(wres)); } catch (e) { saveOk = false; } }
+
+  function wp() { return PROMPTS[wcur]; }
+  function ws(p) {
+    return wst[p.id] || (wst[p.id] = { hints: 0, shown: false, ticks: p.checks.map(function () { return false; }), scored: false, left: WRITE_SECS, running: false });
+  }
+  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function today() { var d = new Date(); function z(n) { return n < 10 ? '0' + n : '' + n; } return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function pluralHints(n) { return n + ' hint' + (n === 1 ? '' : 's'); }
+  function codeBlock(lines, cls) {
+    var pre = mk('pre', 'code ' + (cls || 'tcode'));
+    lines.forEach(function (ln) { pre.appendChild(mk('span', 'ln', ln === '' ? ' ' : ln)); });
+    return pre;
+  }
+  function stopTimers(except) { PROMPTS.forEach(function (p) { if (wst[p.id] && p !== except) wst[p.id].running = false; }); }
+
+  setInterval(function () {
+    var p = wp(), s = wst[p.id];
+    if (!s || !s.running || elWrite.hidden) return;
+    s.left--;
+    if (s.left <= 0) { s.left = 0; s.running = false; wrender(); return; }
+    var el = document.getElementById('wtime');
+    if (el) el.textContent = fmt(s.left);
+  }, 1000);
+
+  function copyText(ta, msg) {
+    var txt = ta.value;
+    function say(t) { msg.textContent = t; }
+    function fallback() {
+      var okc = false;
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, txt.length); okc = document.execCommand('copy'); } catch (e) {}
+      say(okc ? 'Copied.' : 'Selected. Press Ctrl+C, or hold the text and choose Copy.');
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { say('Copied.'); }, fallback); return; }
+    } catch (e) {}
+    fallback();
+  }
+
+  function wrender() {
+    var p = wp(), s = ws(p), nPrompts = PROMPTS.length;
+
+    // the progress strip
+    var sm = summary(wres);
+    elWProg.textContent = '';
+    var nums = mk('div', 'nums');
+    [['Prompts done', sm.done + ' of ' + sm.total], ['Average score', sm.avg === null ? 'none yet' : sm.avg + '%'], ['Hints used', sm.hints]].forEach(function (x) {
+      var d = mk('div'); d.appendChild(mk('span', null, x[0] + ' ')); d.appendChild(mk('b', null, String(x[1]))); nums.appendChild(d);
+    });
+    elWProg.appendChild(nums);
+    elWProg.appendChild(mk('p', 'todo', sm.todo.length ? 'Still to try: ' + sm.todo.join(', ') + '.' : 'Every prompt has a score. Try the weak ones again with no hints.'));
+    if (!saveOk) elWProg.appendChild(mk('p', 'todo', 'This browser is not keeping your progress, so it will reset when you close the page.'));
+
+    // the prompt tabs
+    elWTabs.textContent = '';
+    PROMPTS.forEach(function (q, i) {
+      var b = mk('button', 'tab');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === wcur));
+      b.appendChild(mk('span', 'n', 'Write ' + q.id));
+      b.appendChild(mk('span', 't', q.name));
+      var r = wres[q.id];
+      b.appendChild(mk('span', 'flag', r && r.of ? r.ticks + ' of ' + r.of + ' · ' + pluralHints(r.hints || 0) : 'not tried'));
+      b.addEventListener('click', function () { wcur = i; stopTimers(PROMPTS[i]); wrender(); });
+      elWTabs.appendChild(b);
+    });
+
+    // the stage
+    elWStage.textContent = '';
+    var head = mk('div', 'stage-head');
+    head.appendChild(mk('h2', null, 'Write ' + p.id + ' of ' + nPrompts + ' · ' + p.title));
+    head.appendChild(mk('p', 'srcline', p.source));
+    elWStage.appendChild(head);
+
+    var two = mk('div', 'two');
+    // the task
+    var task = mk('div', 'note');
+    task.appendChild(mk('div', 'kicker', p.kind === 'notes' ? 'The task · from the notes' : 'The task · word for word from the sheet'));
+    p.task.forEach(function (t) { task.appendChild(typeof t === 'string' ? rich(mk('p'), t) : codeBlock(t.code)); });
+    if (p.extra) task.appendChild(rich(mk('p', 'say'), p.extra));
+    two.appendChild(task);
+
+    // blank page, timer, hints
+    var blank = mk('div', 'note');
+    blank.appendChild(mk('div', 'kicker', 'Blank page first'));
+    blank.appendChild(mk('p', null, 'Write it on paper. No peeking.'));
+    var tm = mk('div', 'timer' + (s.left === 0 ? ' end' : ''), fmt(s.left));
+    tm.id = 'wtime';
+    tm.setAttribute('role', 'timer');
+    blank.appendChild(tm);
+    if (s.left === 0) blank.appendChild(mk('p', 'say', 'Time. Stop where you are and mark what you have.'));
+    if (!s.shown) {
+      var bar = mk('div', 'bar');
+      var go = mk('button', 'btn' + (s.running ? '' : ' go'), s.running ? 'Pause' : (s.left === WRITE_SECS ? 'Start the ten minutes' : (s.left === 0 ? 'Time is up' : 'Resume')));
+      go.type = 'button';
+      if (s.left === 0) go.disabled = true;
+      go.addEventListener('click', function () { s.running = !s.running; wrender(); });
+      bar.appendChild(go);
+      var rs = mk('button', 'btn', 'Reset');
+      rs.type = 'button';
+      rs.addEventListener('click', function () { s.running = false; s.left = WRITE_SECS; wrender(); });
+      bar.appendChild(rs);
+      blank.appendChild(bar);
+    }
+    // the hint ladder: each hint he opens is counted
+    blank.appendChild(mk('div', 'kicker', 'Stuck? Hints, one at a time · opened ' + s.hints + ' of 3'));
+    var lad = mk('div', 'ladder');
+    var names = ['The shape, in words', 'The first line', 'The skeleton, with blanks'];
+    for (var h = 0; h < 3; h++) {
+      if (h < s.hints) {
+        var box = mk('div', 'hint');
+        box.appendChild(mk('div', 'kicker', 'Hint ' + (h + 1) + ' · ' + names[h]));
+        var hv = p.hints[h];
+        if (typeof hv === 'string') box.appendChild(rich(mk('p'), hv)); else box.appendChild(codeBlock(hv.code));
+        lad.appendChild(box);
+      } else if (h === s.hints && !s.shown) {
+        var ob = mk('button', 'btn', 'Open hint ' + (h + 1) + ' · ' + names[h]);
+        ob.type = 'button';
+        ob.addEventListener('click', function () { s.hints++; wrender(); });
+        lad.appendChild(ob);
+        break;
+      }
+    }
+    blank.appendChild(lad);
+    if (!s.shown) {
+      var sh = mk('button', 'btn go', 'I have written it on paper. Show the model answer');
+      sh.type = 'button';
+      sh.addEventListener('click', function () { s.running = false; s.shown = true; wrender(); });
+      blank.appendChild(sh);
+    }
+    two.appendChild(blank);
+    elWStage.appendChild(two);
+
+    if (!s.shown) return;
+
+    // the model answer and the self-mark
+    var two2 = mk('div', 'two');
+    var model = mk('div', 'note');
+    model.appendChild(mk('div', 'kicker', 'Model answer'));
+    model.appendChild(mk('p', 'srcline', p.modelNote));
+    p.model.forEach(function (seg) {
+      if (seg.label) model.appendChild(mk('p', null, seg.label));
+      model.appendChild(codeBlock(seg.code));
+    });
+    two2.appendChild(model);
+
+    var mark = mk('div', 'note');
+    mark.appendChild(mk('div', 'kicker', 'Mark your paper · tick what it really had'));
+    var ul = mk('ul', 'checks');
+    var count = mk('p', 'msg');
+    function updCount() {
+      var n = s.ticks.filter(Boolean).length;
+      count.textContent = n + ' of ' + p.checks.length + ' ticked · ' + pluralHints(s.hints) + ' opened';
+    }
+    p.checks.forEach(function (c, i) {
+      var li = mk('li'), lab = mk('label', s.ticks[i] ? 'on' : ''), cb = mk('input');
+      cb.type = 'checkbox'; cb.checked = s.ticks[i]; cb.disabled = s.scored;
+      cb.addEventListener('change', function () { s.ticks[i] = cb.checked; lab.className = cb.checked ? 'on' : ''; updCount(); });
+      lab.appendChild(cb);
+      lab.appendChild(rich(mk('span'), c.t));
+      li.appendChild(lab);
+      ul.appendChild(li);
+    });
+    mark.appendChild(ul);
+    updCount();
+    mark.appendChild(count);
+    if (!s.scored) {
+      var sc = mk('button', 'btn go', 'Score it');
+      sc.type = 'button';
+      sc.addEventListener('click', function () {
+        s.scored = true;
+        wres[p.id] = { ticks: s.ticks.filter(Boolean).length, of: p.checks.length, hints: s.hints, secs: WRITE_SECS - s.left, at: new Date().toISOString() };
+        saveRes();
+        wrender();
+      });
+      mark.appendChild(sc);
+    }
+    two2.appendChild(mark);
+    elWStage.appendChild(two2);
+
+    if (!s.scored) return;
+
+    // the score and the slip to log
+    var res = mk('div', 'note');
+    var ticked = s.ticks.filter(Boolean).length, missed = [];
+    s.ticks.forEach(function (t, i) { if (!t) missed.push(i); });
+    res.appendChild(mk('div', 'kicker', 'Your score'));
+    res.appendChild(mk('span', 'chip ' + (missed.length ? 'no' : 'yes'), (missed.length ? '' : '✓ ') + ticked + ' of ' + p.checks.length + ' ticked · ' + pluralHints(s.hints) + ' used'));
+    if (missed.length) {
+      res.appendChild(mk('h3', null, 'Log my slip'));
+      res.appendChild(mk('p', null, 'Copy it into your own notes. The page never sends it anywhere. It names the box' + (missed.length > 1 ? 'es' : '') + ' you left unticked' + (missed.length > 3 ? ' (the first three)' : '') + '.'));
+      var ta = mk('textarea', 'slipbox');
+      ta.readOnly = true;
+      ta.value = slipText(p, missed, today());
+      ta.setAttribute('aria-label', 'Slip text for your notes');
+      ta.rows = 8;
+      res.appendChild(ta);
+      var cbar = mk('div', 'bar'), cp = mk('button', 'btn go', 'Copy'), msg = mk('span', 'msg');
+      msg.setAttribute('aria-live', 'polite');
+      cp.type = 'button';
+      cp.addEventListener('click', function () { copyText(ta, msg); });
+      cbar.appendChild(cp); cbar.appendChild(msg);
+      res.appendChild(cbar);
+    } else {
+      res.appendChild(mk('p', null, 'Every box ticked. Nothing to log.'));
+    }
+    var nbar = mk('div', 'bar');
+    var again = mk('button', 'btn', 'Try this one again');
+    again.type = 'button';
+    again.addEventListener('click', function () { delete wst[p.id]; wrender(); });
+    nbar.appendChild(again);
+    if (wcur < nPrompts - 1) {
+      var nx = mk('button', 'btn go', 'Next prompt');
+      nx.type = 'button';
+      nx.addEventListener('click', function () { wcur++; wrender(); window.scrollTo(0, 0); });
+      nbar.appendChild(nx);
+    }
+    res.appendChild(nbar);
+    elWStage.appendChild(res);
+  }
+
+  function setView(v) {
+    elPlates.hidden = v !== 'plates';
+    elWrite.hidden = v !== 'write';
+    elViews.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
+    try { location.hash = v === 'write' ? 'write' : 'plate-' + prog().id; } catch (e) {}
+    if (v === 'write') wrender(); else { stopTimers(null); redraw(); }
+  }
+  elViews.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+  if (/write/.test(location.hash || '')) setView('write');
+})();
+</script>
+<script>addEventListener('load',function(){if(/^#plate-[2-9]/.test(location.hash)){var t=document.getElementById('tabs');if(t)t.scrollIntoView({block:'start'})}})</script>
+</body></html>
