@@ -22,8 +22,10 @@ LABS = {  # source -> (course folder, output, title, search text)
     'work.js': ('phys-150', 'work-lab.html', 'Work and kinetic energy · PHYS-150', 'A PHYS-150 lab on work and kinetic energy: the sign of work as a force turns, the work-energy theorem, and the area under a spring force.'),
     'energy.js': ('phys-150', 'energy-lab.html', 'Energy conservation · PHYS-150', 'A PHYS-150 lab on potential energy and conservation: energy bars on a track, friction as W other, and a spring launcher.'),
     'rl.js': ('ece-100', 'rl-lab.html', 'RL circuits · ECE-100', 'An ECE-100 lab on first-order RL circuits: the current rising through an inductor, a switch opening and the inductor voltage jumping, what the time constant L/R does, and two switchings in turn.'),
+    'exam101.js': ('math-101', 'exam-lab.html', 'Exam problems · MATH-101', 'MATH-101 practice-paper questions answered by doing: fill the truth table, order the induction proof, run Euclid, give verdicts with witnesses for Kn and degrees, run Dijkstra and Kruskal on the figure.'),
     'momentum.js': ('phys-150', 'momentum-lab.html', 'Momentum · PHYS-150', 'A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.'),
 }
+PH_ENGINE = {'exam101.js'}  # MATH-101 exam problems run on the plate engine (exam plates, gaps, doing answers)
 CHAP = {}  # per-lab colour overrides (none: Agora uses one cobalt everywhere)
 shell = (here / 'shell.html').read_text()
 common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').read_text(), (here / 'style.css').read_text()
@@ -34,7 +36,7 @@ due_js = (here / 'due.js').read_text()  # Due today queue, in every lab
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
-    cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100')
+    cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100') or src in PH_ENGINE
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
     extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))

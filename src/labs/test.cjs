@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html',
-  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html'];
+  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html', 'math-101/labs/exam-lab.html'];
 const files = (process.argv.slice(2).length ? process.argv.slice(2).map((f) => (f.includes('/') ? f : 'math-101/labs/' + f)) : ALL).filter((f) => fs.existsSync(path.join(root, f)));
 const KX = process.env.KATEX_DIR;
 (async () => {
@@ -27,7 +27,7 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.num && !s.tap && !s.curve && !s.out && !s.bug && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (!s.num && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
             if (s.num && !isFinite(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
             if (s.out && (!String(s.out.a).trim() || /undefined|NaN/.test(s.out.a + s.q))) out.push(`${id} step ${k}: bad typed answer ${JSON.stringify(s.out.a)}`);
             if (s.bug && (s.bug.at < 0 || s.bug.at >= s.bug.src.length || s.bug.fix.some((x) => x.replace(/\s+/g, '') === s.bug.src[s.bug.at].replace(/\s+/g, '')))) out.push(`${id} step ${k}: bad bug`);
