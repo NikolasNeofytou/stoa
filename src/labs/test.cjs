@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html',
-  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html', 'math-101/labs/exam-lab.html'];
+  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html', 'math-101/labs/exam-lab.html', ...['limits', 'continuity', 'derivative'].map((n) => `math-195/labs/${n}-lab.html`)];
 const files = (process.argv.slice(2).length ? process.argv.slice(2).map((f) => (f.includes('/') ? f : 'math-101/labs/' + f)) : ALL).filter((f) => fs.existsSync(path.join(root, f)));
 const KX = process.env.KATEX_DIR;
 (async () => {
@@ -27,8 +27,13 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.num && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
-            if (s.num && !isFinite(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
+            if (!s.num && !s.expr && !s.slope && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (s.num && !isFinite(s.num.v) && ![Infinity, -Infinity, 'dne'].includes(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
+            if (s.num && location.pathname.includes('/math-195/') && (s.num.miss || []).some(([v]) => (isFinite(v) && isFinite(s.num.v) ? Math.abs(v - s.num.v) <= Math.max(0.021 * Math.abs(s.num.v), 0.006) : v === s.num.v))) out.push(`${id} step ${k}: a slip equals the answer ${s.num.v}`);
+            if (s.expr) { // the answer parses, and no listed slip is the answer itself
+              try { const MX = window.MX, vs = s.expr.vars || ['x'], f = MX.fn(s.expr.f, vs); if (!MX.same(f, f, vs, s.expr.dom || {})) out.push(`${id} step ${k}: answer has too few finite points: ${s.expr.f}`); for (const [m] of s.expr.miss || []) if (MX.same(MX.fn(m, vs), f, vs, s.expr.dom || {})) out.push(`${id} step ${k}: slip ${m} equals the answer ${s.expr.f}`); } catch (e) { out.push(`${id} step ${k}: ${e.message} in ${s.expr.f}`); }
+            }
+            if (s.slope && !isFinite(s.slope.m)) out.push(`${id} step ${k}: slope not a number`);
             if (s.out && (!String(s.out.a).trim() || /undefined|NaN/.test(s.out.a + s.q))) out.push(`${id} step ${k}: bad typed answer ${JSON.stringify(s.out.a)}`);
             if (s.bug && (s.bug.at < 0 || s.bug.at >= s.bug.src.length || s.bug.fix.some((x) => x.replace(/\s+/g, '') === s.bug.src[s.bug.at].replace(/\s+/g, '')))) out.push(`${id} step ${k}: bad bug`);
             if (s.o && new Set(s.o).size !== s.o.length) out.push(`${id} step ${k}: repeated option ${JSON.stringify(s.o)}`);
