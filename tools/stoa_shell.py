@@ -89,6 +89,11 @@ def apply(rel, trail, title, desc):
     s = s[:m.end()] + headblk + s[m.end():]
     m = re.search(r"<body[^>]*>\n?", s)
     s = s[:m.end()] + bar + s[m.end():]
+    if rel == "math-101/diakrita.html":  # Diakrita keeps its own build; Stoa dresses it in the house style
+        css = (ROOT / "tools" / "diakrita_agora.css").read_text()
+        theme = block("theme", f"<style>{css}</style>") + "\n"
+        i = s.rindex("</body>")  # its own styles sit in <body>, so ours go last
+        s = s[:i] + theme + s[i:]
     if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
         css = (ROOT / "src" / "labs" / "style.css").read_text()
         theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style>") + "\n"
