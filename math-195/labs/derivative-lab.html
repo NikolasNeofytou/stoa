@@ -8,7 +8,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
 #stoa-bar img{height:26px;width:auto;margin-right:7px}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="The secant turning into the tangent, the power rule, the slope as a graph, product and quotient rules."><meta property="og:title" content="The derivative · Varro"><meta property="og:description" content="The secant turning into the tangent, the power rule, the slope as a graph, product and quotient rules."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-195/labs/derivative-lab.html"><!--/stoa:head-->
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="The secant turning into the tangent, the power rule, the slope as a graph, product and quotient rules."><meta property="og:title" content="The derivative · Varro"><meta property="og:description" content="The secant turning into the tangent, the power rule, the slope as a graph, product and quotient rules."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-195/labs/derivative-lab.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The derivative · MATH-195</title>
 <meta name="claude:search" content="A MATH-195 lab on the derivative: the secant turning into the tangent, the power rule, the slope traced as a graph, and the product and quotient rules, with derivatives typed and checked.">
@@ -187,6 +187,23 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
 .fsheet button:disabled{cursor:default}
 .whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
 .fb.found{border-left-color:var(--bad,#C8102E)}
+/* answers by doing (phys-do.js): free-body tray, bars, stages, graphs, vectors, aim */
+.dragw{touch-action:none;user-select:none;-webkit-user-select:none}
+.dragw .hdl{cursor:grab}
+.dragw text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tray button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
+.tray button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.tray button.right{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.tray button.wrong{border-color:#C8102E;color:#C8102E;background:#fff}
+.tray button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stg{border-top:1px solid var(--ink);margin:6px 0}
+.srow{padding:10px 0;border-bottom:1px solid var(--line)}
+.srow p{margin:0;font:600 15px/1.4 Inter,system-ui,sans-serif;display:flex;gap:10px}
+.srow .pn{font:900 15px Inter,sans-serif;color:var(--acc);flex:none}
+.aiml{display:flex;align-items:center;gap:10px;font:700 14px Inter,system-ui,sans-serif;margin:6px 0}
+.aiml input{flex:1;accent-color:var(--acc);height:36px}
+.aiml b{font-weight:900;width:46px;text-align:right}
 /* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
 .hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
 .ttw{overflow-x:auto;margin:8px 0}
@@ -351,7 +368,7 @@ const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFi
 /* a value with its unit, for options and readouts */
 const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
 /* options from numbers: the right one first, wrong ones dropped if they print the same */
-const nopts = (right, wrongs, u = '', n = 4) => opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n);
+const nopts = (right, wrongs, u = '', n = 4) => { const r = opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n); if (r) r.num = { v: right, u, wrong: wrongs.filter((w) => isFinite(w) && q3(w, u) !== q3(right, u)) }; return r; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, s) => a + (b - a) * s;
 const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
@@ -838,6 +855,7 @@ function run(p, s, P) {
   const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
     const f = document.getElementById('fig');
     const sc = (step && step.scene) || P.scene;
+    if (step && step.nofig && k < N) { stopAll(); f.innerHTML = ''; return null; }
     if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
     stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
     return null;
@@ -1028,7 +1046,9 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
 /* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
 const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
 const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
+const kindOf = (st) => window.KINDS && Object.keys(window.KINDS).find((k) => st[k]);
 function ansHTML(st) {
+  const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form>${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -1049,6 +1069,8 @@ function ansBind(st, onMiss, onRight) {
   if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
   const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
   const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  const KD = kindOf(st); // a kind from phys-do.js: it draws, checks and reports through these helpers
+  if (KD) return KINDS[KD].bind(st, { ok, no, miss: (g) => onMiss(g, true), tries: () => tries, give: (extra) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' ' + (extra || '') + ' ' + st.w; onRight(false); } });
   if (st.slip) {
     const bs = app.querySelectorAll('.slipl button');
     bs.forEach((b) => (b.onclick = () => {

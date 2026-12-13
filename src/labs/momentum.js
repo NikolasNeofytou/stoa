@@ -129,3 +129,31 @@ const LAB = { key: 'p150mom', title: 'Momentum', plates: [
   { id: 'collide', title: 'Collisions', watch: CO_W, predict: CO_P, turn: CO_T },
   { id: 'ballistic', title: 'Ballistic pendulum', watch: BA_W, predict: BA_P, turn: BA_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: cut the problem into stages, signed momentum bars, gaps named, and
+   an exam problem (mock final Q6, the ballistic pendulum). ---- */
+LAB.gaps = pgaps(['impulse', 'msign', 'collide', 'keloss', 'centri']);
+LAB.sheet = psheet(['imp', 'mom', 'en', 'arad']);
+dress(LAB, { impulse: ['impulse', 'msign'], collide: ['msign', 'collide'], ballistic: ['collide', 'collide'] }, {
+  collide: () => ({ nofig: true, q: 'Glider A (0.5 kg) at +2 m/s meets glider B (0.3 kg) at −2 m/s and they stick. Drag the momentum bars first (one block = 0.2 kg·m/s; below the line is to the left).', bars: { groups: [['before', 0, 1], ['after', 2, 2]], cols: [{ lab: 'p_A', v: 5, gap: 'msign' }, { lab: 'p_B', v: -3, gap: 'msign', name: "B's momentum" }, { lab: 'p_tot', v: 2, gap: 'collide', name: 'The total after' }], min: -4, max: 6 }, w: 'B moves left, so its momentum is negative. The total, 5 − 3 = 2 blocks, is kept.' }),
+  ballistic: () => ({ nofig: true, q: 'A bullet hits a hanging block and stays in it; the block swings up. Pick the law for each stage first.', stages: { laws: [['p', 'Momentum conserved'], ['e', 'Energy conserved'], ['f', 'ΣF = ma']], rows: [{ text: 'The bullet stops inside the block (the impact).', law: 'p', miss: { e: ['collide', 'Kinetic energy is lost when bodies stick.'], f: ['collide', 'The impact force is unknown; momentum avoids it.'] } }, { text: 'Block and bullet swing up to height y.', law: 'e', miss: { p: ['collide', 'Gravity and the cords act: momentum is not conserved on the swing.'], f: ['collide', 'The force changes all the way up; energy avoids it.'] } }] }, w: 'Momentum for the hit, energy for the swing.', gap: 'collide' }),
+});
+function pendulum(fresh) {
+  const m = fresh ? pick([0.01, 0.012, 0.015, 0.02]) : 0.012, u = fresh ? pick([300, 350, 380, 400]) : 380, M = fresh ? pick([2, 2.5, 3]) : 2.5, L = fresh ? pick([1, 1.2, 1.5]) : 1.2;
+  const V = (m * u) / (m + M), y = (V * V) / (2 * g), th = Math.acos(1 - y / L) / DEG, lost = M / (m + M), T = ((m + M) * (g + (V * V) / L)) / 2;
+  const fig = () => xsvg(line(120, 14, 240, 14, { w: 2 }) + line(150, 14, 160, 120, { c: '#999', w: 1.4 }) + line(210, 14, 200, 120, { c: '#999', w: 1.4 }) + box(150, 120, 60, 36, { lab: M + ' kg' }) + ball(60, 138, 4) + arr(66, 138, 110, 138, { lab: 'u' }) + txt(220, 70, 'L', { size: 12, it: true }), 180);
+  const laws = [['p', 'Momentum conserved'], ['e', 'Energy conserved'], ['f', 'ΣF = ma (circle)']];
+  return { marks: 22, text: `A ${f3(m * 1000)} g bullet moving horizontally at ${u} m/s hits a ${M} kg wooden block and stays in it. The block hangs at rest from two light cords of length L = ${L} m. After the impact it swings up to a height y.`,
+    parts: [['a', 5, 'Find the speed of the block, with the bullet, just after the impact.'], ['b', 4, 'Find the height y.'], ['c', 3, 'Find the largest angle the cords make with the vertical.'], ['d', 4, "What fraction of the bullet's kinetic energy is lost in the impact?"], ['e', 3, 'Why is momentum allowed in (a) and energy in (b), but not energy for the impact?'], ['f', 3, 'Find the tension in each cord just after the impact.']],
+    fig, states: {}, trap: 'Energy is not conserved through the impact: about ' + Math.round(lost * 100) + '% of the bullet\'s kinetic energy turns into heat. Momentum for the hit, energy for the swing.',
+    steps: [
+      { part: 'a', use: 'mom', why: true, q: 'V just after the impact =', num: { v: V, u: 'm/s', miss: [[u * Math.sqrt(m / (m + M)), 'collide', 'That uses energy through the impact.'], [(m * u) / M, 'collide', 'The bullet moves with the block: divide by m + M.']] }, w: '$mu = (m + M)V$.', line: `$V = \\dfrac{(${m})(${u})}{${f3(m + M)}} = ${f3(V)}$ m/s`, gap: 'collide' },
+      { part: 'b', use: 'en', q: 'Height y =', num: { v: y, u: 'm', miss: [[(V * V) / g, 'collide', 'The 2 in $V^2/2g$.'], [(u * u) / (2 * g), 'collide', 'Use the speed after the impact, not the bullet\'s.']] }, w: '$\\tfrac12V^2 = gy$.', line: `$y = \\dfrac{${f3(V)}^2}{2(9.8)} = ${f3(y)}$ m`, gap: 'collide' },
+      { part: 'c', use: 'en', q: 'Largest angle (degrees) =', num: { v: th, u: '°', miss: [[Math.asin(y / L) / DEG, 'axis', 'The rise is $L - L\\cos\\theta$: $\\cos\\theta = 1 - y/L$.'], [Math.acos(y / L) / DEG, 'axis', '$\\cos\\theta = 1 - y/L$.']] }, w: '$y = L(1 - \\cos\\theta)$.', line: `$\\cos\\theta = 1 - ${f3(y)}/${L} \\Rightarrow \\theta = ${f3(th)}°$`, gap: 'axis' },
+      { part: 'd', use: 'mom', q: 'Fraction of the kinetic energy lost =', num: { v: lost, u: '', miss: [[0, 'keloss', 'Kinetic energy is not conserved when they stick.'], [m / (m + M), 'keloss', 'That is the fraction kept.']] }, w: '$K_2/K_1 = m/(m + M)$.', line: `Lost: $M/(m + M) = ${f3(lost)}$`, gap: 'keloss' },
+      { part: 'e', use: 'mom', q: 'Why each law: pick the law for each stage.', stages: { laws, rows: [{ text: 'The bullet stops in the block.', law: 'p', miss: { e: ['collide', 'Kinetic energy is lost when bodies stick.'], f: ['collide', 'The impact force is unknown; momentum avoids it.'] } }, { text: 'The block swings up to y.', law: 'e', miss: { p: ['collide', 'Gravity and the cords act on the swing: momentum changes.'], f: ['collide', 'The forces change all the way up; energy avoids them.'] } }, { text: 'At the bottom, just after: the tension.', law: 'f', miss: { e: ['centri', 'Energy gives speeds, not forces.'], p: ['centri', 'Momentum gives speeds, not forces.'] } }] }, w: 'Momentum, energy, then the circle equation.', gap: 'collide' },
+      { part: 'f', use: 'arad', why: true, q: 'Tension in each cord just after =', num: { v: T, u: 'N', miss: [[((m + M) * g) / 2, 'centri', 'It is moving in a circle: the cords also supply $mV^2/L$.'], [2 * T, 'centri', 'Two cords share it.']] }, w: '$2T - (m + M)g = (m + M)V^2/L$.', line: `$T = \\dfrac{${f3(m + M)}(9.8 + ${f3(V)}^2/${L})}{2} = ${f3(T)}$ N`, gap: 'centri' },
+    ] };
+}
+LAB.gaps.axis = PG.axis;
+LAB.exams = [{ id: 'pendulum', src: 'MF Q6', title: 'The ballistic pendulum', make: pendulum }];

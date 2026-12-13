@@ -128,3 +128,28 @@ const LAB = { key: 'p150line', title: 'Straight line', plates: [
   { id: 'brake', title: 'Braking distance', watch: BR_W, predict: BR_P, turn: BR_T },
   { id: 'fall', title: 'Free fall', watch: FA_W, predict: FA_P, turn: FA_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: sketch u–t before the equations, gaps named, and an exam problem
+   (mock midterm Q2, the rocket with an engine and then free fall). ---- */
+LAB.gaps = pgaps(['slope', 'freefall', 'not']);
+LAB.sheet = psheet(['k1', 'k2', 'k3', 'graph']);
+dress(LAB, { graphs: ['slope', 'slope'], brake: ['not', 'not'], fall: ['freefall', 'freefall'] }, {
+  graphs: () => ({ nofig: true, q: 'From rest the car speeds up at 2 m/s² for 3 s, cruises until 6 s, then brakes at 2 m/s² to a stop. Sketch its u–t graph first.', graph: { T: 10, lo: 0, hi: 8, lab: 'u (m/s)', tl: 't (s)', pts: [[0, 0, 'fix'], [3, 6, 'y', 'At 3 s', 'slope'], [6, 6, 'y', 'At 6 s', 'slope'], [9, 0, 'xy', 'The stop', 'slope']] }, w: 'Slope 2 up to 6 m/s, flat, slope −2 down to 0 at 9 s.' }),
+});
+function rocket(fresh) {
+  const A = fresh ? pick([10, 12, 15, 20]) : 15, t1 = fresh ? pick([3, 4, 5]) : 4, u1 = A * t1, h1 = 0.5 * A * t1 * t1, hm = h1 + (u1 * u1) / (2 * g), tt = t1 + u1 / g, tf = Math.sqrt((2 * hm) / g), tot = tt + tf, us = Math.sqrt(2 * g * hm);
+  const fig = (st) => xsvg(ground(14, 346, 196) + `<path d="M176 ${st === 'top' ? 40 : st === 'burn' ? 110 : 160}l4 -18l4 18z" fill="#1F4FE0"/>` + `<rect x="176" y="${st === 'top' ? 40 : st === 'burn' ? 110 : 160}" width="8" height="26" fill="url(#gpane)" stroke="#1F4FE0"/>` + (st === 'burn' ? `<path d="M178 ${136}l2 14l2 -14z" fill="#C9C9C9"/>` : '') + txt(200, 186, 'launch pad', { a: 'start', size: 11, c: '#777' }));
+  return { marks: 14, text: `A model rocket is launched straight up from rest. Its engine gives it a constant upward acceleration of ${A}.0 m/s² for ${t1}.00 s; then the engine stops and it is in free fall. Ignore air resistance.`,
+    parts: [['a', 4, 'Find its height and velocity when the engine stops.'], ['b', 3, 'Find its maximum height.'], ['c', 2, 'How long after launch does it reach the maximum height?'], ['d', 5, 'Find the total time in the air, and its speed just before it hits the ground.']],
+    fig, states: { burn: 'engine on', top: 'free fall' }, trap: 'The engine stopping does not stop the rocket: it keeps rising at $' + u1 + '$ m/s and slows with $a = -9.8$ m/s². And the fall starts from the top, not from where the engine stopped.',
+    steps: [
+      { part: 'a', use: 'k2', state: 'burn', q: 'Height when the engine stops =', num: { v: h1, u: 'm', miss: [[A * t1 * t1, 'not', 'The ½ in $\\tfrac12at^2$ is missing.'], [u1, 'slope', 'That is its speed then.']] }, w: 'From rest: $y = \\tfrac12at^2$.', line: `$y_1 = \\tfrac12(${A})(${t1})^2 = ${f3(h1)}$ m`, gap: 'not' },
+      { part: 'a', use: 'k1', state: 'burn', q: 'Velocity when the engine stops =', num: { v: u1, u: 'm/s', miss: [[u1 - g * t1, 'freefall', 'While the engine runs, a = ' + A + ' m/s² up (it already includes gravity).']] }, w: '$u = at$.', line: `$u_1 = (${A})(${t1}) = ${u1}$ m/s`, gap: 'freefall' },
+      { part: 'b', use: 'graph', state: 'top', q: 'Sketch u–t from launch to the top.', graph: { T: Math.ceil(tt * 1.15), lo: 0, hi: Math.ceil((u1 * 1.2) / 10) * 10, lab: 'u (m/s)', tl: 't (s)', pts: [[0, 0, 'fix'], [t1, u1, 'y', 'Engine off', 'slope'], [tt, 0, 'xy', 'The top', 'freefall']], area: true }, w: `Up with slope ${A} to ${u1} m/s at ${t1} s, then down with slope −9.8 to 0. The shaded area is the height.`, gap: 'freefall' },
+      { part: 'b', use: 'k3', why: true, state: 'top', q: 'Maximum height =', num: { v: hm, u: 'm', miss: [[(u1 * u1) / (2 * g), 'freefall', 'That is only the climb after the engine stops: add the ' + f3(h1) + ' m.'], [h1 + (u1 * u1) / (2 * A), 'freefall', 'After the engine stops, a = −9.8, not −' + A + '.'], [h1, 'freefall', 'It keeps rising after the engine stops.']] }, w: '$0 = u_1^2 - 2g\\Delta y$, then add $y_1$.', line: `$y_{max} = ${f3(h1)} + \\dfrac{${u1}^2}{2(9.8)} = ${f3(hm)}$ m`, gap: 'freefall' },
+      { part: 'c', use: 'k1', state: 'top', q: 'Time from launch to the top =', num: { v: tt, u: 's', miss: [[t1, 'freefall', 'It is still rising when the engine stops.'], [u1 / g, 'freefall', 'That is only the coast: add the ' + t1 + ' s of burn.']] }, w: '$0 = u_1 - 9.8t$, plus the burn.', line: `$t_{top} = ${t1} + ${u1}/9.8 = ${f3(tt)}$ s`, gap: 'freefall' },
+      { part: 'd', use: 'k2', state: 'top', q: 'Total time in the air =', num: { v: tot, u: 's', miss: [[2 * tt, 'freefall', 'Not symmetric: the way up had an engine. Fall from the top: $y_{max} = \\tfrac12gt^2$.'], [tf, 'freefall', 'That is the fall alone: add the time to the top.']] }, w: 'Fall from rest at the top.', line: `$t_{fall} = \\sqrt{2(${f3(hm)})/9.8} = ${f3(tf)}$ s, total $${f3(tot)}$ s`, gap: 'freefall' },
+      { part: 'd', use: 'k3', state: 'top', q: 'Speed just before it hits the ground =', num: { v: us, u: 'm/s', miss: [[u1, 'freefall', 'It falls from higher than where the engine stopped, so it lands faster.']] }, w: '$u^2 = 2gy_{max}$.', line: `$u = \\sqrt{2(9.8)(${f3(hm)})} = ${f3(us)}$ m/s`, gap: 'freefall' },
+    ] };
+}
+LAB.exams = [{ id: 'rocket', src: 'MM Q2', title: 'A rocket: engine, then free fall', make: rocket }];
