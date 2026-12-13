@@ -27,7 +27,7 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.num && !s.expr && !s.slope && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (!s.num && !s.expr && !s.slope && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && !s.pol && !s.swap && !Object.keys(window.KINDS || {}).some((k) => s[k]) && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
             if (s.num && !isFinite(s.num.v) && ![Infinity, -Infinity, 'dne'].includes(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
             if (s.num && location.pathname.includes('/math-195/') && (s.num.miss || []).some(([v]) => (isFinite(v) && isFinite(s.num.v) ? Math.abs(v - s.num.v) <= Math.max(0.021 * Math.abs(s.num.v), 0.006) : v === s.num.v))) out.push(`${id} step ${k}: a slip equals the answer ${s.num.v}`);
             if (s.expr) { // the answer parses, and no listed slip is the answer itself
@@ -36,6 +36,7 @@ const KX = process.env.KATEX_DIR;
             if (s.slope && !isFinite(s.slope.m)) out.push(`${id} step ${k}: slope not a number`);
             if (s.out && (!String(s.out.a).trim() || /undefined|NaN/.test(s.out.a + s.q))) out.push(`${id} step ${k}: bad typed answer ${JSON.stringify(s.out.a)}`);
             if (s.bug && (s.bug.at < 0 || s.bug.at >= s.bug.src.length || s.bug.fix.some((x) => x.replace(/\s+/g, '') === s.bug.src[s.bug.at].replace(/\s+/g, '')))) out.push(`${id} step ${k}: bad bug`);
+            if (s.swap) for (const [pn] of s.swap.panels) { const d = s.swap.draw(pn, s.swap.right[pn]); if (/NaN|undefined/.test(d)) out.push(`${id} step ${k}: swap panel ${pn} NaN`); }
             if (s.o && new Set(s.o).size !== s.o.length) out.push(`${id} step ${k}: repeated option ${JSON.stringify(s.o)}`);
           }
           n++;

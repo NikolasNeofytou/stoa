@@ -187,6 +187,33 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
 .fsheet button:disabled{cursor:default}
 .whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
 .fb.found{border-left-color:var(--bad,#C8102E)}
+/* Mark the polarities, Swap the parts, unit prefixes (13 Dec 2026, from the ECE-100 research) */
+.polg{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.pfx{display:flex;gap:6px;margin:6px 0 4px}
+.pfx button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.pfx button.on{border:2px solid var(--acc);color:var(--acc);background:var(--cur,#E3EAFD)}
+.pfx button:disabled{cursor:default}
+.swp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.swpp{border:1px solid var(--line);padding:8px}
+.swpp svg{width:100%;height:auto;display:block}
+.swpl{font:700 13px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin:4px 0 0}
+/* answers by doing (phys-do.js): free-body tray, bars, stages, graphs, vectors, aim */
+.dragw{touch-action:none;user-select:none;-webkit-user-select:none}
+.dragw .hdl{cursor:grab}
+.dragw text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tray button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
+.tray button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.tray button.right{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.tray button.wrong{border-color:#C8102E;color:#C8102E;background:#fff}
+.tray button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stg{border-top:1px solid var(--ink);margin:6px 0}
+.srow{padding:10px 0;border-bottom:1px solid var(--line)}
+.srow p{margin:0;font:600 15px/1.4 Inter,system-ui,sans-serif;display:flex;gap:10px}
+.srow .pn{font:900 15px Inter,sans-serif;color:var(--acc);flex:none}
+.aiml{display:flex;align-items:center;gap:10px;font:700 14px Inter,system-ui,sans-serif;margin:6px 0}
+.aiml input{flex:1;accent-color:var(--acc);height:36px}
+.aiml b{font-weight:900;width:46px;text-align:right}
 /* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
 .hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
 .ttw{overflow-x:auto;margin:8px 0}
@@ -351,7 +378,7 @@ const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFi
 /* a value with its unit, for options and readouts */
 const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
 /* options from numbers: the right one first, wrong ones dropped if they print the same */
-const nopts = (right, wrongs, u = '', n = 4) => opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n);
+const nopts = (right, wrongs, u = '', n = 4) => { const r = opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n); if (r) r.num = { v: right, u, wrong: wrongs.filter((w) => isFinite(w) && q3(w, u) !== q3(right, u)) }; return r; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, s) => a + (b - a) * s;
 const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
@@ -838,6 +865,7 @@ function run(p, s, P) {
   const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
     const f = document.getElementById('fig');
     const sc = (step && step.scene) || P.scene;
+    if (step && step.nofig && k < N) { stopAll(); f.innerHTML = ''; return null; }
     if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
     stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
     return null;
@@ -857,7 +885,7 @@ function run(p, s, P) {
     app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div>${ansHTML(st)}</div>`;
     wire();
     const pl = figure(i, st);
-    if (st.tap || st.multi) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
+    if (st.tap || st.multi || st.pol) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
     ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { slips++; slipped = true; } }, () => {
       if (st.line) lines.push(st.line);
       const nxt = () => { i++; show(); };
@@ -891,9 +919,18 @@ function run(p, s, P) {
    grid: {head, rows, col, ans: [...], why?(badRows, vals) => [gap, note]}    fill one column of a table, cell by cell
    order: {lines: [in order], extra?: [[line, gap, note]], why?(line, pos)}   proof blocks: tap the lines into order
    A tap miss whose third entry is 'soft' (a tie) says why and costs nothing.
+   pol: {items: [{id, name, a: [x, y], b: [x, y], zone: [x, y, w, h], right: 'a'|'b', gap, note}]}
+        Mark the polarities: tap each part on the figure to put its + at end a or end b (which end is higher now)
+   swap: {panels: [[id, chip]], items: [[id, x, y, w, h]], opts: {id: [stand-in, ...]}, right: {panel: {id: stand-in}},
+          miss: {panel: {stand-in: [gap, note]}}, draw: (panel, {id: stand-in}) => SVG}
+        Swap the parts: for each instant, tap each L or C until it shows its stand-in (wire, open, source)
+   With LAB.prefix set, a typed number also needs its unit prefix (µ m · k), and right digits with the wrong prefix
+   are named as that slip (gap 'prefix').
    ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
    dragged answer show the worked answer and let you go on. */
 const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
+const polG = (it, set) => { const [pa, pb] = set === 'a' ? ['+', '−'] : set === 'b' ? ['−', '+'] : ['?', '?']; const c = set ? '#1F4FE0' : '#9A9A9A';
+  return `<text class="polg" data-pg="${it.id}a" x="${it.a[0]}" y="${it.a[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pa}</text><text class="polg" data-pg="${it.id}b" x="${it.b[0]}" y="${it.b[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pb}</text>`; };
 /* ---- typed maths (MATH-195, 13 Dec 2026): answers like -4/5, sqrt(5), 24x^7 + 2, (3 - 8x - 3x^2)/(x^2 + 1)^2.
    MX.parse(text, vars) gives a tree, MX.tex(tree) its TeX (shown back as you type), MX.fn(text, vars) a function of
    {x: …}, MX.same(f, g, vars, dom) compares two functions at random points. No eval. ---- */
@@ -1009,7 +1046,11 @@ const kx = (tx) => { try { return window.katex ? katex.renderToString(tx, { thro
 /* a key row for phones: the characters a maths answer needs that a phone keyboard hides */
 const keyRow = (keys) => `<div class="mkeys" aria-label="Maths keys">${keys.map((k) => `<button type="button" data-k="${k}">${k === 'sqrt(' ? '√' : k}</button>`).join('')}</div>`;
 const wireKeys = (inp) => app.querySelectorAll('.mkeys button').forEach((b) => (b.onclick = () => { if (inp.disabled) return; const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.dataset.k + inp.value.slice(z); const c = a + b.dataset.k.length; inp.focus({ preventScroll: true }); inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input')); }));
-const hot = (svgStr, st) => { const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
+const hot = (svgStr, st) => { if (st && st.pol) return svgStr.replace(/<\/svg>\s*$/, st.pol.items.map((it) => `<g data-pol="${it.id}">${polG(it, null)}<rect class="hotz" x="${it.zone[0]}" y="${it.zone[1]}" width="${it.zone[2]}" height="${it.zone[3]}" rx="4"/></g>`).join('') + '</svg>'); const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
+/* unit prefixes: 'ms' -> ['m', 's']; units with no plain prefix form (%, s⁻¹) -> null */
+const PF = { 'µ': 1e-6, m: 1e-3, '': 1, k: 1e3 }, BASE = ['V', 'A', 'Ω', 'J', 's', 'H', 'W', 'F'];
+const splitU = (u) => (!u ? null : BASE.includes(u) ? ['', u] : u.length === 2 && u[0] in PF && BASE.includes(u[1]) ? [u[0], u[1]] : null);
+const pfxOn = (st) => LAB.prefix && st.num && splitU(st.num.u);
 function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts are not drawn yet
   const W = 360, H = 210, x = 40, y = 16, w = 300, h = 160, X = (t) => x + (t / C.T) * w, Y = (v) => y + h - ((v - C.lo) / (C.hi - C.lo)) * h;
   let s = line(x, y, x, y + h, { w: 1 }) + line(x, Y(Math.max(C.lo, Math.min(C.hi, 0))), x + w, Y(Math.max(C.lo, Math.min(C.hi, 0))), { w: 1 });
@@ -1028,12 +1069,16 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
 /* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
 const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
 const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
+const kindOf = (st) => window.KINDS && Object.keys(window.KINDS).find((k) => st[k]);
 function ansHTML(st) {
+  const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
-  if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form>${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
   if (st.expr) return `<form class="num expr" autocomplete="off">${st.expr.lhs ? `<span class="lhs">${st.expr.lhs}</span>` : ''}<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${st.expr.ph || 'type it, e.g. 3x^2 - 1/x'}"><button type="submit">Check</button></form>${keyRow((st.expr.vars || ['x']).concat(['^', '/', 'sqrt(', '(', ')']))}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.slope) return `<div class="cwrap"></div><p class="hint">Drag the cobalt handle: turn the line until it just touches the curve at the dot.</p><button type="button" class="chkc">Check my tangent</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.pol) return `<p class="hint">Tap each part to put its + on the higher end. Tap again to flip.</p><button type="button" class="chkc">Check my signs</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.swap) return `<p class="hint">Tap each part until it shows what it acts as at that instant.</p><div class="swp">${st.swap.panels.map(([id, chip]) => `<div class="swpp" data-sp="${id}"><span class="chip">${chip}</span><div class="swpf"></div><p class="swpl"></p></div>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.multi) return `<p class="hint">${st.multi.hint || 'Tap each one on the figure, then check.'}</p><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.grid) return gridHTML(st.grid) + `<button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -1049,6 +1094,8 @@ function ansBind(st, onMiss, onRight) {
   if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
   const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
   const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  const KD = kindOf(st); // a kind from phys-do.js: it draws, checks and reports through these helpers
+  if (KD) return KINDS[KD].bind(st, { ok, no, miss: (g) => onMiss(g, true), tries: () => tries, give: (extra) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' ' + (extra || '') + ' ' + st.w; onRight(false); } });
   if (st.slip) {
     const bs = app.querySelectorAll('.slipl button');
     bs.forEach((b) => (b.onclick = () => {
@@ -1079,15 +1126,21 @@ function ansBind(st, onMiss, onRight) {
     return;
   }
   if (st.num) {
-    const N = st.num, f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv');
+    const N = st.num, f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv'), su = pfxOn(st);
+    let pf = null; const pbs = app.querySelectorAll('.pfx button');
+    const setP = (k) => { pf = k; pbs.forEach((b) => { const on = b.dataset.p === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
+    pbs.forEach((b) => (b.onclick = () => { if (!over) setP(b.dataset.p); }));
     const check = () => {
       if (over) return;
-      const x = readNum(inp.value);
+      let x = readNum(inp.value);
       if (inp.value.trim() === '' || (typeof x === 'number' && isNaN(x))) { fb().className = 'fb no'; fb().innerHTML = N.chips ? 'Type a number, or tap ∞, −∞ or does not exist.' : 'Type a number (a fraction like −4/5 is fine).'; return; }
-      if (same(x, N.v)) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
+      if (su && pf === null) { fb().className = 'fb no'; fb().innerHTML = 'Pick the unit too.'; return; }
+      const typedV = x; if (su && fin(x)) x = (x * PF[pf]) / PF[su[0]]; // into the step's own unit
+      if (same(x, N.v)) { pbs.forEach((q) => (q.disabled = true)); inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
       inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
       const m = (N.miss || []).find(([v]) => (typeof v === 'number' && isNaN(v) ? false : same(x, v)));
-      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
+      const off = su && fin(x) && fin(N.v) && N.v !== 0 && [1e3, 1e-3, 1e6, 1e-6].find((k) => close(x * k, N.v));
+      if (m) no(m[1], m[2]); else if (off) no('prefix', `Right digits, wrong size: ${f3(typedV)} ${pf}${su[1]} is ${off > 1 ? 'too small' : 'too big'} by a factor of ${f3(off > 1 ? off : 1 / off)}. Check the prefixes you multiplied.`); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
       if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
     };
     f.onsubmit = (e) => { e.preventDefault(); check(); };
@@ -1095,8 +1148,8 @@ function ansBind(st, onMiss, onRight) {
     app.querySelectorAll('.chips button').forEach((c) => (c.onclick = () => { if (over) return; inp.value = c.dataset.c; pv.innerHTML = ''; check(); }));
     if (N.keys) wireKeys(inp);
     const typed = (v) => (v === 'dne' ? 'DNE' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v));
-    window.LAB_SOLVE = () => { inp.value = typed(N.v); check(); };
-    window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; check(); };
+    window.LAB_SOLVE = () => { inp.value = typed(N.v); if (su) setP(su[0]); check(); };
+    window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; if (su) setP(su[0]); check(); };
     if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
     return;
   }
@@ -1169,6 +1222,50 @@ function ansBind(st, onMiss, onRight) {
     }));
     window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
     window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.pol) {
+    const set = {}, its = st.pol.items, btn = app.querySelector('.chkc');
+    const paint = (it, cls) => { const g = app.querySelector(`[data-pol="${it.id}"]`); if (!g) return; g.querySelectorAll('.polg').forEach((t) => t.remove()); g.insertAdjacentHTML('afterbegin', polG(it, set[it.id] || null)); const z = g.querySelector('.hotz'); z.classList.remove('right', 'wrong'); if (cls) z.classList.add(cls); };
+    its.forEach((it) => { const g = app.querySelector(`[data-pol="${it.id}"]`); if (g) g.onclick = () => { if (over) return; set[it.id] = set[it.id] === 'a' ? 'b' : 'a'; paint(it); }; });
+    const reveal = () => its.forEach((it) => { set[it.id] = it.right; paint(it, 'right'); });
+    const check = () => {
+      if (over) return;
+      const un = its.filter((it) => !set[it.id]); if (un.length) { fb().className = 'fb no'; fb().innerHTML = `Mark every part first (${un.map((it) => it.name).join(', ')}).`; return; }
+      const bad = its.filter((it) => set[it.id] !== it.right);
+      its.forEach((it) => paint(it, bad.includes(it) ? 'wrong' : 'right'));
+      if (!bad.length) { btn.disabled = true; return ok('✓ Every sign right.'); }
+      bad.forEach((it, n) => { if (n === 0) no(it.gap || st.gap, bad.map((b) => `<b>${b.name}:</b> ${b.note}`).join(' ')); else onMiss(it.gap || st.gap); });
+      if (tries >= 2 && !over) { reveal(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' The blue signs are the right ones. ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { its.forEach((it) => (set[it.id] = it.right)); check(); };
+    window.LAB_WRONG = () => { its.forEach((it) => (set[it.id] = it.right === 'a' ? 'b' : 'a')); check(); };
+    return;
+  }
+  if (st.swap) {
+    const S = st.swap, sel = {}, btn = app.querySelector('.chkc');
+    S.panels.forEach(([p]) => { sel[p] = {}; S.items.forEach(([id]) => (sel[p][id] = S.opts[id][0])); });
+    const NAME = { L: 'inductor', C: 'capacitor', wire: 'wire', open: 'open (a gap)', isrc: 'current source', vsrc: 'voltage source' };
+    const draw = (p, cls = {}) => {
+      const el = app.querySelector(`[data-sp="${p}"]`);
+      const zs = S.items.map(([id, x, y, w, h]) => `<rect class="hotz${cls[id] ? ' ' + cls[id] : ''}" data-sw="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('');
+      el.querySelector('.swpf').innerHTML = S.draw(p, sel[p]).replace(/<\/svg>\s*$/, zs + '</svg>');
+      el.querySelector('.swpl').textContent = S.items.map(([id]) => `${id}: ${NAME[sel[p][id]] || sel[p][id]}`).join(' · ');
+      el.querySelectorAll('[data-sw]').forEach((z) => (z.onclick = () => { if (over) return; const o = S.opts[z.dataset.sw]; sel[p][z.dataset.sw] = o[(o.indexOf(sel[p][z.dataset.sw]) + 1) % o.length]; draw(p); }));
+    };
+    S.panels.forEach(([p]) => draw(p));
+    const check = () => {
+      if (over) return;
+      const bad = [];
+      S.panels.forEach(([p, chip]) => { const cls = {}; S.items.forEach(([id]) => { const r = S.right[p][id], g = sel[p][id]; cls[id] = g === r ? 'right' : 'wrong'; if (g !== r) { const m = ((S.miss || {})[p] || {})[g] || [st.gap, `Not ${NAME[g] || g}.`]; bad.push([m[0], `<b>${chip}:</b> ${m[1]}`]); } }); draw(p, cls); });
+      if (!bad.length) { btn.disabled = true; return ok('✓ All right.'); }
+      bad.forEach(([g, nt], n) => { if (n === 0) no(g, bad.map((b) => b[1]).join(' ')); else onMiss(g); });
+      if (tries >= 2 && !over) { S.panels.forEach(([p]) => { S.items.forEach(([id]) => (sel[p][id] = S.right[p][id])); const cls = {}; S.items.forEach(([id]) => (cls[id] = 'right')); draw(p, cls); }); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' Now each part shows its stand-in. ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { S.panels.forEach(([p]) => S.items.forEach(([id]) => (sel[p][id] = S.right[p][id]))); check(); };
+    window.LAB_WRONG = () => { S.panels.forEach(([p]) => S.items.forEach(([id]) => (sel[p][id] = S.opts[id].find((o) => o !== S.right[p][id])))); check(); };
     return;
   }
   if (st.multi) { // tap a set of parts on the figure (Kruskal: every line of this length that goes in), then check

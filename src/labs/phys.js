@@ -10,7 +10,7 @@ const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFi
 /* a value with its unit, for options and readouts */
 const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
 /* options from numbers: the right one first, wrong ones dropped if they print the same */
-const nopts = (right, wrongs, u = '', n = 4) => opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n);
+const nopts = (right, wrongs, u = '', n = 4) => { const r = opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n); if (r) r.num = { v: right, u, wrong: wrongs.filter((w) => isFinite(w) && q3(w, u) !== q3(right, u)) }; return r; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, s) => a + (b - a) * s;
 const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));

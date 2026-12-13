@@ -108,3 +108,33 @@ const LAB = { key: 'p150vec', title: 'Vectors', plates: [
   { id: 'comp', title: 'Components', watch: COMP_W, predict: COMP_P, turn: COMP_T },
   { id: 'dot', title: 'Dot or cross', watch: DOT_W, predict: DOT_P, turn: DOT_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: place the vector before the numbers, gaps named, and an exam
+   problem (mock midterm Q1, three forces on a ring). ---- */
+LAB.gaps = pgaps(['axis', 'dotcross']);
+LAB.sheet = psheet(['comp', 'mag', 'dir', 'dot', 'eq']);
+dress(LAB, { comp: ['axis', 'axis'], dot: ['dotcross', 'dotcross'] }, {
+  comp: () => ({ nofig: true, q: 'Place $\\vec A$ = 150 N at 35° to the left of the +y axis, before any numbers.', vec: { mag: 150, dir: 125, max: 200, step: 50, lab: 'A', u: 'N', gap: { dir: 'axis' } }, w: 'From +x that is 90° + 35° = 125°: $A_x$ negative, $A_y$ positive.' }),
+});
+function forces3(fresh) {
+  const F1 = fresh ? pick([150, 180, 200]) : 180, a1 = fresh ? pick([30, 35, 40]) : 35, F2 = fresh ? pick([220, 260, 300]) : 260, a2 = fresh ? pick([20, 25, 30]) : 25, F3 = fresh ? pick([100, 120, 150]) : 120;
+  const t2 = 90 + a2, c = (F, t) => [F * Math.cos(t * DEG), F * Math.sin(t * DEG)], [x1, y1] = c(F1, a1), [x2, y2] = c(F2, t2), Rx = x1 + x2, Ry = y1 + y2 - F3, R = Math.hypot(Rx, Ry);
+  let th = Math.atan2(Ry, Rx) / DEG; if (th < 0) th += 360; const th4 = (th + 180) % 360, phi = t2 - a1;
+  const fig = () => { const O = [180, 110], S = 0.32; let s = line(40, 110, 320, 110, { w: 1, c: '#999' }) + line(180, 200, 180, 14, { w: 1, c: '#999' }) + txt(326, 114, '+x', { a: 'start', size: 11, it: true, c: '#777' }) + txt(186, 18, '+y', { a: 'start', size: 11, it: true, c: '#777' });
+    for (const [F, t, l] of [[F1, a1, 'F₁'], [F2, t2, 'F₂'], [F3, 270, 'F₃']]) { const [a, b] = tip(O[0], O[1], F * S, t); s += arr(O[0], O[1], a, b, { c: '#111', lab: l }); }
+    return xsvg(s + txt(232, 104, a1 + '°', { size: 11, c: '#1F4FE0' }) + txt(162, 60, a2 + '°', { size: 11, c: '#1F4FE0' })); };
+  return { marks: 14, text: `Three forces act on a small ring at the origin: $\\vec F_1 = ${F1}$ N at ${a1}.0° above the +x axis; $\\vec F_2 = ${F2}$ N at ${a2}.0° to the left of the +y axis; $\\vec F_3 = ${F3}$ N straight down.`,
+    parts: [['a', 6, 'Find the x- and y-components of each force.'], ['b', 4, 'Find the magnitude and direction of the resultant.'], ['c', 2, 'What fourth force would keep the ring in equilibrium?'], ['d', 2, 'Using the components, find the angle between $\\vec F_1$ and $\\vec F_2$.']],
+    fig, states: {}, trap: '$\\vec F_2$ is measured from +y, not from +x: turn it into ' + t2 + '° first. And the calculator\'s $\\tan^{-1}$ cannot see the quadrant.',
+    steps: [
+      { part: 'a', use: 'comp', q: 'Place $\\vec F_2$ first.', vec: { mag: F2, dir: t2, max: Math.ceil(F2 / 100) * 100, step: 50, lab: 'F₂', u: 'N', gap: { dir: 'axis' } }, w: `From +x: 90° + ${a2}° = ${t2}°.`, line: `$\\vec F_2$ at ${t2}° from +x`, gap: 'axis' },
+      { part: 'a', use: 'comp', why: true, q: '$F_{2x}$ =', num: { v: x2, u: 'N', miss: [[F2 * Math.sin(a2 * DEG), 'axis', 'Sign: $\\vec F_2$ leans left of +y, so $F_{2x}$ is negative.'], [F2 * Math.cos(a2 * DEG), 'axis', 'Measure the angle from +x: ' + t2 + '°.']] }, w: `$${F2}\\cos ${t2}°$.`, line: `$F_{2x} = ${F2}\\cos ${t2}° = ${f3(x2)}$ N`, gap: 'axis' },
+      { part: 'a', use: 'comp', q: '$F_{2y}$ =', num: { v: y2, u: 'N', miss: [[F2 * Math.sin(a2 * DEG), 'axis', 'That is the x-part size: from +x it is ' + t2 + '°.']] }, w: `$${F2}\\sin ${t2}°$.`, line: `$F_{2y} = ${f3(y2)}$ N`, gap: 'axis' },
+      { part: 'a', use: 'comp', q: '$F_{1x}$ and then the rest go the same way. $F_{1x}$ =', num: { v: x1, u: 'N', miss: [[y1, 'axis', 'That is the y-part: x goes with cos.']] }, w: `$${F1}\\cos ${a1}°$; $F_{1y} = ${f3(y1)}$ N, $F_{3x} = 0$, $F_{3y} = -${F3}$ N.`, line: `$F_{1x} = ${f3(x1)}$, $F_{1y} = ${f3(y1)}$; $F_{3x} = 0$, $F_{3y} = -${F3}$ N`, gap: 'axis' },
+      { part: 'b', use: 'mag', q: '$R = \\sqrt{R_x^2 + R_y^2}$ =', num: { v: R, u: 'N', miss: [[Math.hypot(Rx, y1 + y2 + F3), 'axis', '$F_3$ points down: $F_{3y}$ is negative.'], [F1 + F2 - F3, 'axis', 'Forces add as vectors, by components.']] }, w: `$R_x = ${f3(Rx)}$ N, $R_y = ${f3(Ry)}$ N.`, line: `$R_x = ${f3(Rx)}$, $R_y = ${f3(Ry)}$, $R = ${f3(R)}$ N`, gap: 'axis' },
+      { part: 'b', use: 'dir', q: 'Its direction, in degrees from +x (anticlockwise) =', num: { v: th, u: '°', miss: [[th - 180, 'axis', 'Check the quadrant from the signs of $R_x$ and $R_y$.'], [90 - th, 'axis', 'That is from the y axis.']] }, w: `$\\tan^{-1}(${f3(Ry)}/${f3(Rx)})$, then the quadrant.`, line: `$\\theta = ${f3(th)}°$ from +x`, gap: 'axis' },
+      { part: 'c', use: 'eq', q: 'The fourth force: same size, opposite way. Its direction from +x =', num: { v: th4, u: '°', miss: [[th, 'axis', 'That is the resultant itself; the balancing force points the other way.'], [-th, 'axis', 'Opposite means +180°, not a mirror.']] }, w: 'Add 180°.', line: `$\\vec F_4$: ${f3(R)} N at ${f3(th4)}° from +x`, gap: 'axis' },
+      { part: 'd', use: 'dot', why: true, q: 'From $\\vec F_1\\cdot\\vec F_2 = F_1F_2\\cos\\varphi$, the angle φ =', num: { v: phi, u: '°', miss: [[90 - phi, 'dotcross', 'cos φ, not sin φ: the dot product gives the cosine.'], [180 - phi, 'axis', 'Check the sign of the dot product.']] }, w: `$\\cos\\varphi = (F_{1x}F_{2x} + F_{1y}F_{2y})/(F_1F_2)$.`, line: `$\\vec F_1\\cdot\\vec F_2 = ${f3(x1 * x2 + y1 * y2)}$, $\\varphi = ${f3(phi)}°$`, gap: 'dotcross' },
+    ] };
+}
+LAB.exams = [{ id: 'forces3', src: 'MM Q1', title: 'Three forces on a ring', make: forces3 }];

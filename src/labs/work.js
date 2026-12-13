@@ -112,3 +112,30 @@ const LAB = { key: 'p150work', title: 'Work and kinetic energy', plates: [
   { id: 'wke', title: 'Work–energy theorem', watch: WK_W, predict: WK_P, turn: WK_T },
   { id: 'spring', title: 'Spring work', watch: SP_W, predict: SP_P, turn: SP_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: a work ledger per force, F–x by drag, gaps named, and an exam
+   problem (mock final Q4, a spring launch on a rough floor). ---- */
+LAB.gaps = pgaps(['wsign', 'wtot', 'wel', 'wother', 'kinforce']);
+LAB.sheet = psheet(['w', 'wke', 'uel', 'enw', 'fk', 'k1']);
+dress(LAB, { sign: ['wsign', 'wsign'], wke: ['wtot', 'wtot'], spring: ['wel', 'wel'] }, {
+  wke: () => ({ nofig: true, q: 'A 10 N push moves the 2 kg block 8 m from rest on a smooth floor. Fill the work ledger first, one row per force (one block = 10 J).', bars: { cols: [{ lab: 'W_F', v: 8, gap: 'wtot', name: 'The push' }, { lab: 'W_N', v: 0, gap: 'wsign', name: 'Normal force work' }, { lab: 'W_mg', v: 0, gap: 'wsign', name: 'Weight work' }, { lab: 'K₂', v: 8, gap: 'wtot' }], min: -2, max: 9 }, w: 'N and weight are at 90° to the motion: zero work. All 80 J of the push becomes K.' }),
+  spring: () => ({ nofig: true, q: 'A 200 N/m spring is stretched to 0.20 m. Sketch its F–x line first; the shaded area is the work.', graph: { T: 0.2, lo: 0, hi: 50, lab: 'F (N)', tl: 'x (m)', tu: 'm', pts: [[0, 0, 'fix'], [0.2, 40, 'y', 'At 0.20 m', 'wel']], area: true }, w: 'A straight line up to kx = 40 N; the triangle is ½(0.2)(40) = 4 J.' }),
+});
+function launch(fresh) {
+  let k, x, m, mu; do { k = fresh ? pick([400, 500, 600, 800]) : 600; x = fresh ? pick([0.1, 0.12, 0.15, 0.2]) : 0.15; m = fresh ? pick([1, 1.5, 2]) : 1.5; mu = fresh ? pick([0.2, 0.25, 0.3]) : 0.25; } while (0.5 * k * x * x < 3 * mu * m * g * x);
+  const U = 0.5 * k * x * x, Wf = mu * m * g * x, K = U - Wf, u = Math.sqrt((2 * K) / m), d = K / (mu * m * g), a = mu * g, t = u / a;
+  const x2 = fresh ? pick([0.1, 0.12, 0.14]) : 0.12, D = fresh ? pick([1.2, 1.5, 2]) : 1.5, mu2 = (0.5 * k * x2 * x2) / (m * g * D), bl = U / 6;
+  const fig = () => xsvg(`<rect x="14" y="80" width="10" height="70" fill="#E9E9E9"/>` + ground(14, 346, 150) + spring(24, 132, 92, { n: 9 }) + box(92, 114, 40, 36, { lab: m + ' kg' }) + line(92, 162, 132, 162, { c: '#999', dash: '3 3' }) + txt(112, 176, x + ' m', { size: 11, c: '#777' }) + txt(250, 170, `rough all the way, μₖ = ${mu}`, { size: 11, c: '#777' }) + txt(58, 110, `k = ${k} N/m`, { size: 11, c: '#777' }));
+  return { marks: 18, text: `A ${m} kg block is pushed against a horizontal spring ($k = ${k}$ N/m), compressing it ${x} m, and released from rest. The floor is rough, $\\mu_k = ${mu}$, all the way, including under the spring. The block leaves the spring at its natural length.`,
+    parts: [['a', 2, 'How much elastic potential energy is stored?'], ['b', 5, "Find the block's speed as it leaves the spring."], ['c', 4, 'How far does it slide after leaving the spring?'], ['d', 3, 'Find its deceleration and how long it takes to stop.'], ['e', 4, `On another floor the spring is compressed ${x2} m and the block stops ${D} m from where it was released. Find $\\mu_k$.`]],
+    fig, states: {}, trap: 'Friction acts under the spring too: it takes $\\mu_kmg \\times ' + x + '$ m before the block even leaves. And the sheet\'s $W_{el}$ is the spring\'s own work.',
+    steps: [
+      { part: 'a', use: 'uel', q: '$U_{el}$ =', num: { v: U, u: 'J', miss: [[k * x * x, 'wel', 'The ½ is missing: it is the area of a triangle.'], [k * x, 'wel', 'That is the force at full compression.']] }, w: '$\\tfrac12kx^2$.', line: `$U_{el} = \\tfrac12(${k})(${x})^2 = ${f3(U)}$ J`, gap: 'wel' },
+      { part: 'b', use: 'enw', why: true, q: `The ledger from release to leaving the spring (one block = ${f3(bl)} J):`, bars: { groups: [['released', 0, 1], ['', 2, 2], ['leaves', 3, 4]], cols: [{ lab: 'U_el', v: 6, gap: 'wel' }, { lab: 'K₁', v: 0, gap: 'wother' }, { lab: 'W_oth', v: -Wf / bl, gap: 'wother', name: 'Friction work' }, { lab: 'U_el', v: 0, gap: 'wel', name: 'U_el at the end' }, { lab: 'K₂', v: K / bl, gap: 'wother', name: 'K as it leaves' }], min: -3, max: 7 }, w: 'The spring gives all its energy; friction under the spring takes a slice.', gap: 'wother' },
+      { part: 'b', use: 'enw', q: 'Speed as it leaves the spring =', num: { v: u, u: 'm/s', miss: [[Math.sqrt((2 * U) / m), 'wother', 'Friction acts under the spring too.'], [Math.sqrt((2 * (U + Wf)) / m), 'wother', '$W_{other}$ is negative.']] }, w: `$${f3(U)} - ${f3(Wf)} = \\tfrac12(${m})u^2$.`, line: `$\\tfrac12(${m})u^2 = ${f3(U)} - ${mu}(${m})(9.8)(${x}) \\Rightarrow u = ${f3(u)}$ m/s`, gap: 'wother' },
+      { part: 'c', use: 'wke', q: 'Distance after leaving the spring =', num: { v: d, u: 'm', miss: [[U / (mu * m * g), 'wother', 'That is from the release point, using all of U: some was already spent under the spring.'], [d + x, 'wother', 'Measure from where it leaves the spring.']] }, w: '$-\\mu_kmgd = 0 - K$.', line: `$d = \\dfrac{${f3(K)}}{${mu}(${m})(9.8)} = ${f3(d)}$ m`, gap: 'wother' },
+      { part: 'd', use: 'k1', q: 'Time to stop after leaving the spring =', num: { v: t, u: 's', miss: [[u / (mu * m * g), 'kinforce', 'The deceleration is $\\mu_kg$: the force divided by m.'], [d / u, 'not', 'The speed is not constant: use $u = u_0 + at$ with $a = -\\mu_kg$.']] }, w: `$a = \\mu_kg = ${f3(a)}$ m/s², $t = u/a$.`, line: `$a = ${f3(a)}$ m/s², $t = ${f3(u)}/${f3(a)} = ${f3(t)}$ s`, gap: 'kinforce' },
+      { part: 'e', use: 'enw', why: true, q: '$\\mu_k$ of the new floor =', num: { v: mu2, u: '', miss: [[(0.5 * k * x2 * x2) / (m * g * (D - x2)), 'wother', 'The friction acts over the whole ' + D + ' m, from release.'], [(k * x2 * x2) / (m * g * D), 'wel', 'The ½ in ½kx².']] }, w: '$\\tfrac12kx^2 = \\mu_kmgD$: all the spring energy goes into friction over D.', line: `$\\mu_k = \\dfrac{\\tfrac12(${k})(${x2})^2}{(${m})(9.8)(${D})} = ${f3(mu2)}$`, gap: 'wother' },
+    ] };
+}
+LAB.exams = [{ id: 'launch', src: 'MF Q4', title: 'A spring launch on a rough floor', make: launch }];
