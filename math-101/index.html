@@ -127,19 +127,19 @@ const T=[
  ['2','Relations','four forms, properties, closures, Hasse','relations','relations-lab','hasse',[]],
  ['3','Functions','one-to-one, onto, inverse, composition','functions','functions-lab','fn',[]],
  ['3','Pigeonhole','socks, birthdays, remainders','more3','functions-lab#pigeon','pig',[['Two dice, Q12(d)','pigeonhole/watch/q12d'],['Birthdays, Q14(b)','pigeonhole/watch/q14b'],['The party proof','pigeonhole/write/ex12']]],
- ['4','Logic: truth tables','not, and, or, ⇒; tautology, equivalence','q1','logic-lab','tt',[['Example 5 table','logic/watch/ex5'],['Equivalence, HW Q2','logic/watch/q2'],['Your turn, Q3(d)','logic/turn/q3d']]],
- ['5','Induction','sums and divisibility','q2','proofs-lab','dom',[['Sum, Q10(a)','proofs/watch/q10a'],['Divisibility, Ex 9','proofs/watch/ex9'],['Your turn, Q10(c)','proofs/turn/q10c']]],
+ ['4','Logic: truth tables','not, and, or, ⇒; tautology, equivalence','q1','exam-lab#x-q1','tt',[['Example 5 table','logic/watch/ex5'],['Equivalence, HW Q2','logic/watch/q2'],['Your turn, Q3(d)','logic/turn/q3d']]],
+ ['5','Induction','sums and divisibility','q2','exam-lab#x-q2','dom',[['Sum, Q10(a)','proofs/watch/q10a'],['Divisibility, Ex 9','proofs/watch/ex9'],['Your turn, Q10(c)','proofs/turn/q10c']]],
  ['5','Direct proof, contradiction','in the notes’ phrasing','more1','direct-contradiction-lab','qed',[['Direct, Q3','proofs/write/q3'],['Contradiction, √3','proofs/write/q8b']]],
- ['6','Euclid’s algorithm + s, t','new numbers every time','q3','proofs-lab','euc',[['gcd(78, 216)','euclid/watch/ex1'],['gcd(1568, 890)','euclid/watch/ex2'],['Your turn, Q1(c)','euclid/turn/q1c']]],
- ['7','Complete graphs Kₙ','Euler, Hamilton, planar','q4','graphs-lab','k5',[['K5 is not planar','graphs/planar/k5'],['K6 bound','graphs/planar/q16'],['K5 Hamilton cycle','graphs/hamilton/k5']]],
- ['7','Degrees, Euler, Dirac, faces','handshake and 3f ≤ 2e','q5','graphs-lab','eul',[['Euler path, Q1(a)','graphs/euler/q1a'],['Fleury, Q1(b)','graphs/euler/q1b'],['Dirac, Q9(a)','graphs/hamilton/q9a'],['Faces, Q18','graphs/planar/q18']]],
- ['7','Dijkstra','box = order | label','q6','algorithms-lab','dij',[['Q11','graphs/dijkstra/q11'],['Q12','graphs/dijkstra/q12']]],
- ['7','Kruskal + interval for x','plus lines already installed','q7','algorithms-lab','tree',[['Q21','graphs/kruskal/q21'],['Forced edge, Q22','graphs/kruskal/q22']]],
+ ['6','Euclid’s algorithm + s, t','new numbers every time','q3','exam-lab#x-q3','euc',[['gcd(78, 216)','euclid/watch/ex1'],['gcd(1568, 890)','euclid/watch/ex2'],['Your turn, Q1(c)','euclid/turn/q1c']]],
+ ['7','Complete graphs Kₙ','Euler, Hamilton, planar','q4','exam-lab#x-q4','k5',[['K5 is not planar','graphs/planar/k5'],['K6 bound','graphs/planar/q16'],['K5 Hamilton cycle','graphs/hamilton/k5']]],
+ ['7','Degrees, Euler, Dirac, faces','handshake and 3f ≤ 2e','q5','exam-lab#x-q5','eul',[['Euler path, Q1(a)','graphs/euler/q1a'],['Fleury, Q1(b)','graphs/euler/q1b'],['Dirac, Q9(a)','graphs/hamilton/q9a'],['Faces, Q18','graphs/planar/q18']]],
+ ['7','Dijkstra','box = order | label','q6','exam-lab#x-q6','dij',[['Q11','graphs/dijkstra/q11'],['Q12','graphs/dijkstra/q12']]],
+ ['7','Kruskal + interval for x','plus lines already installed','q7','exam-lab#x-q7','tree',[['Q21','graphs/kruskal/q21'],['Forced edge, Q22','graphs/kruskal/q22']]],
  ['7','Matrices, isomorphism, trees','planar counting too','more2','graphs3-lab','mx',[['Matrices, Q13(i)','graphs/matrix/q13i'],['Isomorphic, Q15(b)','graphs/iso/q15b'],['Not isomorphic, Q15(d)','graphs/iso/q15d'],['Faces, Q19','graphs/planar/q19']]],
  ['8','Statistics','charts, mean, median, spread','soon:31 Dec','','bars',[]],
  ['9','Calculus','continuity, derivative, integral','soon:31 Dec','','curve',[]]];
 /* progress ring per tile: [storage key, activity ids] (activities finished in that lab) */
-const RING={sets:['setslab',['rules','expr','incex','express','laws']],relations:['rellab',['rules','four','classify','closures','hasse']],functions:['fnlab',['rules','arrows','injsurj','rational','compose']],more3:['fnlab',['pigeon']],
+const RING={sets:['setslab',['rules','expr','incex','express','laws']],relations:['rellab',['rules','four','classify','closures','hasse']],functions:['fnlab',['rules','arrows','injsurj','rational','compose']],more3:['fnlab',['pigeon']],q1:['m101x',['x-q1']],q2:['m101x',['x-q2']],q3:['m101x',['x-q3']],q4:['m101x',['x-q4']],q5:['m101x',['x-q5']],q6:['m101x',['x-q6']],q7:['m101x',['x-q7']],
  q1:['logiclab',['quick','exam','taut','eq','eq3','paper']],q2:['prooflab',['s1','s2','s3']],more1:['dclab',['qf','d1','d2','c1','c2','c3']],q3:['prooflab',['eu']],
  q4:['graphlab',['planar','quick','q4']],q5:['graphlab',['q5a','q5b']],q6:['algolab',['dij']],q7:['algolab',['kr','int','kc']],more2:['graph3lab',['adj','iso','not','tree','px']]};
 const ring=k=>{const r=RING[k];if(!r)return'';let d={};try{d=JSON.parse(localStorage.getItem(r[0])||'{}')}catch(e){}
