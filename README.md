@@ -6,7 +6,7 @@ UNIC study tools in one site: https://nikolasneofytou.github.io/varro/
 - `ece-100/`: Electric Circuits I. A hub (`index.html`) with Hodos (`hodos/`, circuits step by step, the build of the private `hodos` repo) and generated labs in `labs/`: RL circuits (first-order RL transients, on the PHYS-150 engine with `circ.js` circuit parts).
 - `comp-113/`: Programming Principles II (C++). A hub like MATH-101's, the Pointers lab (`labs/pointers-lab.html`, the Pointer Plate from the private `university` repo dressed by `tools/comp113_pointers.py`) and generated Recursion, Structures and 2D-arrays labs.
 - `phys-150/`: General Physics I, mechanics (Lectures 1–8). A hub and eight generated labs, each a list of plates with three tabs: Watch (an animated scene with pause, replay and a scrubber, live numbers), Predict (the scene stops before the moment that matters, then plays out) and Your turn (fresh numbers, one tap per line of the exam answer). Letters follow the final's equation sheet (u for velocity, g = 9.8).
-- `math-195/riemann/`: Calculus I. Riemann sums becoming the integral, played and scrubbed live (the build of the private `kinema` repo, `spike/`, dressed in the plate look by a style block at the end of its head).
+- `math-195/`: Calculus I. A hub (`index.html`) with three generated labs in `labs/` (Limits, Continuity, The derivative, from HW1 and HW2) and Riemann sums (`riemann/`, the build of the private `kinema` repo, `spike/`, dressed by `tools/riemann_agora.css`). Answers are typed: numbers read fractions, roots and π (−4/5, sqrt(5)), limits take ∞, −∞ and does not exist, and derivatives are typed as expressions, checked by value at random points and shown back as maths. One plate has you drag a tangent to the right slope.
 
 Plain static files, no build step. House rules: light theme only, as little text as possible.
 
@@ -14,8 +14,17 @@ Plain static files, no build step. House rules: light theme only, as little text
 
 - `python3 tools/stoa_shell.py`: adds the shared Varro bar (Varro › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
 - `node tools/check.mjs`: every page on a phone, no script errors, no sideways scroll, no broken local links. Runs on every push (`.github/workflows/check.yml`).
-- `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`). Then it reapplies the shell.
+- `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`); the MATH-195 labs into `math-195/labs/` (the same engine, plus `calc.js` graph panels). Then it reapplies the shell.
 - `python3 tools/comp113_pointers.py SRC`: rebuilds `comp-113/labs/pointers-lab.html` from the Pointer Plate (`university` repo, `.../comp-113-programming-principles-2/personal_files/midterm/pointer-plate-b-alt.html`): Agora styles, a full page for the Varro bar, personal wording made general. It stops if a sentence it rewords has moved. `node src/labs/test.cjs` taps through every activity of every generated lab (and draws every PHYS-150 scene at 40 moments, looking for NaN) (set `KATEX_DIR` to a local KaTeX `dist/` if cdnjs is blocked).
+
+## Usage counts
+
+`assets/count.js` sends anonymous counts to GoatCounter (no cookies, no IDs, nothing stored on the device): page views,
+and lab events as short paths: `open/`, `done/`, `clean/`, `left/<lab>/<activity>/<i>-of-<N>` (where people stop),
+`miss/<lab>/<activity>/step-<i>` (wrong first taps), `gap/` and `gap-closed/` (named misunderstandings), `due/shown/` and
+`due/open/` (Due today). It hooks what the engines already do, so the labs need no changes; `tools/stoa_shell.py` adds it
+to every page it dresses, and the home page, hubs and 404 load it by hand. It is off until `SITE` in the file is set,
+on localhost and in automated browsers. Open any page with `#no-count` to stop counting your own device (`#count` undoes it).
 
 ## The name
 

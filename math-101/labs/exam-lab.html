@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="MATH-101 practice-paper questions answered by doing, one tap at a time."><meta property="og:title" content="Exam problems · Varro"><meta property="og:description" content="MATH-101 practice-paper questions answered by doing, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/labs/exam-lab.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exam problems · MATH-101</title>
 <meta name="claude:search" content="MATH-101 practice-paper questions answered by doing: fill the truth table, order the induction proof, run Euclid, give verdicts with witnesses for Kn and degrees, run Dijkstra and Kruskal on the figure.">
@@ -212,9 +221,20 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
 .eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
 .degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
 .degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}
+/* typed maths (MATH-195): ∞ / DNE chips, maths keys for phones, the answer shown back as maths */
+.chips,.mkeys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips button,.mkeys button{min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button:hover,.mkeys button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button:disabled{opacity:.4}
+.mkeys button{border-color:#D6D6D6;font-weight:700}
+.expr .lhs{font:800 18px Inter,system-ui,sans-serif;flex:none;white-space:nowrap}
+.expr input{font-size:19px;font-variant-numeric:normal}
+.pv{min-height:30px;margin:6px 0 0;font-size:19px;color:var(--acc);overflow-x:auto;overflow-y:hidden}
+.pv.bad{font:600 14px Inter,system-ui,sans-serif;color:var(--mut)}
 
 :root{  }
 </style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Exam problems</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
 <div class="wrap" id="app"></div>
 <script>
 /* Built by src/labs/build.py from src/labs/exam101.js + engine.js. Edit those, not this file. */
@@ -1021,7 +1041,7 @@ function run(p, s, P) {
     app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div>${ansHTML(st)}</div>`;
     wire();
     const pl = figure(i, st);
-    if (st.tap || st.pol) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
+    if (st.tap || st.multi || st.pol) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
     ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { slips++; slipped = true; } }, () => {
       if (st.line) lines.push(st.line);
       const nxt = () => { i++; show(); };
@@ -1045,7 +1065,10 @@ function run(p, s, P) {
 }
 /* ---- answering by doing: a step is answered in one of four ways ----
    o: [right, ...wrong]                      pick one (kept for quick concept checks)
-   num: {v, u, miss: [[value, gap, note]]}   type the number; a typed wrong value that matches a known slip names it
+   num: {v, u, miss: [[value, gap, note]], chips?, keys?, show?}   type the number; a typed wrong value that matches a known slip
+      names it. Fractions, roots and π are read (−4/5, sqrt(5)); v may be Infinity, -Infinity or 'dne' (chips: ∞ −∞ DNE buttons)
+   expr: {f, vars?: ['x'], miss: [[text, gap, note]], tex?, lhs?, dom?}   type an expression; equal by value at random points
+   slope: {f, x0, xr, yr, m, gaps?: {sign, size}}   drag a line through (x0, f(x0)) until it is the tangent (slope m)
    tap: {zones: [[id, x, y, w, h, r?]], right, miss: {id: [gap, note]}}   tap the part on the figure
    curve: {T, lo, hi, x0, xf, tau, u, lab, gaps: {x0, xf, tau}}      drag the start, the end and the τ point
    multi: {zones, right: [ids], miss: {id: [gap, note]}, lack?: [gap, note], test?(sel) => null | [gap, note, ids], hint?}   tap a set of parts, then check
@@ -1064,6 +1087,121 @@ function run(p, s, P) {
 const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
 const polG = (it, set) => { const [pa, pb] = set === 'a' ? ['+', '−'] : set === 'b' ? ['−', '+'] : ['?', '?']; const c = set ? '#1F4FE0' : '#9A9A9A';
   return `<text class="polg" data-pg="${it.id}a" x="${it.a[0]}" y="${it.a[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pa}</text><text class="polg" data-pg="${it.id}b" x="${it.b[0]}" y="${it.b[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pb}</text>`; };
+/* ---- typed maths (MATH-195, 13 Dec 2026): answers like -4/5, sqrt(5), 24x^7 + 2, (3 - 8x - 3x^2)/(x^2 + 1)^2.
+   MX.parse(text, vars) gives a tree, MX.tex(tree) its TeX (shown back as you type), MX.fn(text, vars) a function of
+   {x: …}, MX.same(f, g, vars, dom) compares two functions at random points. No eval. ---- */
+const MX = (() => {
+  const FN = { sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, abs: Math.abs, exp: Math.exp };
+  const TF = { sqrt: (a) => `\\sqrt{${a}}`, cbrt: (a) => `\\sqrt[3]{${a}}`, abs: (a) => `\\left|${a}\\right|`, exp: (a) => `e^{${a}}`, sin: (a) => `\\sin\\left(${a}\\right)`, cos: (a) => `\\cos\\left(${a}\\right)`, tan: (a) => `\\tan\\left(${a}\\right)`, ln: (a) => `\\ln\\left(${a}\\right)` };
+  const NAMES = Object.keys(FN).sort((a, b) => b.length - a.length);
+  function lex(s, vars) {
+    s = s.replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').toLowerCase();
+    const out = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const num = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+      if (num) { out.push({ k: 'n', v: parseFloat(num[1]), s: num[1] }); i += num[1].length; continue; }
+      if (/[a-z]/.test(c)) {
+        const rest = s.slice(i), fn = NAMES.find((n) => rest.startsWith(n));
+        if (fn) { out.push({ k: 'f', f: fn }); i += fn.length; continue; }
+        if (rest.startsWith('pi')) { out.push({ k: 'n', v: Math.PI, s: '\\pi' }); i += 2; continue; }
+        if (vars.includes(c)) { out.push({ k: 'v', n: c }); i++; continue; }
+        if (c === 'e') { out.push({ k: 'n', v: Math.E, s: 'e' }); i++; continue; }
+        throw new Error(`no letter ${c} here${vars.length ? ' (use ' + vars.join(', ') + ')' : ''}`);
+      }
+      if ('+-*/^()'.includes(c)) { out.push({ k: c }); i++; continue; }
+      throw new Error(`can't read “${c}”`);
+    }
+    return out;
+  }
+  function parse(text, vars = []) {
+    const T = lex(String(text), vars); let p = 0;
+    if (!T.length) throw new Error('type something');
+    const peek = () => T[p] || { k: 'end' }, eat = (k) => { if (peek().k !== k) throw new Error(k === ')' ? 'a bracket is not closed' : `expected ${k}`); return T[p++]; };
+    const starts = (t) => t.k === 'n' || t.k === 'v' || t.k === 'f' || t.k === '(';
+    function expr() { let a = term(); while (peek().k === '+' || peek().k === '-') { const o = T[p++].k; a = { t: o, a, b: term() }; } return a; }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const t = peek();
+        if (t.k === '*' || t.k === '/') { p++; a = { t: t.k, a, b: unary() }; }
+        else if (starts(t)) a = { t: '*', a, b: power(), imp: true };
+        else return a;
+      }
+    }
+    function unary() { if (peek().k === '-') { p++; return { t: 'neg', a: unary() }; } if (peek().k === '+') { p++; return unary(); } return power(); }
+    function power() { const b = primary(); if (peek().k === '^') { p++; return { t: '^', a: b, b: unary() }; } return b; }
+    function primary() {
+      const t = peek();
+      if (t.k === 'n') { p++; return { t: 'n', v: t.v, s: t.s }; }
+      if (t.k === 'v') { p++; return { t: 'v', n: t.n }; }
+      if (t.k === 'f') { p++; const a = peek().k === '(' ? primary() : power(); return { t: 'f', f: t.f, a }; }
+      if (t.k === '(') { p++; const a = expr(); eat(')'); return { t: 'p', a }; }
+      if (t.k === 'end') throw new Error('it stops too soon');
+      throw new Error(`“${t.k}” in the wrong place`);
+    }
+    const tree = expr();
+    if (p < T.length) throw new Error(peek().k === ')' ? 'one bracket too many' : 'something is left over');
+    return tree;
+  }
+  function ev(n, env) {
+    switch (n.t) {
+      case 'n': return n.v; case 'v': return env[n.n]; case 'p': return ev(n.a, env); case 'neg': return -ev(n.a, env);
+      case '+': return ev(n.a, env) + ev(n.b, env); case '-': return ev(n.a, env) - ev(n.b, env);
+      case '*': return ev(n.a, env) * ev(n.b, env); case '/': return ev(n.a, env) / ev(n.b, env);
+      case '^': { const b = ev(n.a, env), e = ev(n.b, env); if (b < 0 && !Number.isInteger(e)) { const q = Math.round(1 / e); if (Math.abs(1 / e - q) < 1e-9 && q % 2) return -Math.pow(-b, e); } return Math.pow(b, e); }
+      case 'f': return FN[n.f](ev(n.a, env));
+    }
+    return NaN;
+  }
+  const bare = (n) => (n.t === 'p' ? n.a : n);
+  const atom = (n) => n.t === 'n' || n.t === 'v' || n.t === 'p' || n.t === 'f';
+  function tex(n) {
+    switch (n.t) {
+      case 'n': return n.s; case 'v': return n.n; case 'p': return `\\left(${tex(n.a)}\\right)`;
+      case 'neg': return '-' + (n.a.t === '+' || n.a.t === '-' ? `\\left(${tex(n.a)}\\right)` : tex(n.a));
+      case '+': return tex(n.a) + ' + ' + tex(n.b);
+      case '-': return tex(n.a) + ' - ' + (n.b.t === '+' || n.b.t === '-' ? `\\left(${tex(n.b)}\\right)` : tex(n.b));
+      case '*': { const w = (x) => (x.t === '+' || x.t === '-' ? `\\left(${tex(x)}\\right)` : tex(x)); const L = w(n.a), R = w(n.b); const dot = !n.imp || /^[\d.-]/.test(R) || n.b.t === 'neg'; return L + (dot ? ' \\cdot ' : ' ') + R; }
+      case '/': return `\\dfrac{${tex(bare(n.a))}}{${tex(bare(n.b))}}`;
+      case '^': return (atom(n.a) && !(n.a.t === 'n' && n.a.v < 0) ? tex(n.a) : `\\left(${tex(n.a)}\\right)`) + `^{${tex(bare(n.b)).replace(/\\dfrac/g, '\\tfrac')}}`;
+      case 'f': return TF[n.f](tex(bare(n.a)));
+    }
+    return '';
+  }
+  const fn = (text, vars = ['x']) => { const t = parse(text, vars); return (env) => ev(t, env); };
+  const val = (text) => ev(parse(text, []), {});
+  /* equal as functions: compared at up to 14 random points where both are finite (dom = {var: [lo, hi]}) */
+  function same(f, g, vars = ['x'], dom = {}) {
+    let n = 0;
+    for (let k = 0; k < 40 && n < 8; k++) {
+      const env = {}; vars.forEach((v) => { const [a, b] = dom[v] || (v === 'h' ? [0.15, 1.4] : [0.35, 2.7]); env[v] = a + (b - a) * ((k * 0.6180339887 + vars.indexOf(v) * 0.37) % 1); });
+      const x = f(env), y = g(env);
+      if (!isFinite(y) || Math.abs(y) > 1e7) continue;
+      if (!isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
+      n++;
+    }
+    return n >= 3;
+  }
+  return { parse, tex, fn, val, same };
+})();
+window.MX = MX;
+/* a typed number: a decimal, a fraction (-4/5), a root (sqrt(5), √(2/5)), π; or ∞, −∞, DNE (does not exist) */
+const readNum = (raw) => {
+  const t = String(raw).trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (/^(dne|doesnotexist|none|undefined|nolimit)$/.test(t)) return 'dne';
+  if (/^\+?(∞|inf|infinity|oo)$/.test(t)) return Infinity;
+  if (/^-(∞|inf|infinity|oo)$/.test(t)) return -Infinity;
+  try { return MX.val(t.replace(/(\d),(\d)/g, '$1.$2')); } catch (e) { return NaN; }
+};
+const same = (x, v) => (typeof x === 'number' && typeof v === 'number' && isFinite(x) && isFinite(v) ? close(x, v) : x === v);
+const fin = (v) => typeof v === 'number' && isFinite(v);
+const showV = (N) => (N.show ? `$${N.show}$` : N.v === 'dne' ? 'does not exist' : N.v === Infinity ? '∞' : N.v === -Infinity ? '−∞' : f3(N.v));
+const kx = (tx) => { try { return window.katex ? katex.renderToString(tx, { throwOnError: false }) : ''; } catch (e) { return ''; } };
+/* a key row for phones: the characters a maths answer needs that a phone keyboard hides */
+const keyRow = (keys) => `<div class="mkeys" aria-label="Maths keys">${keys.map((k) => `<button type="button" data-k="${k}">${k === 'sqrt(' ? '√' : k}</button>`).join('')}</div>`;
+const wireKeys = (inp) => app.querySelectorAll('.mkeys button').forEach((b) => (b.onclick = () => { if (inp.disabled) return; const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.dataset.k + inp.value.slice(z); const c = a + b.dataset.k.length; inp.focus({ preventScroll: true }); inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input')); }));
 const hot = (svgStr, st) => { if (st && st.pol) return svgStr.replace(/<\/svg>\s*$/, st.pol.items.map((it) => `<g data-pol="${it.id}">${polG(it, null)}<rect class="hotz" x="${it.zone[0]}" y="${it.zone[1]}" width="${it.zone[2]}" height="${it.zone[3]}" rx="4"/></g>`).join('') + '</svg>'); const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
 /* unit prefixes: 'ms' -> ['m', 's']; units with no plain prefix form (%, s⁻¹) -> null */
 const PF = { 'µ': 1e-6, m: 1e-3, '': 1, k: 1e3 }, BASE = ['V', 'A', 'Ω', 'J', 's', 'H', 'W', 'F'];
@@ -1090,8 +1228,9 @@ const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group
 function ansHTML(st) {
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
-  if (st.num) { const su = pfxOn(st);
-    return `<form class="num" autocomplete="off"><input type="text" inputmode="decimal" enterkeyhint="done" aria-label="Your answer" data-v="${st.num.v}" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}<div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.expr) return `<form class="num expr" autocomplete="off">${st.expr.lhs ? `<span class="lhs">${st.expr.lhs}</span>` : ''}<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${st.expr.ph || 'type it, e.g. 3x^2 - 1/x'}"><button type="submit">Check</button></form>${keyRow((st.expr.vars || ['x']).concat(['^', '/', 'sqrt(', '(', ')']))}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.slope) return `<div class="cwrap"></div><p class="hint">Drag the cobalt handle: turn the line until it just touches the curve at the dot.</p><button type="button" class="chkc">Check my tangent</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pol) return `<p class="hint">Tap each part to put its + on the higher end. Tap again to flip.</p><button type="button" class="chkc">Check my signs</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.swap) return `<p class="hint">Tap each part until it shows what it acts as at that instant.</p><div class="swp">${st.swap.panels.map(([id, chip]) => `<div class="swpp" data-sp="${id}"><span class="chip">${chip}</span><div class="swpf"></div><p class="swpl"></p></div>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -1139,29 +1278,89 @@ function ansBind(st, onMiss, onRight) {
     return;
   }
   if (st.num) {
-    const f = app.querySelector('form.num'), inp = f.querySelector('input'), su = pfxOn(st);
+    const N = st.num, f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv'), su = pfxOn(st);
     let pf = null; const pbs = app.querySelectorAll('.pfx button');
     const setP = (k) => { pf = k; pbs.forEach((b) => { const on = b.dataset.p === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
     pbs.forEach((b) => (b.onclick = () => { if (!over) setP(b.dataset.p); }));
-    const lock = () => { inp.disabled = true; f.querySelector('button').disabled = true; pbs.forEach((b) => (b.disabled = true)); };
     const check = () => {
-      const raw = inp.value.trim().replace(',', '.').replace(/[−–]/g, '-'); let x = parseFloat(raw);
-      if (raw === '' || !isFinite(x)) { fb().className = 'fb no'; fb().innerHTML = 'Type a number.'; return; }
+      if (over) return;
+      let x = readNum(inp.value);
+      if (inp.value.trim() === '' || (typeof x === 'number' && isNaN(x))) { fb().className = 'fb no'; fb().innerHTML = N.chips ? 'Type a number, or tap ∞, −∞ or does not exist.' : 'Type a number (a fraction like −4/5 is fine).'; return; }
       if (su && pf === null) { fb().className = 'fb no'; fb().innerHTML = 'Pick the unit too.'; return; }
-      const typed = x; if (su) x = (x * PF[pf]) / PF[su[0]]; // into the step's own unit
-      if (close(x, st.num.v)) { lock(); inp.classList.add('right'); return ok('✓ Right.'); }
+      const typedV = x; if (su && fin(x)) x = (x * PF[pf]) / PF[su[0]]; // into the step's own unit
+      if (same(x, N.v)) { pbs.forEach((q) => (q.disabled = true)); inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
       inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
-      const m = (st.num.miss || []).find(([v]) => isFinite(v) && close(x, v));
-      const off = su && st.num.v !== 0 && [1e3, 1e-3, 1e6, 1e-6].find((k) => close(x * k, st.num.v));
-      if (m) no(m[1], m[2]);
-      else if (off) no('prefix', `Right digits, wrong size: ${f3(typed)} ${pf}${su[1]} is ${off > 1 ? 'too small' : 'too big'} by a factor of ${f3(off > 1 ? off : 1 / off)}. Check the prefixes you multiplied.`);
-      else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
-      if (tries >= 2 && !over) { lock(); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${f3(st.num.v)} ${st.num.u || ''}.</b> ${st.w}`; onRight(false); }
+      const m = (N.miss || []).find(([v]) => (typeof v === 'number' && isNaN(v) ? false : same(x, v)));
+      const off = su && fin(x) && fin(N.v) && N.v !== 0 && [1e3, 1e-3, 1e6, 1e-6].find((k) => close(x * k, N.v));
+      if (m) no(m[1], m[2]); else if (off) no('prefix', `Right digits, wrong size: ${f3(typedV)} ${pf}${su[1]} is ${off > 1 ? 'too small' : 'too big'} by a factor of ${f3(off > 1 ? off : 1 / off)}. Check the prefixes you multiplied.`); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
     };
     f.onsubmit = (e) => { e.preventDefault(); check(); };
-    window.LAB_SOLVE = () => { inp.value = String(st.num.v); if (su) setP(su[0]); check(); };
-    window.LAB_WRONG = () => { inp.value = String(st.num.v * 3 + 7); if (su) setP(su[0]); check(); };
+    inp.oninput = () => { const t = inp.value.trim(); if (!/[a-z√π/(^]/i.test(t) || /^[-−+]?(∞|inf|dne)/i.test(t)) { pv.innerHTML = ''; return; } try { pv.innerHTML = '= ' + kx(MX.tex(MX.parse(t.replace(/[−–]/g, '-'), [])))} catch (e) { pv.innerHTML = ''; } };
+    app.querySelectorAll('.chips button').forEach((c) => (c.onclick = () => { if (over) return; inp.value = c.dataset.c; pv.innerHTML = ''; check(); }));
+    if (N.keys) wireKeys(inp);
+    const typed = (v) => (v === 'dne' ? 'DNE' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v));
+    window.LAB_SOLVE = () => { inp.value = typed(N.v); if (su) setP(su[0]); check(); };
+    window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; if (su) setP(su[0]); check(); };
     if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.expr) { // type an expression; checked by value at random points, shown back as maths while you type
+    const E = st.expr, vars = E.vars || ['x'], f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv');
+    const ans = MX.fn(E.f, vars), dom = E.dom || {};
+    inp.oninput = () => { const t = inp.value.trim(); if (!t) { pv.innerHTML = ''; return; } try { pv.innerHTML = (E.lhs ? '' : '= ') + kx((E.lt || '') + MX.tex(MX.parse(t, vars))); pv.classList.remove('bad'); } catch (e) { pv.textContent = e.message; pv.classList.add('bad'); } };
+    wireKeys(inp);
+    const check = () => {
+      if (over) return;
+      let g; try { g = MX.fn(inp.value, vars); } catch (e) { fb().className = 'fb no'; fb().innerHTML = 'I can’t read that yet: ' + e.message + '.'; return; }
+      if (MX.same(g, ans, vars, dom)) { inp.disabled = true; f.querySelector('button').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (E.miss || []).find(([mt]) => { try { return MX.same(g, MX.fn(mt, vars), vars, dom); } catch (e) { return false; } });
+      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Do one piece at a time, then put them together.' : 'Not yet. Check each term and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: $${E.tex || MX.tex(MX.parse(E.f, vars))}$.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    window.LAB_SOLVE = () => { inp.value = E.f; check(); };
+    window.LAB_WRONG = () => { inp.value = '12345' + vars[0]; check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.slope) { // drag a line through a point on the curve until it is the tangent
+    const S = st.slope, wrap = app.querySelector('.cwrap'), y0 = S.f(S.x0), dx = (S.xr[1] - S.xr[0]) * 0.2;
+    const u = { m: S.start === undefined ? (S.m > 0 ? -0.6 : 0.6) * Math.max(1, Math.abs(S.m)) : S.start, show: false };
+    const W = 360, H = 220, px = 30, py = 12, pw = 316, ph = 186;
+    const X = (x) => px + ((x - S.xr[0]) / (S.xr[1] - S.xr[0])) * pw, Y = (y) => py + ph - ((y - S.yr[0]) / (S.yr[1] - S.yr[0])) * ph;
+    const draw = () => {
+      const cid = 'sc' + Math.random().toString(36).slice(2, 7);
+      let s = `<defs><clipPath id="${cid}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+      if (S.yr[0] < 0 && S.yr[1] > 0) s += line(px, Y(0), px + pw, Y(0), { c: '#BBB', w: 1 });
+      if (S.xr[0] < 0 && S.xr[1] > 0) s += line(X(0), py, X(0), py + ph, { c: '#BBB', w: 1 });
+      let d = ''; for (let k = 0; k <= 200; k++) { const x = S.xr[0] + ((S.xr[1] - S.xr[0]) * k) / 200, y = S.f(x); if (isFinite(y)) d += (d ? 'L' : 'M') + N1(X(x)) + ' ' + N1(Y(y)); }
+      s += `<g clip-path="url(#${cid})"><path d="${d}" fill="none" stroke="#111" stroke-width="2.2"/>`;
+      const tl = (m, c, w, dash) => line(X(S.xr[0]), Y(y0 + m * (S.xr[0] - S.x0)), X(S.xr[1]), Y(y0 + m * (S.xr[1] - S.x0)), { c, w, dash });
+      if (u.show) s += tl(S.m, '#1F4FE0', 2.4, '6 4');
+      s += tl(u.m, u.show ? '#111' : '#1F4FE0', 2, '') + '</g>';
+      s += ball(X(S.x0), Y(y0), 6) + `<circle class="hdl" data-h="m" cx="${N1(X(S.x0 + dx))}" cy="${N1(Y(y0 + u.m * dx))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>`;
+      s += txt(px + 4, py + 12, S.lab || 'y = f(x)', { a: 'start', size: 12, it: true }) + (u.show ? txt(px + pw - 4, py + 12, 'slope ' + f3(S.m), { a: 'end', size: 12, c: '#1F4FE0' }) : '');
+      wrap.innerHTML = `<svg class="crv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Drag the handle to set the slope of the line">${s}</svg>`;
+    };
+    draw();
+    let drag = false;
+    wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-h]') || u.show) return; drag = true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => { if (!drag) return; const r = wrap.querySelector('svg').getBoundingClientRect(), yy = ((e.clientY - r.top) / r.height) * H; const yv = S.yr[0] + ((py + ph - yy) / ph) * (S.yr[1] - S.yr[0]); u.m = Math.round(((yv - y0) / dx) * 20) / 20; draw(); });
+    const up = () => (drag = false); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      if (over) return;
+      if (Math.abs(u.m - S.m) <= Math.max(0.3, 0.15 * Math.abs(S.m))) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed line is the true tangent.'); }
+      const G = S.gaps || {};
+      if (Math.sign(u.m) !== Math.sign(S.m) && Math.abs(S.m) > 0.2) no(G.sign || st.gap, S.m > 0 ? 'The curve is going up here, so the slope is positive.' : 'The curve is going down here, so the slope is negative.');
+      else no(G.size || st.gap, u.m > S.m ? 'Too steep: the line cuts through the curve.' : 'Not steep enough: the line cuts through the curve.');
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed line is the true tangent. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { u.m = S.m; check(); };
+    window.LAB_WRONG = () => { u.m = -S.m - 2; check(); };
     return;
   }
   if (st.tap) {
@@ -1341,9 +1540,9 @@ function sayWhy(st, onMiss, cont) {
 function slipOf(X) {
   const out = [], forms = [f3, (v) => f3(v).replace('−', '-'), (v) => String(v), (v) => String(v).replace('-', '−')]; // whole numbers print plain in maths
   X.steps.forEach((st, i) => {
-    if (!st.line || !st.num) return;
+    if (!st.line || !st.num || !fin(st.num.v)) return;
     for (const [v, g, note] of st.num.miss || []) {
-      if (!g || !isFinite(v) || close(v, st.num.v)) continue;
+      if (!g || !fin(v) || close(v, st.num.v)) continue;
       for (const fm of forms) {
         const a = fm(st.num.v), b = fm(v); if (a === b) continue;
         let k = st.line.length, hitAt = -1;
