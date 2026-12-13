@@ -86,3 +86,27 @@ const LAB = { key: 'p150newton', title: "Newton's laws", plates: [
   { id: 'fbd', title: 'Free-body diagram', watch: FB_W, predict: FB_P, turn: FB_T },
   { id: 'atwood', title: 'Atwood machine', watch: AW_W, predict: AW_P, turn: AW_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: build the free-body diagram before it plays, gaps named, and an
+   exam problem (mock midterm Q4, the ring held by three chains). ---- */
+LAB.gaps = pgaps(['fbd', 'nomotion', 'nmg', 'kinforce', 'atwood', 'axis', 'not']);
+LAB.sheet = psheet(['fbd', 'eq', 'comp', 'nl', 'k3', 'fk']);
+dress(LAB, { fbd: ['nmg', 'kinforce'], atwood: ['atwood', 'atwood'] }, {
+  fbd: () => ({ nofig: true, q: 'A rope pulls the 10 kg box at 30° above the horizontal across a smooth floor. Build its free-body diagram first.', fbd: { ...FBX.flat('10 kg', 30), forces: [F_W(), { id: 'n', name: 'Normal force', lab: 'N', dir: 90, gap: 'nmg' }, { id: 't', name: 'Rope tension', lab: 'F', dir: 30, gap: 'fbd', why: 'It pulls along the rope, 30° above the horizontal.', tol: 12 }], decoys: [D_MOTION, { id: 'f', name: 'Friction', gap: 'fbd', note: 'The floor is smooth: no friction.' }] }, w: 'Weight, N and the rope: nothing else touches it.' }),
+  atwood: () => ({ nofig: true, q: 'Atwood machine, 3 kg and 1 kg. Build the free-body diagram of the 3 kg block first.', fbd: { ...FBX.hang('3 kg'), forces: [F_W(), { id: 't', name: 'Tension', lab: 'T', dir: 90, gap: 'atwood' }], decoys: [D_MOTION, { id: 'w2', name: 'Weight of the 1 kg block', gap: 'atwood', note: 'The other block pulls on the string, not on this block: its effect arrives as T.' }] }, w: 'Weight down, T up. The same T pulls the 1 kg block up.' }),
+});
+function chains(fresh) {
+  const m = fresh ? pick([60, 75, 80, 120]) : 90, th = fresh ? pick([35, 40, 55, 60]) : 50, W = m * g, s = Math.sin(th * DEG), c = Math.cos(th * DEG), T3 = W / s, T2 = T3 * c;
+  const fig = () => xsvg(FBX.ring(th).bg + txt(186, 140, 'chain 1', { a: 'start', size: 11, c: '#777' }) + txt(96, 98, 'chain 2', { size: 11, c: '#777' }) + txt(186 + 45 / Math.tan(th * DEG) + 8, 60, 'chain 3', { a: 'start', size: 11, c: '#777' }) + txt(222, 100, th + '°', { size: 11, c: '#1F4FE0' }) + txt(180, 214, m + ' kg', { size: 11, c: '#777' }), 220);
+  return { marks: 12, text: `A ${m}.0 kg sign hangs from a vertical chain (chain 1) tied to a light ring O. Chain 2 runs horizontally from O to a wall. Chain 3 runs from O up to the ceiling at ${th}.0° above the horizontal. The ring and chains are massless.`,
+    parts: [['a', 3, 'Draw the free-body diagram of the ring O.'], ['b', 7, 'Find the tension in each of the three chains.'], ['c', 2, 'At what angle would chain 3 need to be for its tension to be twice the weight of the sign?']],
+    fig, states: {}, trap: 'Ask which body the diagram is for: the ring, not the sign. The sign\'s weight reaches the ring as $T_1$; the ring itself has no weight.',
+    steps: [
+      { part: 'a', use: 'fbd', q: 'The free-body diagram of the ring O:', fbd: { ...FBX.ring(th, false), forces: [{ id: 't1', name: 'Chain 1 tension', lab: 'T₁', dir: 270, gap: 'fbd' }, { id: 't2', name: 'Chain 2 tension', lab: 'T₂', dir: 180, gap: 'fbd' }, { id: 't3', name: 'Chain 3 tension', lab: 'T₃', dir: th, gap: 'axis', tol: 10 }], decoys: [{ id: 'wr', name: 'Weight of the ring', gap: 'fbd', note: 'The ring is light: it has no weight of its own. The sign pulls down through chain 1.' }, D_MOTION] }, w: 'Three tensions, each pulling away along its chain.', line: 'Ring O: $T_1$ down, $T_2$ to the wall, $T_3$ up the chain at ' + th + '°.', gap: 'fbd' },
+      { part: 'b', use: 'eq', q: '$T_1$ (the sign hangs in equilibrium) =', num: { v: W, u: 'N', miss: [[m, 'fbd', 'That is the mass. Weight is mg.']] }, w: 'The sign alone: $T_1 = mg$.', line: `$T_1 = mg = (${m})(9.8) = ${f3(W)}$ N`, gap: 'fbd' },
+      { part: 'b', use: 'comp', why: true, q: 'Vertical balance at O gives $T_3$ =', num: { v: T3, u: 'N', miss: [[W / c, 'axis', 'The vertical part of $T_3$ is $T_3\\sin' + th + '°$.'], [W * s, 'axis', 'Divide by sin, do not multiply.'], [W, 'fbd', 'Only the vertical part of $T_3$ holds the sign.']] }, w: `$T_3\\sin${th}° = T_1$.`, line: `$\\sum F_y = 0:\\ T_3\\sin${th}° = ${f3(W)} \\Rightarrow T_3 = ${f3(T3)}$ N`, gap: 'axis' },
+      { part: 'b', use: 'comp', q: 'Horizontal balance gives $T_2$ =', num: { v: T2, u: 'N', miss: [[T3 * s, 'axis', 'The horizontal part is $T_3\\cos' + th + '°$.'], [W, 'fbd', 'Chain 2 balances the sideways pull of chain 3, not the weight.']] }, w: `$T_2 = T_3\\cos${th}°$.`, line: `$\\sum F_x = 0:\\ T_2 = T_3\\cos${th}° = ${f3(T2)}$ N`, gap: 'axis' },
+      { part: 'c', use: 'eq', q: 'For $T_3 = 2mg$, the angle is (degrees)', num: { v: 30, u: '°', miss: [[60, 'axis', 'From $T_3\\sin\\theta = mg$: sin θ = ½, so 30°.'], [Math.atan(2) / DEG, 'axis', 'It is sin θ = ½, not tan.']] }, w: '$2mg\\sin\\theta = mg$, so $\\sin\\theta = \\tfrac12$.', line: '$\\sin\\theta = \\tfrac12 \\Rightarrow \\theta = 30.0°$', gap: 'axis' },
+    ] };
+}
+LAB.exams = [{ id: 'chains', src: 'MM Q4', title: 'A sign held by three chains', make: chains }];

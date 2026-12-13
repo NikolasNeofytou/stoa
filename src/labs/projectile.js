@@ -124,3 +124,30 @@ const LAB = { key: 'p150proj', title: 'Projectiles', plates: [
   { id: 'angle', title: 'Launch at an angle', watch: AN_W, predict: AN_P, turn: AN_T },
   { id: 'circle', title: 'Circular motion', watch: CI_W, predict: CI_P, turn: CI_T },
 ] };
+
+/* ---- 13 Dec 2026, lecture-by-lecture research: land it here, gaps named, and an exam problem (mock final Q2,
+   a ball kicked from a roof). ---- */
+LAB.gaps = pgaps(['split', 'y0', 'top', 'arad', 'axis']);
+LAB.sheet = psheet(['px', 'py', 'puy', 'spd', 'en', 'arad']);
+dress(LAB, { split: ['split', 'split'], angle: ['top', 'y0'], circle: ['arad', 'arad'] }, {
+  angle: () => { const A = { y0: 10, u0: 15, x: 26, tol: 1.2, xmax: 36 }; A.sol = aimSol(A.y0, A.u0, A.x); return { nofig: true, q: 'From a 10 m roof at 15 m/s, set the angle so the ball lands on the mark. Think before you launch: you get three tries.', aim: A, w: 'Higher is not always further: from a height the best angle is a little under 45°.', gap: 'y0' }; },
+});
+function roof(fresh) {
+  const y0 = fresh ? pick([15, 20, 25]) : 20, u0 = fresh ? pick([12, 14, 16, 18]) : 16, th = fresh ? pick([30, 35, 40, 50]) : 40;
+  const ux = u0 * Math.cos(th * DEG), uy = u0 * Math.sin(th * DEG), tt = uy / g, H = y0 + (uy * uy) / (2 * g), T = (uy + Math.sqrt(uy * uy + 2 * g * y0)) / g, X = ux * T, uyL = uy - g * T, sp = Math.hypot(ux, uyL), dn = Math.atan(-uyL / ux) / DEG;
+  const sx = 280 / (X * 1.1), base = 190, top = base - y0 * sx * 1.4;
+  const fig = () => { const pts = []; for (let i = 0; i <= 40; i++) { const t = (T * i) / 40; pts.push([40 + ux * t * sx, top - (uy * t - 0.5 * g * t * t) * sx * 1.4]); } return xsvg(ground(10, 350, base) + `<rect x="10" y="${N1(top)}" width="30" height="${N1(base - top)}" fill="#F4F6FD" stroke="#111" stroke-width="1.2"/>` + trail(pts) + arr(40, top, 40 + 36 * Math.cos(th * DEG), top - 36 * Math.sin(th * DEG), { lab: 'u₀' }) + ball(40, top, 6) + txt(14, top - 8, y0 + ' m', { a: 'start', size: 11, c: '#777' })); };
+  return { marks: 14, text: `A ball is kicked from the edge of a flat roof ${y0}.0 m above level ground, at ${u0}.0 m/s and ${th}.0° above the horizontal. Ignore air resistance.`,
+    parts: [['a', 3, 'When does it reach its highest point, and how high above the ground is that?'], ['b', 4, 'How long is the ball in the air?'], ['c', 2, 'How far from the foot of the building does it land?'], ['d', 3, 'Find its velocity just before it lands.'], ['e', 2, 'Check the landing speed with energy conservation.']],
+    fig, states: {}, trap: 'The sheet\'s y starts at 0: from a roof add $y_0 = ' + y0 + '$ m. The time back to roof level, $2u_0\\sin\\theta/g$, is not the time in the air.',
+    steps: [
+      { part: 'a', use: 'puy', q: 'Time to the highest point =', num: { v: tt, u: 's', miss: [[u0 / g, 'top', 'Only the vertical part, $u_0\\sin\\theta$, goes to zero.'], [(2 * uy) / g, 'y0', 'That is the time back to roof level.']] }, w: '$u_y = 0$ at the top.', line: `$0 = ${f3(uy)} - 9.8t \\Rightarrow t = ${f3(tt)}$ s`, gap: 'top' },
+      { part: 'a', use: 'py', q: 'Highest point above the ground =', num: { v: H, u: 'm', miss: [[(uy * uy) / (2 * g), 'y0', 'Above the roof. Add the ' + y0 + ' m.'], [y0 + (u0 * u0) / (2 * g), 'top', 'Only $u_y$ is used up on the way up.']] }, w: '$y_0 + u_y^2/2g$.', line: `$H = ${y0} + \\dfrac{${f3(uy)}^2}{2(9.8)} = ${f3(H)}$ m`, gap: 'y0' },
+      { part: 'b', use: 'py', why: true, q: 'Time in the air =', num: { v: T, u: 's', miss: [[(2 * uy) / g, 'y0', 'That is back to roof level; it still falls ' + y0 + ' m.'], [Math.sqrt((2 * y0) / g), 'split', 'That is a ball dropped from the roof: the kick sends it up first.']] }, w: `$0 = ${y0} + ${f3(uy)}t - 4.9t^2$, the positive root.`, line: `$0 = ${y0} + ${f3(uy)}t - 4.9t^2 \\Rightarrow t = ${f3(T)}$ s`, gap: 'y0' },
+      { part: 'c', use: 'px', q: 'Distance from the foot of the building =', num: { v: X, u: 'm', miss: [[u0 * T, 'axis', 'x uses $u_0\\cos\\theta$ only.'], [(ux * 2 * uy) / g, 'y0', 'Use the whole time in the air.']] }, w: '$x = (u_0\\cos\\theta)t$.', line: `$x = ${f3(ux)}(${f3(T)}) = ${f3(X)}$ m`, gap: 'split' },
+      { part: 'd', use: 'spd', q: 'Place the landing velocity: its size and direction.', vec: { mag: sp, dir: -dn, max: Math.ceil((sp * 1.2) / 5) * 5, step: 5, lab: 'u', u: 'm/s', gap: { dir: 'split', mag: 'split' } }, w: `$u_x = ${f3(ux)}$ (unchanged), $u_y = ${f3(uyL)}$ m/s.`, line: `$u_x = ${f3(ux)}$, $u_y = ${f3(uyL)}$ m/s`, gap: 'split' },
+      { part: 'd', use: 'spd', q: 'Angle below the horizontal (degrees) =', num: { v: dn, u: '°', miss: [[90 - dn, 'axis', 'Measured from the horizontal: $\\tan^{-1}(|u_y|/u_x)$.'], [th, 'split', 'It lands steeper than it left: it fell further than it rose.']] }, w: '$\\tan^{-1}(|u_y|/u_x)$.', line: `$${f3(sp)}$ m/s at ${f3(dn)}° below the horizontal`, gap: 'split' },
+      { part: 'e', use: 'en', why: true, q: 'Landing speed from $K_1 + U_1 = K_2 + U_2$ =', num: { v: sp, u: 'm/s', miss: [[u0, 'y0', 'It falls ' + y0 + ' m net, so it gains speed.'], [Math.sqrt(2 * g * y0), 'y0', 'It started at ' + u0 + ' m/s, not from rest.']] }, w: 'The angle drops out: any kick at this speed lands at this speed.', line: `$u = \\sqrt{${u0}^2 + 2(9.8)(${y0})} = ${f3(sp)}$ m/s ✓`, gap: 'y0' },
+    ] };
+}
+LAB.exams = [{ id: 'roof', src: 'MF Q2', title: 'A ball kicked from a roof', make: roof }];
