@@ -2,6 +2,7 @@
 """Build the generated labs: src/labs/<name>.js + common.js + engine.js + style.css -> <course>/labs/<name>-lab.html.
 COMP-113 labs also get cs.js (code, stack, struct, grid helpers) and cs.css.
 PHYS-150 labs get phys.js (scene pieces) and phys.css, and run on phys-engine.js (plates with Watch / Predict / Your turn).
+ECE-100 labs run on the same engine and pieces, plus circ.js (circuit parts, current as moving beads).
 Then run tools/stoa_shell.py so they get the Stoa bar."""
 import pathlib, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent
@@ -20,6 +21,7 @@ LABS = {  # source -> (course folder, output, title, search text)
     'apply.js': ('phys-150', 'apply-lab.html', "Applying Newton · PHYS-150", "A PHYS-150 lab on applications of Newton's laws: a ramp tilted until the block slips, friction on an incline, and a car over a hump."),
     'work.js': ('phys-150', 'work-lab.html', 'Work and kinetic energy · PHYS-150', 'A PHYS-150 lab on work and kinetic energy: the sign of work as a force turns, the work-energy theorem, and the area under a spring force.'),
     'energy.js': ('phys-150', 'energy-lab.html', 'Energy conservation · PHYS-150', 'A PHYS-150 lab on potential energy and conservation: energy bars on a track, friction as W other, and a spring launcher.'),
+    'rl.js': ('ece-100', 'rl-lab.html', 'RL circuits · ECE-100', 'An ECE-100 lab on first-order RL circuits: the current rising through an inductor, a switch opening and the inductor voltage jumping, what the time constant L/R does, and two switchings in turn.'),
     'momentum.js': ('phys-150', 'momentum-lab.html', 'Momentum · PHYS-150', 'A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.'),
 }
 CHAP = {}  # per-lab colour overrides (none: Agora uses one cobalt everywhere)
@@ -27,12 +29,13 @@ shell = (here / 'shell.html').read_text()
 common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').read_text(), (here / 'style.css').read_text()
 cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
 ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
+circ_js = (here / 'circ.js').read_text()
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
-    cs, ph = course == 'comp-113', course == 'phys-150'
+    cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100')
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
-    extra_js = '\n' + cs_js if cs else '\n' + ph_js if ph else ''
+    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
             .replace('{{SRC}}', src).replace('{{COMMON}}', common + extra_js).replace('{{LAB}}', (here / src).read_text())
             .replace('{{ENGINE}}', ph_engine if ph else engine))

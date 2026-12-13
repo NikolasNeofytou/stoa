@@ -33,8 +33,9 @@ PAGES = {
     "phys-150/labs/work-lab.html": ([("PHYS-150", "../")], "Work and kinetic energy", "The sign of work as a force turns, the work-energy theorem, and the area under a spring force."),
     "phys-150/labs/energy-lab.html": ([("PHYS-150", "../")], "Energy conservation", "Energy bars on a track, friction as W other, and a spring launcher."),
     "phys-150/labs/momentum-lab.html": ([("PHYS-150", "../")], "Momentum", "A ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum."),
+    "ece-100/labs/rl-lab.html": ([("ECE-100", "../")], "RL circuits", "First-order RL circuits you can watch: the current rising, a switch opening, what τ = L/R does, two switchings."),
     "math-101/diakrita.html": ([("MATH-101", "./")], "Animations", "Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."),
-    "ece-100/hodos/index.html": ([], "ECE-100 · Circuits", None),
+    "ece-100/hodos/index.html": ([("ECE-100", "../")], "Hodos", None),
     "math-195/riemann/index.html": ([], "MATH-195 · Riemann sums", None),
 }
 

@@ -3,7 +3,7 @@
 UNIC study tools in one site: https://nikolasneofytou.github.io/stoa/
 
 - `math-101/`: Discrete maths. Tap-through drills plus Diakrita's step-by-step animations (`diakrita.html` is the build of the private `diakrita` repo).
-- `ece-100/hodos/`: Hodos, circuits step by step (the build of the private `hodos` repo).
+- `ece-100/`: Electric Circuits I. A hub (`index.html`) with Hodos (`hodos/`, circuits step by step, the build of the private `hodos` repo) and generated labs in `labs/`: RL circuits (first-order RL transients, on the PHYS-150 engine with `circ.js` circuit parts).
 - `comp-113/`: Programming Principles II (C++). A hub like MATH-101's, the Pointers lab (`labs/pointers-lab.html`, the Pointer Plate from the private `university` repo dressed by `tools/comp113_pointers.py`) and generated Recursion, Structures and 2D-arrays labs.
 - `phys-150/`: General Physics I, mechanics (Lectures 1–8). A hub and eight generated labs, each a list of plates with three tabs: Watch (an animated scene with pause, replay and a scrubber, live numbers), Predict (the scene stops before the moment that matters, then plays out) and Your turn (fresh numbers, one tap per line of the exam answer). Letters follow the final's equation sheet (u for velocity, g = 9.8).
 - `math-195/riemann/`: Calculus I. Riemann sums becoming the integral, played and scrubbed live (the build of the private `kinema` repo, `spike/`, dressed in the plate look by a style block at the end of its head).
