@@ -30,14 +30,28 @@ EXTRA = {
     "ece-100/hodos/index.html": "#stoa-bar{position:fixed;top:0;left:0;right:0;z-index:70}body{padding-top:46px!important;box-sizing:border-box}.hodos-intro{top:46px!important}",
 }
 
-CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.45em;flex-wrap:wrap;box-sizing:border-box;width:100%;
-padding:0 18px;min-height:46px;background:#F3F1EA;border-bottom:3px double #2A2420;color:#706A65;
-font:15px/1.3 "Libre Caslon Text",Georgia,serif;position:relative;z-index:50}
-#stoa-bar a{color:#1F3D7A;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{text-decoration:underline}#stoa-bar a:focus-visible{outline:2px solid #1F3D7A;outline-offset:2px}
-#stoa-bar b{font:400 19px "Libre Caslon Display",Georgia,serif;color:#2A2420}#stoa-bar span[aria-current]{color:#2A2420}
-#stoa-bar i{font-style:normal;color:#AEB9CA}
+CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
 html.stoa-framed #stoa-bar{display:none}"""
+
+# Agora theme for the six hand-made labs (13 Dec 2026): the generated labs' style.css, in the chapter's colours
+OLD_LABS = {
+    "math-101/labs/logic-lab.html": "",
+    "math-101/labs/proofs-lab.html": "",
+    "math-101/labs/direct-contradiction-lab.html": "",
+    "math-101/labs/graphs-lab.html": "",
+    "math-101/labs/graphs3-lab.html": "",
+    "math-101/labs/algorithms-lab.html": "",
+}
+FONT = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">'
+
+
+GLASS_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>'
 
 def block(name, body):
     return f"<!--stoa:{name}-->{body}<!--/stoa:{name}-->"
@@ -48,16 +62,16 @@ def strip(s, name):
 def apply(rel, trail, title, desc):
     p = ROOT / rel
     s = p.read_bytes().decode("utf-8")  # bytes: keep the file's own line endings
-    for n in ("head", "bar"):
+    for n in ("head", "bar", "theme"):
         s = strip(s, n)
     depth = rel.count("/")
     home = "../" * depth or "./"
     crumbs = [f'<a href="{home}"><b>Stoa</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
     crumbs.append(f'<i>›</i><span aria-current="page">{html.escape(title)}</span>')
-    bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>') + "\n"
+    bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
-            f'<link rel="icon" href="{home}favicon.svg">']
+            f'<link rel="icon" href="{home}favicon.svg">', FONT]
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:
@@ -75,6 +89,11 @@ def apply(rel, trail, title, desc):
     s = s[:m.end()] + headblk + s[m.end():]
     m = re.search(r"<body[^>]*>\n?", s)
     s = s[:m.end()] + bar + s[m.end():]
+    if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
+        css = (ROOT / "src" / "labs" / "style.css").read_text()
+        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style>") + "\n"
+        i = s.index("</head>")
+        s = s[:i] + theme + s[i:]
     p.write_bytes(s.encode("utf-8"))
     print("shell:", rel)
 
