@@ -34,10 +34,13 @@ PAGES = {
     "phys-150/labs/work-lab.html": ([("PHYS-150", "../")], "Work and kinetic energy", "The sign of work as a force turns, the work-energy theorem, and the area under a spring force."),
     "phys-150/labs/energy-lab.html": ([("PHYS-150", "../")], "Energy conservation", "Energy bars on a track, friction as W other, and a spring launcher."),
     "phys-150/labs/momentum-lab.html": ([("PHYS-150", "../")], "Momentum", "A ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum."),
+    "math-195/labs/limits-lab.html": ([("MATH-195", "../")], "Limits", "Holes, one-sided and infinite limits, limits at infinity and sin x over x, with every answer typed."),
+    "math-195/labs/continuity-lab.html": ([("MATH-195", "../")], "Continuity", "Pieces that meet or jump, a k that joins them, and every point where a fraction breaks."),
+    "math-195/labs/derivative-lab.html": ([("MATH-195", "../")], "The derivative", "The secant turning into the tangent, the power rule, the slope as a graph, product and quotient rules."),
     "ece-100/labs/rl-lab.html": ([("ECE-100", "../")], "RL circuits", "First-order RL circuits you can watch: the current rising, a switch opening, what τ = L/R does, two switchings."),
     "math-101/diakrita.html": ([("MATH-101", "./")], "Animations", "Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."),
     "ece-100/hodos/index.html": ([("ECE-100", "../")], "Hodos", None),
-    "math-195/riemann/index.html": ([], "MATH-195 · Riemann sums", None),
+    "math-195/riemann/index.html": ([("MATH-195", "../")], "Riemann sums", None),
 }
 
 # extra CSS for pages whose own layout fills the screen

@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Pieces that meet or jump, a k that joins them, and every point where a fraction breaks."><meta property="og:title" content="Continuity · Varro"><meta property="og:description" content="Pieces that meet or jump, a k that joins them, and every point where a fraction breaks."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-195/labs/continuity-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuity · MATH-195</title>
+<meta name="claude:search" content="A MATH-195 lab on continuity: piecewise functions that meet or jump, finding k so the pieces join, and every point where a fraction breaks.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+/* Due today (13 Dec 2026): the end-of-activity link to the next item in the site's review queue */
+a.next{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;text-align:center;padding:8px 14px}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+
+/* PHYS-150 additions (13 Dec 2026): plates with Watch / Predict / Your turn tabs, a scene with its controls and live numbers.
+   Same tokens as style.css: white, ink, cobalt, crimson only for a wrong answer, hairlines; square corners. */
+.pmenu{border-top:1px solid var(--ink)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow .pt{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font:800 19px/1.2 Inter,system-ui,sans-serif;text-align:left;padding:8px 0;min-height:52px;cursor:pointer;letter-spacing:-.015em}
+.prow .pt:hover{color:var(--acc)}
+.prow .pn{font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:34px;flex:none;color:var(--ink)}
+.prow .pb{display:flex;gap:6px;flex-wrap:wrap}
+.prow .pb button{font:700 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.prow .pb button:first-child{border-color:var(--ink)}
+.prow .pb button:first-child::before{content:"";display:inline-block;border-left:7px solid var(--acc);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px}
+.prow .pb button:hover{border-color:var(--acc);color:var(--acc)}
+.prow .pb b{font-weight:800;color:var(--acc)}
+@media(max-width:560px){.prow{grid-template-columns:1fr}.prow .pt{min-height:40px;padding:4px 0}}
+.ptitle{font:900 17px Inter,sans-serif;letter-spacing:-.02em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--ink);margin:-6px 0 14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:800 15px Inter,system-ui,sans-serif;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--acc)}
+.tabs button:focus-visible,.ctl button:focus-visible,.prow button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fig .scene svg,.fig > svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.scene svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.rd{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font:800 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:6px 0 2px;min-height:30px}
+.rd:empty{display:none}
+.rd span{white-space:nowrap}.rd i{font-style:italic;font-weight:700;color:var(--mut);margin-right:6px}
+.ctl{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ctl button{flex:none;width:46px;height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.ctl button.pp{background:var(--ink);color:#fff}
+.ctl input{flex:1;accent-color:var(--acc);height:44px}
+.cap{margin:2px 0 8px;font:700 15px/1.35 Inter,system-ui,sans-serif;text-align:center;min-height:21px;color:var(--ink)}
+.cap:empty{visibility:hidden}
+/* exam problems (13 Dec 2026): the paper stays on screen, the figure changes state, the sheet fills part by part */
+.exh{font:900 15px Inter,sans-serif;margin:34px 0 0;padding-bottom:10px;letter-spacing:-.01em}
+.prow .pn.ex{font-size:14px;width:auto;min-width:34px;color:var(--acc);letter-spacing:0}
+.xfig{position:relative;border-bottom:1px solid var(--line);padding-top:26px;margin-bottom:10px}
+.xfig svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.xfig svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.xfig .chip{position:absolute;top:0;left:0;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px}
+@media(prefers-reduced-motion:no-preference){.xfig .chip{animation:chipin .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes chipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.paper{border:1px solid var(--line);margin:0 0 12px;font:500 15px/1.45 Inter,system-ui,sans-serif}
+.paper summary{cursor:pointer;font:800 14px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;box-sizing:border-box;list-style-position:inside}
+.paper .ptext{padding:0 12px 6px}
+.paper .parts{list-style:none;margin:0;padding:0 12px 10px}
+.paper .parts li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;color:var(--mut)}
+.paper .parts li b{color:var(--ink);flex:none}
+.paper .parts li.cur{color:var(--ink);font-weight:700}.paper .parts li.cur b{color:var(--acc)}
+.paper .parts .mk{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.paper .parts li.dn .mk{color:var(--acc)}
+.sheet h4{margin:8px 0 2px;font:900 13px Inter,sans-serif;color:var(--acc)}
+.trap{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;font:600 15px/1.45 Inter,system-ui,sans-serif}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+/* gaps (13 Dec 2026): what a wrong answer shows, where it broke, and the fix loop */
+.gtag{display:inline-block;font-weight:800;color:#fff;background:var(--bad,#C8102E);padding:0 6px;margin-right:4px}
+.broke{margin:12px 0;border-top:1px solid var(--ink)}
+.broke h3{font:900 15px Inter,sans-serif;margin:10px 0 2px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:700 16px/1.3 Inter,system-ui,sans-serif}
+.brow small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.brow button{flex:none;font:800 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gaps{margin-bottom:22px}.gaps .exh{margin-top:6px;color:var(--bad,#C8102E)}
+.pips{display:flex;gap:5px;margin-left:auto;flex:none}.pips i{width:14px;height:14px;border:2px solid var(--acc);display:block}.pips i.on{background:var(--acc)}
+.chip.fixc{display:inline-block;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px;margin-bottom:8px}
+.why{font:600 17px/1.5 Inter,system-ui,sans-serif;margin:10px 0}
+/* answering by doing: type it, tap it, drag it */
+.num{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.num input{flex:1;min-width:0;font:800 22px Inter,system-ui,sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:0;height:56px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.num input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.num input.right{border-color:var(--acc);color:var(--acc)}
+.num .u{font:800 18px Inter,system-ui,sans-serif;flex:none}
+.num button,.chkc{flex:none;height:56px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chkc{width:100%;margin-top:6px}.num button:disabled,.chkc:disabled{background:#BDBDBD}
+.hint{font:700 14px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0}
+.hotz{fill:#1F4FE0;fill-opacity:.06;stroke:#1F4FE0;stroke-opacity:.5;stroke-width:1.4;stroke-dasharray:4 3;cursor:pointer}
+.hotz:hover{fill-opacity:.14}.hotz.right{fill-opacity:.22;stroke-dasharray:none;stroke-width:2.4}.hotz.wrong{fill:#C8102E;stroke:#C8102E;fill-opacity:.12}
+.cwrap{touch-action:none;user-select:none;-webkit-user-select:none}
+.crv{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0}
+.crv .hdl{cursor:grab}
+.crv text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+/* Spot the slip, First moves, Say why (13 Dec 2026): a worked answer to check line by line, and the method sheet */
+.slipl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--ink)}
+.slipl li{border-bottom:1px solid var(--line)}
+.slipl button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.5 Inter,system-ui,sans-serif;padding:10px 4px;min-height:48px;cursor:pointer}
+.slipl button:hover{background:var(--cur,#E3EAFD)}
+.slipl .pl{font-weight:900;color:var(--acc);margin-right:4px}
+.slipl button.wrong{color:var(--mut);background:none;cursor:default}
+.slipl button.found{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.fsheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.fsheet button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.3 Inter,system-ui,sans-serif;text-align:left;padding:9px 10px;min-height:48px;cursor:pointer}
+.fsheet button:hover{border-color:var(--acc)}
+.fsheet button.right{border:2px solid var(--acc);background:var(--cur,#E3EAFD)}
+.fsheet button.wrong{border-color:var(--bad,#C8102E);color:var(--mut)}
+.fsheet button:disabled{cursor:default}
+.whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
+.fb.found{border-left-color:var(--bad,#C8102E)}
+/* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
+.hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
+.ttw{overflow-x:auto;margin:8px 0}
+.tt{border-collapse:collapse;margin:0 auto;font:700 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.tt th{font-weight:800;border-bottom:1px solid var(--ink)}
+.tt .cur{background:var(--cur,#E3EAFD)}
+.tt td.cur{padding:2px}
+.tt button{width:44px;height:36px;border:1px solid var(--acc);background:#fff;color:var(--ink);font:900 16px Inter,sans-serif;cursor:pointer}
+.tt button.right{border-color:var(--acc);color:var(--acc)}
+.tt button.wrong{border:2px solid var(--bad,#C8102E);color:var(--bad,#C8102E)}
+.ordp{margin:8px 0;padding-left:26px;min-height:48px;border-top:1px solid var(--ink)}
+.ordp li{border-bottom:1px solid var(--line)}
+.ordp button,.ordpool button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.45 Inter,system-ui,sans-serif;padding:9px 6px;min-height:46px;cursor:pointer}
+.ordp button.wrong{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.ordp button.right{color:var(--acc)}
+.ordpool{display:grid;gap:6px;margin:6px 0}
+.ordpool button{border:1px dashed var(--acc)}
+.ordpool button:hover{background:var(--cur,#E3EAFD)}
+.fx{text-align:center;overflow-x:auto;padding:4px 0 10px;font-size:15px}
+.eu{border-collapse:collapse;margin:0 auto 10px;font:800 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
+.degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
+.degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}
+/* typed maths (MATH-195): ∞ / DNE chips, maths keys for phones, the answer shown back as maths */
+.chips,.mkeys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips button,.mkeys button{min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button:hover,.mkeys button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button:disabled{opacity:.4}
+.mkeys button{border-color:#D6D6D6;font-weight:700}
+.expr .lhs{font:800 18px Inter,system-ui,sans-serif;flex:none;white-space:nowrap}
+.expr input{font-size:19px;font-variant-numeric:normal}
+.pv{min-height:30px;margin:6px 0 0;font-size:19px;color:var(--acc);overflow-x:auto;overflow-y:hidden}
+.pv.bad{font:600 14px Inter,system-ui,sans-serif;color:var(--mut)}
+
+:root{  }
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-195</a><i>›</i><span aria-current="page">Continuity</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/continuity.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* Due today: one review queue across every lab on the site (spacing + interleaving).
+   Each finished activity is stored in localStorage 'stoa:due' under its page path + '#' + activity id, with a box:
+   a clean run moves it up a box (back in 1, 3, 7, 16, 35 days), a run with slips puts it back to box 0 (tomorrow).
+   An open gap is due now; a closed gap comes back when its check is due. The home page and course hubs list what
+   is due (assets/due.js); opening an item with ?due=1 shows "Next due" at the end, so the queue runs lab to lab. */
+const DUE = (() => {
+  const K = 'stoa:due', DAY = 864e5, BOX = [1, 3, 7, 16, 35];
+  const load = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
+  const put = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} };
+  const here = () => location.pathname;
+  const lab = () => (document.title || '').replace(/\s*·.*$/, '');
+  const course = () => (here().match(/\/([a-z]+-\d+)\//) || [])[1] || '';
+  const set = (act, fn) => { const d = load(), k = here() + '#' + act; const r = d[k] || { box: -1 }; fn(r); r.t = r.t || act; r.lab = lab(); r.c = course(); d[k] = r; put(d); };
+  return {
+    /* an activity finished: clean = no slips (or 90% of the marks) */
+    done(act, title, clean) { set(act, (r) => { r.t = title; r.box = clean ? Math.min(BOX.length - 1, r.box + 1) : 0; r.due = Date.now() + BOX[r.box] * DAY; r.last = Date.now(); }); },
+    /* a gap opened (due now) or was closed (due at its check, or never again) */
+    gap(act, title, due) { set(act, (r) => { r.t = title; r.gap = 1; r.box = 0; if (due === null) r.off = 1; else { delete r.off; r.due = due; } }); },
+    list(prefix = '') { const d = load(), now = Date.now(); return Object.entries(d).filter(([k, r]) => !r.off && r.due <= now && k.includes(prefix)).map(([k, r]) => ({ k, ...r })); },
+    /* the next due item after this one, preferring another lab (interleaving) */
+    next() {
+      const me = here() + location.hash, all = DUE.list().filter((r) => r.k !== me).sort((a, b) => (b.gap || 0) - (a.gap || 0) || a.due - b.due);
+      const other = all.find((r) => !r.k.startsWith(here() + '#'));
+      return other || all[0] || null;
+    },
+    /* the end-of-activity button: only when the learner came in from the queue */
+    btn() {
+      if (!/[?&]due=1/.test(location.search)) return '';
+      const n = DUE.next();
+      return n ? `<a class="next" href="${n.k.replace('#', '?due=1#')}">Next due · ${n.t.replace(/\$[^$]*\$/g, '').slice(0, 40)} ›</a>` : '<p class="hint">Nothing else is due. Well done.</p>';
+    },
+  };
+})();
+window.STOA_DUE = DUE;
+
+/* PHYS-150 helpers: numbers to three significant figures, and the scene's glass pieces as SVG strings.
+   Letters follow the final's equation sheet: velocity is u, normal force N, g = 9.8 m/s².
+   Scene text holds no $ (the engine reads $ as maths). Glass defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft)
+   come with the Stoa bar. */
+const g = 9.8;
+const DEG = Math.PI / 180;
+/* 3 significant figures, a real minus sign; trailing zeros kept (4.90) */
+const f3 = (v) => { if (!isFinite(v)) return '–'; if (Math.abs(v) < 5e-4) return '0'; let s = v.toPrecision(3); if (s.includes('e')) s = String(Number(s)); return s.replace('-', '−'); };
+const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFixed(d)).replace('-', '−');
+/* a value with its unit, for options and readouts */
+const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
+/* options from numbers: the right one first, wrong ones dropped if they print the same */
+const nopts = (right, wrongs, u = '', n = 4) => opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, s) => a + (b - a) * s;
+const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
+const N1 = (n) => (+n).toFixed(1);
+
+/* ---- SVG pieces ---- */
+const svg = (body, w = 360, h = 210, label = 'Animation') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const txt = (x, y, s, { a = 'middle', c = '#111', size = 13, it = false, w = 800 } = {}) => `<text x="${N1(x)}" y="${N1(y)}" text-anchor="${a}" font-size="${size}" fill="${c}" font-weight="${w}"${it ? ' font-style="italic"' : ''}>${s}</text>`;
+const line = (x1, y1, x2, y2, { c = '#111', w = 1.2, dash = '', op = 1 } = {}) => `<path d="M${N1(x1)} ${N1(y1)}L${N1(x2)} ${N1(y2)}" stroke="${c}" stroke-width="${w}" fill="none"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+/* an arrow; c = cobalt for velocity and momentum, ink for forces, grey for components */
+function arr(x1, y1, x2, y2, o = {}) {
+  const c = o.c || '#1F4FE0', w = o.w || 2.4, op = o.op === undefined ? 1 : o.op;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 2) return o.lab && o.keep ? txt(x1 + (o.dx || 0), y1 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true }) : '';
+  const ux = dx / L, uy = dy / L, hl = Math.min(9, L * 0.5), hw = hl * 0.55, bx = x2 - ux * hl, by = y2 - uy * hl;
+  let s = `<g opacity="${op}"><path d="M${N1(x1)} ${N1(y1)}L${N1(bx)} ${N1(by)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${o.dash ? ' stroke-dasharray="4 3"' : ''}/><path d="M${N1(x2)} ${N1(y2)}L${N1(bx - uy * hw)} ${N1(by + ux * hw)}L${N1(bx + uy * hw)} ${N1(by - ux * hw)}Z" fill="${c}"/></g>`;
+  if (o.lab) s += txt(x2 + ux * 11 + (o.dx || 0), y2 + uy * 11 + 4.5 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true });
+  return s;
+}
+/* a glass bead (a ball, a particle); on = cobalt glass, off = clear glass */
+const ball = (x, y, r = 9, on = true) => on
+  ? `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbeadOn)" filter="url(#gsh)"/><circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gsheen)" opacity=".55"/>`
+  : `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbead)" stroke="#1F4FE0" stroke-opacity=".5" stroke-width="1" filter="url(#gsh)"/>`;
+/* a glass block, its bottom-left corner at (x, y + h); rot in degrees about (cx, cy) */
+const box = (x, y, w, h, { rot = 0, cx, cy, lab = '', on = false } = {}) => {
+  const r = `<rect x="${N1(x)}" y="${N1(y)}" width="${N1(w)}" height="${N1(h)}" fill="url(#gpane)" stroke="#1F4FE0" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 2 : 1.2}" filter="url(#gsh)"/>${lab ? txt(x + w / 2, y + h / 2 + 4.5, lab, { size: 12 }) : ''}`;
+  return rot ? `<g transform="rotate(${N1(rot)} ${N1(cx === undefined ? x + w / 2 : cx)} ${N1(cy === undefined ? y + h : cy)})">${r}</g>` : r;
+};
+/* the ground: an ink line with grey hatching under it */
+const ground = (x1, x2, y) => { let s = line(x1, y, x2, y, { w: 1.4 }); for (let x = x1 + 4; x < x2; x += 9) s += line(x, y + 1, x - 6, y + 7, { c: '#C9C9C9', w: 1 }); return s; };
+/* a dotted trail through points [[x, y]] */
+const trail = (pts, { c = '#1F4FE0', op = 0.45, dash = '2 4', w = 1.6 } = {}) => (pts.length > 1 ? `<path d="M${pts.map(([x, y]) => N1(x) + ' ' + N1(y)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${op}"/>` : '');
+/* a small graph: f on [0, T], drawn in cobalt up to time t (faint ahead), a bead at t */
+function plot({ x, y, w, h, T, f, lo, hi, t = T, lab = '', tl = 't', n = 80, area = false, ghost = true }) {
+  const X = (s) => x + (s / T) * w, Y = (v) => y + h - ((v - lo) / (hi - lo)) * h, y0 = Y(clamp(0, lo, hi));
+  const pts = (a, b) => { const out = []; for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n; out.push([X(s), Y(f(s))]); } return out; };
+  const path = (P) => 'M' + P.map(([a, b]) => N1(a) + ' ' + N1(b)).join('L');
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, y0, x + w, y0, { w: 1 });
+  if (ghost) s += `<path d="${path(pts(0, T))}" fill="none" stroke="#D3D3D3" stroke-width="1.6"/>`;
+  const tt = clamp(t, 0, T);
+  if (tt > 0) {
+    const P = pts(0, tt);
+    if (area) s += `<path d="${path(P)}L${N1(X(tt))} ${N1(y0)}L${N1(X(0))} ${N1(y0)}Z" fill="#1F4FE0" fill-opacity=".14"/>`;
+    s += `<path d="${path(P)}" fill="none" stroke="#1F4FE0" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  s += `<circle cx="${N1(X(tt))}" cy="${N1(Y(f(tt)))}" r="4" fill="url(#gbeadOn)"/>`;
+  s += txt(x + 4, y + 2, lab, { a: 'start', size: 12, it: true }) + txt(x + w, y0 + 14, tl, { a: 'end', size: 11, it: true, c: '#777' });
+  return s;
+}
+/* glass bars from a baseline: items [[label, value, kind]] ; kind 'on' cobalt, 'pane' pale glass, 'heat' grey */
+function bars(x, base, items, max, hmax = 80, bw = 24, gap = 14) {
+  let s = line(x - 6, base, x + items.length * (bw + gap) - gap + 6, base, { w: 1 });
+  items.forEach(([lab, v, kind], i) => {
+    const hh = (Math.abs(v) / max) * hmax, xx = x + i * (bw + gap), yy = v >= 0 ? base - hh : base;
+    const fill = kind === 'heat' ? '#CFCFCF' : kind === 'pane' ? 'url(#gpane)' : '#1F4FE0';
+    if (hh > 0.3) s += `<rect x="${N1(xx)}" y="${N1(yy)}" width="${bw}" height="${N1(hh)}" fill="${fill}" stroke="#1F4FE0" stroke-opacity="${kind === 'heat' ? 0 : 0.5}" stroke-width="1"${kind === 'on' || !kind ? ' filter="url(#gsh)"' : ''}/>`;
+    s += txt(xx + bw / 2, base + 15, lab, { size: 12, it: true });
+  });
+  return s;
+}
+/* a spring as a zigzag from (x1, y) to (x2, y) */
+const spring = (x1, y, x2, { n = 8, amp = 7, c = '#111' } = {}) => { const L = x2 - x1; let d = `M${N1(x1)} ${N1(y)}L${N1(x1 + L * 0.1)} ${N1(y)}`; for (let k = 0; k < n; k++) d += `L${N1(x1 + L * (0.1 + (0.8 * (k + 0.5)) / n))} ${N1(y + (k % 2 ? amp : -amp))}`; d += `L${N1(x1 + L * 0.9)} ${N1(y)}L${N1(x2)} ${N1(y)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`; };
+/* a readout value */
+const rv = (v, u) => `${f3(v)}${u ? ' ' + u : ''}`;
+/* time-stepped motion, so a scene can be scrubbed: integrate once, then look the state up by t */
+function sim(step, s0, T, dt = 0.004) { const out = [s0]; let s = s0; for (let k = 1; k * dt <= T + 1e-9; k++) { s = step(s, dt, k * dt); out.push(s); } return (t) => out[Math.min(out.length - 1, Math.max(0, Math.round(t / dt)))]; }
+
+/* MATH-195 helpers (with phys.js): a graph panel as SVG. Axes, a few ticks, curves that break at jumps and
+   asymptotes, open holes, closed dots, glass beads. Scene text holds no $ (the engine reads $ as maths). */
+let GPN = 0;
+function gp({ x = 30, y = 10, w = 318, h = 182, xr, yr, fs = [], holes = [], dots = [], beads = [], vas = [], has = [], xt = 1, yt = 1, xl = 'x', yl = '', guides = [], marks = [] }) {
+  const X = (v) => x + ((v - xr[0]) / (xr[1] - xr[0])) * w, Y = (v) => y + h - ((v - yr[0]) / (yr[1] - yr[0])) * h;
+  const id = 'gc' + ++GPN + Math.random().toString(36).slice(2, 6);
+  let s = `<defs><clipPath id="${id}"><rect x="${x}" y="${y - 3}" width="${w}" height="${h + 6}"/></clipPath></defs>`;
+  const y0 = yr[0] <= 0 && yr[1] >= 0 ? Y(0) : y + h, x0 = xr[0] <= 0 && xr[1] >= 0 ? X(0) : x;
+  s += line(x, y0, x + w, y0, { w: 1 }) + line(x0, y, x0, y + h, { w: 1 });
+  const nl = (v) => (Number.isInteger(v) ? String(v).replace('-', '−') : f3(v)), mk = marks.map((m) => m[0]);
+  const tk = (a, b, st) => { const out = []; if (!st) return out; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) if (Math.abs(v) > 1e-9) out.push(+v.toFixed(6)); return out; };
+  for (const v of tk(xr[0], xr[1], xt)) { if (X(v) < x + 6 || X(v) > x + w - 6 || mk.some((m) => Math.abs(X(m) - X(v)) < 14)) continue; s += line(X(v), y0 - 3, X(v), y0 + 3, { w: 1 }) + txt(X(v), Math.min(y + h + 12, y0 + 14), nl(v), { size: 10, c: '#888', w: 700 }); }
+  for (const v of tk(yr[0], yr[1], yt)) { if (Y(v) < y + 6 || Y(v) > y + h - 6) continue; s += line(x0 - 3, Y(v), x0 + 3, Y(v), { w: 1 }) + txt(x0 - 6, Y(v) + 3.5, nl(v), { a: 'end', size: 10, c: '#888', w: 700 }); }
+  s += txt(x + w - 2, y0 - 6, xl, { a: 'end', size: 12, it: true, c: '#777' }) + (yl ? txt(x0 + 6, y + 10, yl, { a: 'start', size: 12, it: true }) : '');
+  s += `<g clip-path="url(#${id})">`;
+  for (const v of vas) s += line(X(v), y, X(v), y + h, { c: '#9A9A9A', dash: '4 4' });
+  for (const v of has) s += line(x, Y(v), x + w, Y(v), { c: '#9A9A9A', dash: '4 4' });
+  for (const [gx, gy, lab] of guides) { s += line(X(gx), Y(gy), x0, Y(gy), { c: '#1F4FE0', dash: '3 3', w: 1.2 }) + line(X(gx), Y(gy), X(gx), y0, { c: '#1F4FE0', dash: '3 3', w: 1.2 }); if (lab) s += txt(x0 + (X(gx) < x0 ? 6 : -6), Y(gy) - 6, lab, { a: X(gx) < x0 ? 'start' : 'end', size: 12, c: '#1F4FE0' }); }
+  for (const F of fs) {
+    const a = F.a === undefined ? xr[0] : Math.max(xr[0], F.a), b = F.b === undefined ? xr[1] : Math.min(xr[1], F.b), n = F.n || 260;
+    let d = '', prev = null;
+    for (let k = 0; k <= n; k++) {
+      const xv = a + ((b - a) * k) / n, yv = F.f(xv), py = Y(yv);
+      if (!isFinite(yv) || py < y - 2 * h || py > y + 3 * h || (prev !== null && Math.abs(py - prev) > 0.9 * h)) { prev = isFinite(yv) ? py : null; if (isFinite(yv) && py >= y - 2 * h && py <= y + 3 * h) d += 'M' + N1(X(xv)) + ' ' + N1(py); continue; }
+      d += (prev === null ? 'M' : 'L') + N1(X(xv)) + ' ' + N1(py); prev = py;
+    }
+    s += `<path d="${d}" fill="none" stroke="${F.c || '#1F4FE0'}" stroke-width="${F.w || 2.4}" stroke-linejoin="round" stroke-linecap="round"${F.dash ? ` stroke-dasharray="${F.dash}"` : ''}${F.op ? ` opacity="${F.op}"` : ''}/>`;
+  }
+  s += '</g>';
+  for (const [hx, hy] of holes) s += `<circle cx="${N1(X(hx))}" cy="${N1(Y(hy))}" r="4.6" fill="#fff" stroke="#1F4FE0" stroke-width="2"/>`;
+  for (const [dx, dy, c] of dots) s += `<circle cx="${N1(X(dx))}" cy="${N1(Y(dy))}" r="4.6" fill="${c || '#1F4FE0'}"/>`;
+  for (const [bx, by, on] of beads) if (isFinite(by) && Y(by) > y - 10 && Y(by) < y + h + 10) s += ball(X(bx), Y(by), 7, on !== false);
+  for (const [mx, lab] of marks) s += line(X(mx), y0 - 7, X(mx), y0 + 7, { c: '#1F4FE0', w: 2 }) + (lab ? txt(X(mx), Math.min(y + h + 12, y0 + 18), lab, { size: 12, c: '#1F4FE0' }) : '');
+  return { s, X, Y };
+}
+/* a bead sliding in towards a from one side (side = -1 left, +1 right), s from 0 to 1; never reaches a */
+const toward = (a, side, s, d = 2.5) => a + side * (d * Math.pow(1 - Math.min(1, Math.max(0, s)), 1.7) + d * 0.004);
+/* polynomial TeX from coefficients [c_n, ..., c_0] in variable v */
+function polyTeX(cs, v = 'x') {
+  const n = cs.length - 1; let s = '';
+  cs.forEach((c, i) => {
+    const p = n - i; if (!c) return;
+    const a = Math.abs(c), sign = c < 0 ? (s ? ' - ' : '-') : s ? ' + ' : '';
+    const coef = a === 1 && p > 0 ? '' : String(a);
+    s += sign + coef + (p > 0 ? v + (p > 1 ? '^{' + p + '}' : '') : '');
+  });
+  return s || '0';
+}
+/* the same as typed text (for answers checked by value) */
+const polyTxt = (cs, v = 'x') => cs.map((c, i) => (c ? `(${c})*${v}^${cs.length - 1 - i}` : '')).filter(Boolean).join('+') || '0';
+const polyF = (cs) => (x) => cs.reduce((a, c) => a * x + c, 0);
+/* a fraction p/q as TeX (reduced, sign in front) and as typed text */
+const fr = (p, q) => frac(p, q);
+const sgnTeX = (v) => (v === Infinity ? '\\infty' : v === -Infinity ? '-\\infty' : v === 'dne' ? '\\text{does not exist}' : String(v));
+
+/* MATH-195 · Continuity (HW1 Ex 9, 10, 16). Pieces that meet or jump, a k that makes them meet, and where a
+   fraction breaks. Answers are typed values (∞, −∞, does not exist as chips) and taps on the number line. */
+
+/* a piecewise function: pieces [{f, a, b, tex, inA, inB}] (inA/inB: the end belongs to this piece) */
+const pw = (P) => (x) => { for (const p of P) { const inL = x > p.a || (x === p.a && p.inA), inR = x < p.b || (x === p.b && p.inB); if (inL && inR) return p.f(x); } return NaN; };
+function pieceFig(P, { xr, yr, upto = P.length, xt = 1, yt = 1, extra = '', xl = 'x' }) {
+  const ends = [], holes = [];
+  P.slice(0, upto).forEach((p) => { for (const [e, inc] of [[p.a, p.inA], [p.b, p.inB]]) if (isFinite(e) && e >= xr[0] && e <= xr[1]) (inc ? ends : holes).push([e, p.f(e)]); });
+  const G = gp({ xr, yr, xt, yt, xl, fs: P.slice(0, upto).map((p) => ({ f: p.f, a: p.a, b: p.b })), holes, dots: ends });
+  return svg(G.s + extra, 360, 214, 'A function made of pieces');
+}
+
+/* ---- 01 Do the pieces meet? (HW1 Ex 9) ---- */
+const J1 = (x) => x - 1, J2 = (x, u = 0) => 3 * x - 7 + u;
+function joinFig(t) {
+  const s = Math.min(1, t / 4), u = t > 5 ? 2 * ease((t - 5) / 2) : 0, xl = toward(3, -1, s, 3), xR = toward(3, 1, s, 2.2);
+  const P = [{ f: J1, a: -Infinity, b: 3, inB: false }, { f: (x) => J2(x, u), a: 3, b: Infinity, inA: true }];
+  const G = gp({ xr: [-1, 6], yr: [-3, 9], xt: 1, yt: 2, fs: [{ f: J1, b: 3 }, { f: (x) => J2(x, u), a: 3 }], holes: [[3, 2]], dots: t >= 4 ? [[3, J2(3, u)]] : [], beads: [[xl, J1(xl)], [xR, J2(xR, u)]], marks: [[3, '3']] });
+  return svg(G.s, 360, 214, 'f is x − 1 left of 3 and 3x − 7 from 3 on; two beads slide in to x = 3');
+}
+const JO_W = () => ({ dur: 8, draw: joinFig, read: (t) => { const s = Math.min(1, t / 4), u = t > 5 ? 2 * ease((t - 5) / 2) : 0, a = toward(3, -1, s, 3), b = toward(3, 1, s, 2.2); return [['from left', f3(J1(a))], ['from right', f3(J2(b, u))], ['f(3)', f3(J2(3, u))]]; },
+  cap: (t) => (t < 4 ? 'Left of 3 use x − 1, right of 3 use 3x − 7.' : t < 5 ? 'Both sides reach 2, and f(3) = 2: the pieces meet. Continuous.' : 'Lift one piece: now the sides disagree. A jump.') });
+const JO_P = () => ({ title: 'Do the pieces meet?', scene: JO_W(), steps: [
+  { q: '$f(x) = x - 1$ for $x \\lt 3$, $3x - 7$ for $x \\ge 3$. For $\\lim_{x \\to 3^-}$ use…', o: ['$x - 1$', '$3x - 7$', 'both'], g: { 1: 'which', 2: 'which' }, w: 'Left of 3 means $x \\lt 3$: the first piece.', at: 0 },
+  { q: '$\\lim_{x \\to 3^-} f(x)$ =', num: { v: 2, miss: [[3, 'which', 'Put 3 into $x - 1$.']] }, w: '$3 - 1 = 2$.', at: 0, to: 4 },
+  { q: '$\\lim_{x \\to 3^+} f(x)$ =', num: { v: 2 }, w: '$9 - 7 = 2$.', at: 4 },
+  { q: 'Is $f$ continuous at 3?', o: ['yes: both sides give 2, and $f(3) = 2$', 'no: the formula changes there', 'only from the right'], g: { 1: 'three', 2: 'three' }, w: 'Three checks: $f(3)$ exists, the limit exists, they are equal. A change of formula is not a break.', at: 4, to: 8 },
+] });
+const JO_T = () => { const a = R(-2, 3), m1 = pick([-2, -1, 1, 2]), q1 = R(-3, 3), sq = Math.random() < 0.4, meet = Math.random() < 0.55, L = sq ? a * a + q1 : m1 * a + q1;
+  const m2 = pick([-1, 1, 2, 3].filter((m) => m !== m1)), jump = meet ? 0 : pick([-3, -2, 2, 3]), q2 = L + jump - m2 * a, Rv = L + jump, rightHasA = Math.random() < 0.6, fa = rightHasA ? Rv : L;
+  const P = [{ f: sq ? (x) => x * x + q1 : (x) => m1 * x + q1, a: -Infinity, b: a, inB: !rightHasA, tex: sq ? polyTeX([1, 0, q1]) : polyTeX([m1, q1]) }, { f: (x) => m2 * x + q2, a, b: Infinity, inA: rightHasA, tex: polyTeX([m2, q2]) }];
+  const lo = Math.min(L, Rv) - 5, fig = (k) => pieceFig(P, { xr: [a - 4, a + 4], yr: [lo, lo + 12], upto: k >= 2 ? 2 : k >= 1 ? 1 : 0, yt: 2 });
+  const fT = `f(x) = \\begin{cases} ${P[0].tex}, & x ${rightHasA ? '\\lt' : '\\le'} ${a} \\\\ ${P[1].tex}, & x ${rightHasA ? '\\ge' : '\\gt'} ${a} \\end{cases}`;
+  return { title: 'Check the join', again: true, fig, steps: [
+    { q: `$${fT}$. $\\lim_{x \\to ${a}^-} f(x)$ =`, num: { v: L, miss: [[Rv, 'which', 'That is the right-hand piece.']].filter(([v]) => v !== L) }, w: 'Left of the join: the first piece.', line: `$\\lim_{x \\to ${a}^-} = ${L}$` },
+    { q: `$\\lim_{x \\to ${a}^+} f(x)$ =`, num: { v: Rv, miss: [[L, 'which', 'That is the left-hand piece.']].filter(([v]) => v !== Rv) }, w: 'Right of the join: the second piece.', line: `$\\lim_{x \\to ${a}^+} = ${Rv}$` },
+    { q: `$\\lim_{x \\to ${a}} f(x)$ =`, num: { v: meet ? L : 'dne', chips: true, miss: meet ? [['dne', 'both', 'Both sides gave the same number.']] : [[L, 'both', 'The right side disagrees.'], [Rv, 'both', 'The left side disagrees.']] }, w: meet ? 'Both sides agree.' : 'The sides disagree: a jump.', line: `$\\lim_{x \\to ${a}} ${meet ? '= ' + L : '\\text{ does not exist}'}$` },
+    { q: `$f(${a})$ =`, num: { v: fa, miss: [[rightHasA ? L : Rv, 'which', `Look at the signs: which piece has the $=$ at ${a}?`]].filter(([v]) => v !== fa) }, w: `The piece with $${rightHasA ? '\\ge' : '\\le'}$ owns $x = ${a}$.`, line: `$f(${a}) = ${fa}$` },
+    { q: `Is $f$ continuous at $x = ${a}$?`, o: meet ? ['yes', 'no'] : ['no', 'yes'], gap: 'three', w: meet ? 'All three checks pass.' : 'The limit does not exist, so no.', line: `<b>${meet ? 'Continuous' : 'Not continuous'} at $x = ${a}$</b>` },
+  ] }; };
+
+/* ---- 02 Find k so it joins ---- */
+function kFig(t) {
+  const k = 1.5 * ease(Math.min(1, t / 6));
+  const G = gp({ xr: [-1, 4], yr: [-1, 10], xt: 1, yt: 2, fs: [{ f: (x) => k * x + 1, b: 2 }, { f: (x) => x * x, a: 2 }], holes: [[2, 2 * k + 1]], dots: [[2, 4]], marks: [[2, '2']] });
+  return svg(G.s + txt(G.X(-0.8), G.Y(9.2), 'k = ' + fx(k, 2), { a: 'start', size: 14, c: '#1F4FE0' }), 360, 214, 'The left piece kx + 1 turns as k grows until it meets x² at x = 2');
+}
+const KK_W = () => ({ dur: 8, draw: kFig, read: (t) => { const k = 1.5 * ease(Math.min(1, t / 6)); return [['k', fx(k, 2)], ['left at 2: 2k + 1', fx(2 * k + 1, 2)], ['right at 2', '4']]; },
+  cap: (t) => (t < 6 ? 'Turn the left piece by changing k…' : '…until 2k + 1 = 4: k = 1.5, and the pieces meet.') });
+const KK_P = () => ({ title: 'Find k so it joins', scene: KK_W(), steps: [
+  { q: '$f(x) = kx + 1$ for $x \\lt 2$, $x^2$ for $x \\ge 2$. The right side at 2 gives', num: { v: 4, miss: [[5, 'which', 'Right of 2 is $x^2$.']] }, w: '$2^2 = 4$.', at: 0 },
+  { q: 'The left side at 2 gives $2k + 1$. Continuous needs $2k + 1 = 4$, so $k$ =', num: { v: 1.5, keys: true, miss: [[2.5, 'kset', '$2k = 4 - 1 = 3$.'], [4, 'kset', '4 is the height. Solve $2k + 1 = 4$.'], [2, 'kset', '$2k = 3$.']] }, w: '$k = \\tfrac32$.', at: 0, to: 8 },
+] });
+const KK_T = () => { const a = pick([-2, -1, 1, 2, 3]), b = R(-4, 4), c = pick([1, 2, -1]), d = R(-5, 5), Rv = c * a * a + d, k = (Rv - b) / a;
+  if (!Number.isInteger(k * 2)) return KK_T();
+  const G = (kk) => pieceFig([{ f: (x) => kk * x + b, a: -Infinity, b: a, inB: false }, { f: (x) => c * x * x + d, a, b: Infinity, inA: true }], { xr: [a - 3, a + 3], yr: [Rv - 8, Rv + 8], yt: 4 });
+  return { title: 'Make it continuous', again: true, fig: (n) => G(n >= 3 ? k : 0), steps: [
+    { q: `$f(x) = kx ${b < 0 ? '- ' + -b : '+ ' + b}$ for $x \\lt ${a}$, $${polyTeX([c, 0, d])}$ for $x \\ge ${a}$. Right side at $${a}$:`, num: { v: Rv, miss: [[-c * a * a + d, null, `$(${a})^2 = ${a * a}$.`]].filter(([v]) => v !== Rv) }, w: 'Put the join into the right-hand piece.', line: `right: $${Rv}$` },
+    { q: `Left side at $${a}$, in terms of $k$:`, expr: { f: `${a}k+(${b})`, vars: ['k'], dom: { k: [0.5, 3] }, miss: a === 1 ? [] : [[`k+(${b})`, 'kset', `Put $x = ${a}$ in: $${a}k$.`]] }, w: 'Put the join into the left-hand piece.', line: `left: $${a}k ${b < 0 ? '- ' + -b : '+ ' + b}$` },
+    { q: 'Set them equal. $k$ =', num: { v: k, keys: true, miss: [[(Rv + b) / a, 'kset', `Move the ${b} across: subtract it.`], [Rv / a, 'kset', `Do not forget the ${b}.`]].filter(([v]) => Math.abs(v - k) > 1e-9) }, w: `$${a}k = ${Rv} - (${b})$.`, line: `<b>$k = ${frac(Rv - b, a)}$</b>` },
+  ] }; };
+
+/* ---- 03 Where it breaks (HW1 Ex 16) ---- */
+const fB = (x) => (x + 2) / (x * x - 4);
+function breakFig(t) {
+  const xb = -4.8 + 9.6 * Math.min(1, t / 6.5);
+  const G = gp({ xr: [-5, 5], yr: [-5, 5], xt: 1, yt: 2, fs: [{ f: fB }], vas: [2], holes: [[-2, -0.25]], beads: [[xb, fB(xb)]] });
+  return svg(G.s, 360, 214, 'The graph of (x + 2)/(x² − 4): a hole at x = −2 and a vertical asymptote at x = 2');
+}
+const BR_W = () => ({ dur: 7, draw: breakFig, read: (t) => { const xb = -4.8 + 9.6 * Math.min(1, t / 6.5); return [['x', fx(xb, 2)], ['x² − 4', fx(xb * xb - 4, 2)], ['f(x)', f3(fB(xb))]]; },
+  cap: (t) => (t < 3.2 ? 'At x = −2 the bottom is 0: no value. The (x + 2) cancels, so it is a hole.' : 'At x = 2 the bottom is 0 and the top is not: it blows up.') });
+/* a number line with candidate points to tap; zones per candidate, plus "none" */
+function nline(cands, { none = false } = {}) {
+  const X = (v) => 24 + ((v + 5.5) / 11) * 312; let s = line(14, 90, 346, 90, { w: 1.4 });
+  for (let v = -5; v <= 5; v++) s += line(X(v), 85, X(v), 95, { w: 1 }) + txt(X(v), 114, String(v).replace('-', '−'), { size: 12, c: '#777' });
+  for (const v of cands) if (!Number.isInteger(v)) s += line(X(v), 85, X(v), 95, { w: 1 }) + txt(X(v), 68, (v < 0 ? '−' : '') + (Math.abs(v) === 0.5 ? '½' : f3(Math.abs(v))), { size: 12, c: '#777' });
+  if (none) s += `<rect x="286" y="14" width="58" height="30" fill="#fff" stroke="#111"/>` + txt(315, 34, 'none', { size: 13 });
+  const zones = cands.map((v) => [String(v), X(v), 90, 0, 0, 11]).concat(none ? [['none', 286, 14, 58, 30]] : []);
+  return { svg: svg(s, 360, 130, 'A number line: tap every x where f is not continuous'), zones, X };
+}
+const breakTest = (right, rem, extra) => (sel) => {
+  const x = sel.filter((z) => !right.includes(z)); if (x.length) return [x.includes('none') ? 'zeros' : 'zeros', x.includes('none') ? 'There is at least one: find where the bottom is 0.' : `f is fine at ${x[0].replace('-', '−')}: the bottom is not 0 there.`, x];
+  const lack = right.filter((z) => !sel.includes(z)); if (!lack.length) return null;
+  if (rem.includes(lack[0])) return ['removable', `x = ${lack[0].replace('-', '−')} breaks too: the bottom is 0, so f has no value there, even though the factor cancels.`, []];
+  return [extra || 'zeros', `You missed x = ${lack[0].replace('-', '−')}: find every zero of the bottom.`, []];
+};
+const BR_P = () => { return { title: 'Where it breaks', scene: BR_W(), steps: [
+  { q: 'HW1 Ex 16(b): $f(x) = \\dfrac{x + 2}{x^2 - 4}$. Which $x$ make the bottom 0?', o: ['$x = 2$ and $x = -2$', 'only $x = 2$', 'only $x = 4$'], g: { 1: 'removable', 2: 'zeros' }, w: '$x^2 - 4 = (x - 2)(x + 2)$.', at: 0 },
+  { q: 'At $x = -2$ the $(x + 2)$ cancels. $\\lim_{x \\to -2} f(x)$ =', num: { v: -0.25, keys: true, miss: [['dne', 'removable', 'Cancel first: $\\dfrac{1}{x - 2} \\to -\\tfrac14$.'], [0.25, null, '$\\dfrac{1}{-2 - 2}$.']] }, w: '$\\dfrac{1}{-4}$.', at: 0, to: 3.2 },
+  { q: 'So is $f$ continuous at $x = -2$?', o: ['no: $f(-2)$ has no value (a hole)', 'yes: the limit exists'], g: { 1: 'removable' }, w: 'The limit exists, but $f(-2)$ does not: still a break, a removable one.', at: 3.2, to: 7 },
+] }; };
+const breakCase = () => pick([
+  () => { const a = pick([-4, -3, -2, -1, 1, 2, 3]), b = pick([-3, -1, 0, 1, 2, 4].filter((v) => v !== a)); return { tex: `\\dfrac{${polyTeX([1, -a])}}{${polyTeX([1, -(a + b), a * b])}}`, right: [a, b], rem: [a], f: (x) => (x - a) / ((x - a) * (x - b)), lim: 1 / (a - b), at: a }; },
+  () => { const c = pick([2, 1]), h = -1 / c; return { tex: `\\dfrac{x}{${polyTeX([c, 1, 0])}}`, right: [0, h], rem: [0], f: (x) => x / (c * x * x + x), lim: 1, at: 0, half: h }; },
+  () => { const p = pick([-3, 1, 2, 5]), q = pick([1, 4, 9]); return { tex: `\\dfrac{${polyTeX([1, p])}}{${polyTeX([1, 0, q])}}`, right: [], rem: [], f: (x) => (x + p) / (x * x + q) }; },
+])();
+const BR_T = () => { const C = breakCase(), cands = [...new Set([-4, -3, -2, -1, 0, 1, 2, 3, 4, ...C.right])].sort((a, b) => a - b), NL = nline(cands, { none: true }), right = C.right.length ? C.right.map(String) : ['none'];
+  const graph = () => svg(gp({ xr: [-5, 5], yr: [-5, 5], xt: 1, yt: 2, fs: [{ f: C.f }], holes: C.rem.map((r) => [r, C.f(r + 1e-7)]), vas: C.right.filter((r) => !C.rem.includes(r)) }).s, 360, 214);
+  const steps = [{ q: `$f(x) = ${C.tex}$. Tap every $x$ where $f$ is not continuous (or none).`, multi: { zones: NL.zones, right, test: breakTest(right, C.rem.map(String)) }, w: C.right.length ? 'Where the bottom is 0.' : 'The bottom is never 0.', line: C.right.length ? `breaks at $x = ${C.right.map((r) => (Number.isInteger(r) ? r : frac(-1, Math.round(-1 / r)))).join(',\\ ')}$` : 'no breaks: continuous everywhere' }];
+  if (C.rem.length) steps.push({ q: `At $x = ${C.at}$ the factor cancels. $\\lim_{x \\to ${C.at}} f(x)$ =`, num: { v: C.lim, keys: true, miss: [['dne', 'removable', 'Cancel first, then put the number in.']] }, w: 'Cancel, then substitute.', line: `$x = ${C.at}$: removable (limit $${frac(Math.round(C.lim * 60), 60)}$, no value)` },
+    { q: `So at $x = ${C.at}$, $f$ is…`, o: ['not continuous: a hole', 'continuous: the limit exists'], g: { 1: 'removable' }, w: 'No value there, so not continuous.' });
+  return { title: 'Find every break', again: true, fig: (k) => (k >= 1 ? graph() : NL.svg), steps };
+};
+
+const LAB = { key: 'm195cont', title: 'Continuity', plates: [
+  { id: 'join', title: 'Do the pieces meet?', watch: JO_W, predict: JO_P, turn: JO_T },
+  { id: 'k', title: 'Find k so it joins', watch: KK_W, predict: KK_P, turn: KK_T },
+  { id: 'breaks', title: 'Where it breaks', watch: BR_W, predict: BR_P, turn: BR_T },
+] };
+
+/* ---- Exam: HW1 Ex 10, a three-piece function; then new pieces ---- */
+function hw10(fresh) {
+  let c1 = -2, s2 = 1, m3 = 2, c3 = 0;
+  if (fresh) ({ c1, s2, m3, c3 } = retry(() => { const q = { c1: pick([-3, -2, -1, 1, 2]), s2: pick([1, 2]), m3: pick([1, 2, 3]), c3: R(-3, 3) }; const at2 = 4 * q.s2, r2 = 2 * q.m3 + q.c3; return q.c1 !== 0 && Math.abs(at2 - r2) !== 1 ? q : null; }));
+  const p1 = (t) => t + c1, p2 = (t) => s2 * t * t, p3 = (t) => m3 * t + c3;
+  const L0 = c1, R0 = 0, L2 = 4 * s2, R2 = 2 * m3 + c3, m2 = L2 === R2;
+  const P = [{ f: p1, a: -Infinity, b: 0, inB: false }, { f: p2, a: 0, b: 2, inA: true, inB: true }, { f: p3, a: 2, b: Infinity, inA: false }];
+  const tex = `f(t) = \\begin{cases} ${polyTeX([1, c1], 't')}, & t \\lt 0 \\\\ ${polyTeX([s2, 0, 0], 't')}, & 0 \\le t \\le 2 \\\\ ${polyTeX([m3, c3], 't')}, & t \\gt 2 \\end{cases}`;
+  const NL = nline([-4, -3, -2, -1, 0, 1, 2, 3, 4]);
+  const fig = (st) => (st === 'line' ? NL.svg : st === 'all' ? pieceFig(P, { xr: [-3, 4], yr: [-6, Math.max(9, R2 + 2, L2 + 2)], xt: 1, yt: 2, xl: 't' }) : svg(line(40, 30, 320, 30, { c: '#E3E3E3' }) + txt(180, 24, 'its graph appears at the end', { size: 12, c: '#999', w: 700 }), 360, 40, 'The graph appears at the end'));
+  const right = m2 ? ['0'] : ['0', '2'];
+  const steps = [
+    { part: 'a', use: 'side', q: '$\\lim_{t \\to 0^-} f(t)$ =', num: { v: L0, miss: [[R0, 'which', 'Left of 0 is the first piece.']] }, w: 'First piece.', gap: 'which', state: 'given', line: `$\\lim_{t \\to 0^-} = ${L0}$` },
+    { part: 'a', use: 'side', q: '$\\lim_{t \\to 0^+} f(t)$ =', num: { v: R0, miss: [[L0, 'which', 'Right of 0 is the middle piece.']] }, w: 'Middle piece.', gap: 'which', state: 'given', line: `$\\lim_{t \\to 0^+} = 0$` },
+    { part: 'a', use: 'agree', why: true, q: '$\\lim_{t \\to 0} f(t)$ =', num: { v: 'dne', chips: true, miss: [[L0, 'both', 'The right side gave 0.'], [0, 'both', `The left side gave ${L0}.`]] }, w: 'The sides disagree.', gap: 'both', state: 'given', line: `<b>$\\lim_{t \\to 0}$ does not exist</b>` },
+    { part: 'b', use: 'inside', why: true, q: '$\\lim_{t \\to 1} f(t)$ =', num: { v: s2, miss: [[m3 + c3, 'which', '1 is inside $0 \\le t \\le 2$.'], [1 + c1, 'which', '1 is inside $0 \\le t \\le 2$.']].filter(([v]) => v !== s2) }, w: 'Inside a piece: just put the number in.', gap: 'which', state: 'given', line: `<b>$\\lim_{t \\to 1} = ${s2}$</b>` },
+    { part: 'c', use: 'side', q: '$\\lim_{t \\to 2^-} f(t)$ =', num: { v: L2, miss: [[R2, 'which', 'Left of 2 is the middle piece.']].filter(([v]) => v !== L2) }, w: 'Middle piece.', gap: 'which', state: 'given', line: `$\\lim_{t \\to 2^-} = ${L2}$` },
+    { part: 'c', use: 'side', q: '$\\lim_{t \\to 2^+} f(t)$ =', num: { v: R2, miss: [[L2, 'which', 'Right of 2 is the last piece.']].filter(([v]) => v !== R2) }, w: 'Last piece.', gap: 'which', state: 'given', line: `$\\lim_{t \\to 2^+} = ${R2}$` },
+    { part: 'c', use: 'agree', q: '$\\lim_{t \\to 2} f(t)$ =', num: { v: m2 ? L2 : 'dne', chips: true, miss: m2 ? [['dne', 'both', 'Both sides gave the same number.']] : [[L2, 'both', 'The sides disagree.'], [R2, 'both', 'The sides disagree.']] }, w: m2 ? 'Both sides agree.' : 'The sides disagree.', gap: 'both', state: 'given', line: `<b>$\\lim_{t \\to 2} ${m2 ? '= ' + L2 : '\\text{ does not exist}'}$</b>` },
+    { part: 'd', use: 'three', why: true, q: 'Tap every $t$ where $f$ is not continuous.', multi: { zones: NL.zones, right, test: (sel) => { const x = sel.filter((z) => !right.includes(z)); if (x.length) return ['three', `At t = ${x[0].replace('-', '−')} one formula holds on both sides: no break.`, x]; const lack = right.filter((z) => !sel.includes(z)); return lack.length ? ['three', `At t = ${lack[0]} the sides disagree: a jump.`, []] : null; } }, w: 'Breaks only where the sides disagree.', gap: 'three', state: 'line', after: 'all', line: `<b>Not continuous at $t = ${right.join(',\\ ')}$</b>` },
+  ];
+  return { marks: 7, fig, steps, states: { given: 'the formula', line: 'tap the breaks', all: 'its graph' },
+    text: `$${tex}$`, parts: [['a', 2, 'Find $\\lim_{t \\to 0} f(t)$.'], ['b', 1, 'Find $\\lim_{t \\to 1} f(t)$.'], ['c', 2, 'Find $\\lim_{t \\to 2} f(t)$.'], ['d', 2, 'Where is $f$ not continuous?']],
+    trap: 'At a join the formula changes, so check each side with its own piece. At $t = 1$ nothing changes: just put 1 into $t^2$.' };
+}
+LAB.sheet = [
+  ['side', 'One side: use the piece that holds on that side'],
+  ['agree', 'Two-sided: exists only if both sides agree'],
+  ['inside', 'Inside one piece: put the number in'],
+  ['three', 'Continuous at $a$: $f(a)$ exists, the limit exists, they are equal'],
+];
+LAB.exams = [{ id: 'hw10', src: 'HW1·10', title: 'A three-piece function', make: hw10 }];
+
+LAB.gaps = {
+  which: { name: 'Use the piece that holds on that side', see: { plate: 'join', from: 0, to: 4 },
+    why: 'For $x \\to a^-$ use the piece written for $x \\lt a$; for $x \\to a^+$ the piece for $x \\gt a$. The value $f(a)$ comes from the piece with the $=$ sign.',
+    alt: 'Read the conditions as directions: "$x \\lt 3$" is everything to the left of 3 on the number line.',
+    drill: () => { const a = R(-2, 3), m1 = pick([1, 2, -1]), q1 = R(-3, 3), m2 = pick([3, -2]), q2 = R(-3, 3), side = pick([-1, 1]), v = side < 0 ? m1 * a + q1 : m2 * a + q2; return { q: `$f(x) = ${polyTeX([m1, q1])}$ for $x \\lt ${a}$, $${polyTeX([m2, q2])}$ for $x \\ge ${a}$. $\\lim_{x \\to ${a}^${side < 0 ? '-' : '+'}} f(x)$ =`, num: { v, miss: [[side < 0 ? m2 * a + q2 : m1 * a + q1, 'which', 'That is the other piece.']].filter(([w]) => w !== v) }, w: side < 0 ? 'Left: the first piece.' : 'Right: the second piece.' }; } },
+  both: { name: 'Check both sides at a join', see: { plate: 'join', from: 4, to: 8 },
+    why: 'At a join, the two-sided limit exists only if the left piece and the right piece arrive at the same height. Different heights: it does not exist.',
+    alt: 'Put the join into both formulas. Same number: that is the limit. Different: a jump, no limit.',
+    drill: () => { const a = R(-1, 3), m1 = pick([1, 2]), q1 = R(-2, 2), m2 = pick([-1, 3]), meet = Math.random() < 0.5, q2 = m1 * a + q1 - m2 * a + (meet ? 0 : pick([-2, 2])); const L = m1 * a + q1, Rv = m2 * a + q2; return { q: `$f(x) = ${polyTeX([m1, q1])}$ for $x \\lt ${a}$, $${polyTeX([m2, q2])}$ for $x \\ge ${a}$. $\\lim_{x \\to ${a}} f(x)$ =`, num: { v: meet ? L : 'dne', chips: true, miss: meet ? [['dne', 'both', 'Both sides give the same number.']] : [[L, 'both', 'The right side disagrees.'], [Rv, 'both', 'The left side disagrees.']] }, w: `Left $${L}$, right $${Rv}$.` }; } },
+  three: { name: 'Continuous = three checks', see: { plate: 'join', from: 3, to: 5 },
+    why: 'Continuous at $a$ means: $f(a)$ has a value, $\\lim_{x \\to a} f(x)$ exists, and the two are equal. A change of formula at $a$ is fine if all three pass.',
+    alt: 'You can draw it through $x = a$ without lifting the pen.',
+    drill: () => { const a = R(-1, 3), m = pick([1, 2, -1]), q = R(-2, 2), L = m * a + q, bump = pick([0, 0, 2, -3]); return { q: `$f(x) = ${polyTeX([m, q])}$ for $x \\ne ${a}$, and $f(${a}) = ${L + bump}$. Continuous at $${a}$?`, o: bump ? ['no', 'yes'] : ['yes', 'no'], gap: 'three', w: bump ? `The limit is ${L}, but $f(${a}) = ${L + bump}$.` : 'All three checks pass.' }; } },
+  kset: { name: 'Set the two sides equal, then solve', see: { plate: 'k', from: 0, to: 8 },
+    why: 'For continuity at the join, put the join into the left piece and into the right piece, set them equal and solve for $k$.',
+    alt: 'Write left $=$ right as one equation, e.g. $2k + 1 = 4$; then move the number across and divide.',
+    drill: () => { const a = pick([1, 2, 3]), b = R(-3, 3), Rv = a * a + R(-2, 2), k = (Rv - b) / a; return { q: `$kx ${b < 0 ? '- ' + -b : '+ ' + b}$ for $x \\lt ${a}$ meets ${Rv === a * a ? '$x^2$' : `$x^2 ${Rv - a * a < 0 ? '- ' + (a * a - Rv) : '+ ' + (Rv - a * a)}$`} at $x = ${a}$ when $k$ =`, num: { v: k, keys: true, miss: [[(Rv + b) / a, 'kset', 'Subtract the constant, then divide.']].filter(([v]) => Math.abs(v - k) > 1e-9) }, w: `$${a}k ${b < 0 ? '- ' + -b : '+ ' + b} = ${Rv}$.` }; } },
+  removable: { name: 'A hole is still a break', see: { plate: 'breaks', from: 0, to: 3.2 },
+    why: 'When a factor cancels, the limit exists, but the original $f$ still has no value there ($\\tfrac00$). No value: not continuous. It is called removable.',
+    alt: 'Continuity needs $f(a)$ itself. Cancelling changes the formula, not the function’s gap at $a$.',
+    drill: () => { const a = pick([-3, -1, 2, 4]), b = pick([1, -2, 3].filter((v) => v !== a)); return { q: `$f(x) = \\dfrac{${polyTeX([1, -a])}}{${polyTeX([1, -(a + b), a * b])}}$. Is $f$ continuous at $x = ${a}$?`, o: ['no: a hole', 'yes: the factor cancels'], gap: 'removable', w: `$f(${a})$ is $\\tfrac00$: no value.` }; } },
+  zeros: { name: 'Every zero of the bottom', see: { plate: 'breaks', from: 0, to: 7 },
+    why: 'A fraction of polynomials breaks exactly where its bottom is 0. Factor the bottom and find every root, including $x = 0$ and fractions.',
+    alt: '$2x^2 + x = x(2x + 1)$: zero at $x = 0$ and at $x = -\\tfrac12$. Do not divide by $x$ and lose the 0.',
+    drill: () => { const C = breakCase(), cands = [...new Set([-4, -3, -2, -1, 0, 1, 2, 3, 4, ...C.right])].sort((a, b) => a - b), NL = nline(cands, { none: true }), right = C.right.length ? C.right.map(String) : ['none']; return { fig: NL.svg, q: `$f(x) = ${C.tex}$. Tap every break (or none).`, multi: { zones: NL.zones, right, test: breakTest(right, C.rem.map(String)) }, w: 'Where the bottom is 0.' }; } },
+};
+const tagC = (f, gs) => (...a) => { const P = f(...a); P.steps.forEach((s, i) => { if (gs[i] && !s.gap) s.gap = gs[i]; }); return P; };
+const TAGS = { join: [['which', 'which', 'which', 'three'], ['which', 'which', 'both', 'which', 'three']], k: [['which', 'kset'], ['which', 'kset', 'kset']], breaks: [['zeros', 'removable', 'removable'], ['zeros', 'removable', 'removable']] };
+LAB.plates.forEach((p) => { const [pg, tg] = TAGS[p.id]; p.predict = tagC(p.predict, pg); p.turn = tagC(p.turn, tg); });
+
+/* PHYS-150 lab engine: a lab is a list of plates, each with three tabs.
+   Watch: the scene plays (pause, replay, scrub), live numbers underneath.
+   Predict: the scene stops before the moment that matters; tap what happens, then it plays out.
+   Your turn: fresh numbers, one decision per screen, each right tap writes the next line of the exam answer.
+   LAB = {key, title, plates:[{id, title, watch:() => W, predict:() => P, turn:() => P}]}
+   W (a scene) = {dur, draw(t) => SVG, read?(t) => [[name, value]], cap?(t) => text, loop?}
+   P = {title, scene?: W, fig?: (k) => HTML, steps:[{q, o:[right, ...wrong], w, line?, at?, to?}], again?}
+   In Predict a step shows the scene at time `at` and, once answered, plays it on to `to`.
+   Exam problems (any course): LAB.exams = [{id, title, src, make: (fresh) => X}], listed under the plates.
+   X = {marks, text, parts:[[label, marks, question]], fig:(state) => SVG, states:{name: chip text}, trap,
+        steps:[{part, q, o:[right, ...wrong], w, line?, state?, after?}]}
+   The problem stays on screen, the figure redraws into each step's state (after: the state once answered),
+   right taps write the answer sheet part by part, and each miss costs a mark of that part. make(false) gives the
+   paper's own numbers, make(true) new ones.
+   Each exam also opens two other ways (13 Dec 2026, from the research on what works):
+   Spot the slip (s-<id>): the full worked answer with one line carrying a known slip; tap it, then type the right value.
+   First moves (m-<id>): only the problem; for each part tap the first move on the method sheet.
+   The method sheet is LAB.sheet = [[id, TeX]]; a step names its method in `use`, and a step with `why: true` asks,
+   once answered, which line of the sheet gives it (Say why). Finished work goes into the site's Due today queue. */
+{
+const app = document.getElementById('app');
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* KaTeX: render once per real change, never for the scene's own frames (they hold no maths) */
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver((rs) => { if (rs.some((r) => !(r.target.closest && r.target.closest('.live')))) tex(); });
+mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+LAB.exams = LAB.exams || [];
+LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
+  .concat(LAB.exams.flatMap((e) => [['x-' + e.id, e.title + ' · Exam', () => e.make(true)], ['s-' + e.id, e.title + ' · Spot the slip', () => e.make(true)], ['m-' + e.id, e.title + ' · First moves', () => e.make(true)]]));
+LAB.sheet = LAB.sheet || [];
+/* ---- gaps: every wrong answer names the misunderstanding it shows (step.gap, or step.g[index of the wrong option]).
+   LAB.gaps = {id: {name, see?: {plate, from, to}, why, alt, drill: () => {q, o, w, fig?}}}. A gap stays open until two
+   first-try right answers in a row in its fix loop; then it comes back about a day later for one check. ---- */
+LAB.gaps = LAB.gaps || {};
+const GK = LAB.key + ':gaps';
+let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
+const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
+const gapOf = (st, j) => { const g = (st.g && st.g[j]) || st.gap; return g && LAB.gaps[g] ? g : null; };
+function note(g) { if (!g || !LAB.gaps[g]) return null; const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave(); DUE.gap('g-' + g, LAB.gaps[g].name, Date.now()); return g; }
+const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${LAB.gaps[g].name}</span><button type="button" data-g="${g}">Fix it ›</button></div>`).join('')}</div>` : '');
+const wireBroke = () => app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start('g-' + b.dataset.g)));
+const due = (r) => r.state === 'closed' && r.due && Date.now() >= r.due;
+function gapMenu() {
+  const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || due(gaps[g])));
+  if (!rows.length) return '';
+  return `<div class="gaps"><h2 class="exh">Gaps to fill</h2>${rows.map((g) => `<div class="brow"><span>${LAB.gaps[g].name}<small>${gaps[g].state === 'open' ? 'missed ' + gaps[g].miss + '×' : 'check it stuck'}</small></span><button type="button" data-k="g-${g}">${gaps[g].state === 'open' ? 'Fix it' : 'Check'} ›</button></div>`).join('')}</div>`;
+}
+LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ steps: [0, 1, 2].map(() => LAB.gaps[g].drill()) })]));
+const TABS = [['', 'Watch'], ['-p', 'Predict'], ['-t', 'Your turn']];
+
+/* ---- the scene player ---- */
+let stopAll = () => {};
+function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onEnd = null } = {}) {
+  stopAll();
+  el.innerHTML = `<div class="scene live"></div><div class="rd live"></div>${controls ? `<div class="ctl"><button type="button" class="pp" aria-label="Pause">❚❚</button><button type="button" class="rw" aria-label="Replay">↺</button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div>` : ''}<p class="cap live"></p>`;
+  const sc = el.querySelector('.scene'), rd = el.querySelector('.rd'), cap = el.querySelector('.cap'), sl = el.querySelector('input'), pp = el.querySelector('.pp');
+  let t = from, playing = false, last = null, raf = 0, hold = 0, dead = false;
+  const paint = () => {
+    sc.innerHTML = W.draw(t);
+    rd.innerHTML = W.read ? W.read(t).map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('') : '';
+    const c = W.cap ? W.cap(t) : ''; if (cap.textContent !== c) cap.textContent = c;
+    if (sl) sl.value = Math.round((1000 * t) / W.dur);
+  };
+  const ui = () => { if (pp) { pp.textContent = playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); } };
+  const tick = (now) => {
+    if (!playing || dead) return;
+    if (last !== null) t = Math.min(to, t + Math.min(0.05, (now - last) / 1000) * (W.speed || 1));
+    last = now; paint();
+    if (t >= to) {
+      playing = false; ui();
+      if (controls && W.loop !== false) { hold = setTimeout(() => { t = 0; play(); }, 2200); }
+      if (onEnd) onEnd();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const play = () => { if (dead) return; if (t >= to) t = from; playing = true; last = null; ui(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const pause = () => { playing = false; clearTimeout(hold); cancelAnimationFrame(raf); ui(); };
+  const kill = () => { dead = true; pause(); };
+  stopAll = kill;
+  if (pp) pp.onclick = () => (playing ? pause() : play());
+  if (el.querySelector('.rw')) el.querySelector('.rw').onclick = () => { pause(); t = 0; paint(); play(); };
+  if (sl) sl.oninput = () => { pause(); t = (sl.value / 1000) * W.dur; paint(); };
+  paint();
+  if (window.LAB_FAST) { t = to; paint(); if (onEnd) onEnd(); }
+  else if (auto && motion) play();
+  else if (auto) { t = to; paint(); ui(); if (onEnd) onEnd(); }
+  else ui();
+  return { play, pause, kill, seek: (x) => { t = x; paint(); } };
+}
+
+/* ---- menu: one row per plate, three ways in ---- */
+function menu() {
+  stopAll();
+  app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+  if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb">${[['x', X.marks + ' marks'], ['s', 'Spot the slip'], ['m', 'First moves']].filter(([m]) => m === 'x' || (m === 's' ? slipOf(X) : LAB.sheet.length && X.steps.some((s) => s.use))).map(([m, t]) => `<button type="button" data-k="${m}-${e.id}">${t}${done[m + '-' + e.id] ? `<b> ✓ ${done[m + '-' + e.id]}</b>` : ''}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+  app.querySelectorAll('.pmenu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const head = (p, s, extra = '') => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra || `<span class="ptitle">${p.title}</span>`}</div><div class="tabs" role="tablist">${TABS.map(([x, t]) => `<button type="button" role="tab" data-k="${p.id + x}" aria-selected="${x === s}">${t}</button>`).join('')}</div>`;
+const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
+function start(k, fresh = false) {
+  if (k.startsWith('g-')) { const g = k.slice(2); if (!LAB.gaps[g]) return menu(); history.replaceState(null, '', '#' + k); return fix(g); }
+  const xm = k.match(/^([xsm])-(.+)$/);
+  if (xm) { const e = LAB.exams.find((x) => x.id === xm[2]); if (!e) return menu(); history.replaceState(null, '', '#' + k); const X = e.make(fresh || xm[1] !== 'x'); return xm[1] === 'x' ? exam(e, X) : xm[1] === 's' ? spot(e, X) : moves(e, X); }
+  const m = k.match(/^(.*?)(-p|-t)?$/); const p = LAB.plates.find((x) => x.id === m[1]);
+  if (!p) return menu();
+  const s = m[2] || '';
+  history.replaceState(null, '', '#' + k);
+  if (!s) return watch(p);
+  run(p, s, (s === '-p' ? p.predict : p.turn)());
+}
+function watch(p) {
+  const W = p.watch();
+  app.innerHTML = head(p, '') + `<div class="card"><div class="fig" id="fig"></div><button class="next" id="go" type="button">Predict ›</button></div>`;
+  wire(); player(document.getElementById('fig'), W);
+  document.getElementById('go').onclick = () => start(p.id + '-p');
+}
+function run(p, s, P) {
+  const id = p.id + s;
+  let i = 0, slips = 0, slipped = false; const lines = [], hit = new Set(); const N = P.steps.length;
+  const bar = () => `<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`;
+  const sheet = () => (lines.length ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
+    const f = document.getElementById('fig');
+    const sc = (step && step.scene) || P.scene;
+    if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
+    stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
+    return null;
+  };
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save(); if (s === '-t') DUE.done(id, p.title + ' · Your turn', slips === 0);
+      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${broke(hit)}${s === '-t' ? DUE.btn() : ''}<button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      wire();
+      const last = P.steps[N - 1]; figure(N, last && last.to !== undefined ? { ...last, at: last.to } : last);
+      document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu()); wireBroke();
+      document.getElementById('nx').focus();
+      return;
+    }
+    const st = P.steps[i]; slipped = false;
+    app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div>${ansHTML(st)}</div>`;
+    wire();
+    const pl = figure(i, st);
+    if (st.tap || st.multi) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { slips++; slipped = true; } }, () => {
+      if (st.line) lines.push(st.line);
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      if (st.to !== undefined && (st.scene || P.scene)) { // play it out, then wait for a tap
+        const sc = st.scene || P.scene;
+        player(document.getElementById('fig'), sc, { controls: false, from: st.at || 0, to: st.to, auto: true, onEnd: () => {
+          if (document.getElementById('nq')) return;
+          const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+          btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+        } });
+        return;
+      }
+      if (typeof P.fig === 'function' && !P.scene) document.getElementById('fig').innerHTML = P.fig(i + 1);
+      if (!st.o) { const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›'; btn.onclick = nxt; document.querySelector('.card').appendChild(btn); return; }
+      setTimeout(nxt, 1250);
+    });
+    void pl;
+  };
+  show();
+}
+/* ---- answering by doing: a step is answered in one of four ways ----
+   o: [right, ...wrong]                      pick one (kept for quick concept checks)
+   num: {v, u, miss: [[value, gap, note]], chips?, keys?, show?}   type the number; a typed wrong value that matches a known slip
+      names it. Fractions, roots and π are read (−4/5, sqrt(5)); v may be Infinity, -Infinity or 'dne' (chips: ∞ −∞ DNE buttons)
+   expr: {f, vars?: ['x'], miss: [[text, gap, note]], tex?, lhs?, dom?}   type an expression; equal by value at random points
+   slope: {f, x0, xr, yr, m, gaps?: {sign, size}}   drag a line through (x0, f(x0)) until it is the tangent (slope m)
+   tap: {zones: [[id, x, y, w, h, r?]], right, miss: {id: [gap, note]}}   tap the part on the figure
+   curve: {T, lo, hi, x0, xf, tau, u, lab, gaps: {x0, xf, tau}}      drag the start, the end and the τ point
+   multi: {zones, right: [ids], miss: {id: [gap, note]}, lack?: [gap, note], test?(sel) => null | [gap, note, ids], hint?}   tap a set of parts, then check
+   grid: {head, rows, col, ans: [...], why?(badRows, vals) => [gap, note]}    fill one column of a table, cell by cell
+   order: {lines: [in order], extra?: [[line, gap, note]], why?(line, pos)}   proof blocks: tap the lines into order
+   A tap miss whose third entry is 'soft' (a tie) says why and costs nothing.
+   ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
+   dragged answer show the worked answer and let you go on. */
+const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
+/* ---- typed maths (MATH-195, 13 Dec 2026): answers like -4/5, sqrt(5), 24x^7 + 2, (3 - 8x - 3x^2)/(x^2 + 1)^2.
+   MX.parse(text, vars) gives a tree, MX.tex(tree) its TeX (shown back as you type), MX.fn(text, vars) a function of
+   {x: …}, MX.same(f, g, vars, dom) compares two functions at random points. No eval. ---- */
+const MX = (() => {
+  const FN = { sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, abs: Math.abs, exp: Math.exp };
+  const TF = { sqrt: (a) => `\\sqrt{${a}}`, cbrt: (a) => `\\sqrt[3]{${a}}`, abs: (a) => `\\left|${a}\\right|`, exp: (a) => `e^{${a}}`, sin: (a) => `\\sin\\left(${a}\\right)`, cos: (a) => `\\cos\\left(${a}\\right)`, tan: (a) => `\\tan\\left(${a}\\right)`, ln: (a) => `\\ln\\left(${a}\\right)` };
+  const NAMES = Object.keys(FN).sort((a, b) => b.length - a.length);
+  function lex(s, vars) {
+    s = s.replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').toLowerCase();
+    const out = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const num = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+      if (num) { out.push({ k: 'n', v: parseFloat(num[1]), s: num[1] }); i += num[1].length; continue; }
+      if (/[a-z]/.test(c)) {
+        const rest = s.slice(i), fn = NAMES.find((n) => rest.startsWith(n));
+        if (fn) { out.push({ k: 'f', f: fn }); i += fn.length; continue; }
+        if (rest.startsWith('pi')) { out.push({ k: 'n', v: Math.PI, s: '\\pi' }); i += 2; continue; }
+        if (vars.includes(c)) { out.push({ k: 'v', n: c }); i++; continue; }
+        if (c === 'e') { out.push({ k: 'n', v: Math.E, s: 'e' }); i++; continue; }
+        throw new Error(`no letter ${c} here${vars.length ? ' (use ' + vars.join(', ') + ')' : ''}`);
+      }
+      if ('+-*/^()'.includes(c)) { out.push({ k: c }); i++; continue; }
+      throw new Error(`can't read “${c}”`);
+    }
+    return out;
+  }
+  function parse(text, vars = []) {
+    const T = lex(String(text), vars); let p = 0;
+    if (!T.length) throw new Error('type something');
+    const peek = () => T[p] || { k: 'end' }, eat = (k) => { if (peek().k !== k) throw new Error(k === ')' ? 'a bracket is not closed' : `expected ${k}`); return T[p++]; };
+    const starts = (t) => t.k === 'n' || t.k === 'v' || t.k === 'f' || t.k === '(';
+    function expr() { let a = term(); while (peek().k === '+' || peek().k === '-') { const o = T[p++].k; a = { t: o, a, b: term() }; } return a; }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const t = peek();
+        if (t.k === '*' || t.k === '/') { p++; a = { t: t.k, a, b: unary() }; }
+        else if (starts(t)) a = { t: '*', a, b: power(), imp: true };
+        else return a;
+      }
+    }
+    function unary() { if (peek().k === '-') { p++; return { t: 'neg', a: unary() }; } if (peek().k === '+') { p++; return unary(); } return power(); }
+    function power() { const b = primary(); if (peek().k === '^') { p++; return { t: '^', a: b, b: unary() }; } return b; }
+    function primary() {
+      const t = peek();
+      if (t.k === 'n') { p++; return { t: 'n', v: t.v, s: t.s }; }
+      if (t.k === 'v') { p++; return { t: 'v', n: t.n }; }
+      if (t.k === 'f') { p++; const a = peek().k === '(' ? primary() : power(); return { t: 'f', f: t.f, a }; }
+      if (t.k === '(') { p++; const a = expr(); eat(')'); return { t: 'p', a }; }
+      if (t.k === 'end') throw new Error('it stops too soon');
+      throw new Error(`“${t.k}” in the wrong place`);
+    }
+    const tree = expr();
+    if (p < T.length) throw new Error(peek().k === ')' ? 'one bracket too many' : 'something is left over');
+    return tree;
+  }
+  function ev(n, env) {
+    switch (n.t) {
+      case 'n': return n.v; case 'v': return env[n.n]; case 'p': return ev(n.a, env); case 'neg': return -ev(n.a, env);
+      case '+': return ev(n.a, env) + ev(n.b, env); case '-': return ev(n.a, env) - ev(n.b, env);
+      case '*': return ev(n.a, env) * ev(n.b, env); case '/': return ev(n.a, env) / ev(n.b, env);
+      case '^': { const b = ev(n.a, env), e = ev(n.b, env); if (b < 0 && !Number.isInteger(e)) { const q = Math.round(1 / e); if (Math.abs(1 / e - q) < 1e-9 && q % 2) return -Math.pow(-b, e); } return Math.pow(b, e); }
+      case 'f': return FN[n.f](ev(n.a, env));
+    }
+    return NaN;
+  }
+  const bare = (n) => (n.t === 'p' ? n.a : n);
+  const atom = (n) => n.t === 'n' || n.t === 'v' || n.t === 'p' || n.t === 'f';
+  function tex(n) {
+    switch (n.t) {
+      case 'n': return n.s; case 'v': return n.n; case 'p': return `\\left(${tex(n.a)}\\right)`;
+      case 'neg': return '-' + (n.a.t === '+' || n.a.t === '-' ? `\\left(${tex(n.a)}\\right)` : tex(n.a));
+      case '+': return tex(n.a) + ' + ' + tex(n.b);
+      case '-': return tex(n.a) + ' - ' + (n.b.t === '+' || n.b.t === '-' ? `\\left(${tex(n.b)}\\right)` : tex(n.b));
+      case '*': { const w = (x) => (x.t === '+' || x.t === '-' ? `\\left(${tex(x)}\\right)` : tex(x)); const L = w(n.a), R = w(n.b); const dot = !n.imp || /^[\d.-]/.test(R) || n.b.t === 'neg'; return L + (dot ? ' \\cdot ' : ' ') + R; }
+      case '/': return `\\dfrac{${tex(bare(n.a))}}{${tex(bare(n.b))}}`;
+      case '^': return (atom(n.a) && !(n.a.t === 'n' && n.a.v < 0) ? tex(n.a) : `\\left(${tex(n.a)}\\right)`) + `^{${tex(bare(n.b)).replace(/\\dfrac/g, '\\tfrac')}}`;
+      case 'f': return TF[n.f](tex(bare(n.a)));
+    }
+    return '';
+  }
+  const fn = (text, vars = ['x']) => { const t = parse(text, vars); return (env) => ev(t, env); };
+  const val = (text) => ev(parse(text, []), {});
+  /* equal as functions: compared at up to 14 random points where both are finite (dom = {var: [lo, hi]}) */
+  function same(f, g, vars = ['x'], dom = {}) {
+    let n = 0;
+    for (let k = 0; k < 40 && n < 8; k++) {
+      const env = {}; vars.forEach((v) => { const [a, b] = dom[v] || (v === 'h' ? [0.15, 1.4] : [0.35, 2.7]); env[v] = a + (b - a) * ((k * 0.6180339887 + vars.indexOf(v) * 0.37) % 1); });
+      const x = f(env), y = g(env);
+      if (!isFinite(y) || Math.abs(y) > 1e7) continue;
+      if (!isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
+      n++;
+    }
+    return n >= 3;
+  }
+  return { parse, tex, fn, val, same };
+})();
+window.MX = MX;
+/* a typed number: a decimal, a fraction (-4/5), a root (sqrt(5), √(2/5)), π; or ∞, −∞, DNE (does not exist) */
+const readNum = (raw) => {
+  const t = String(raw).trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (/^(dne|doesnotexist|none|undefined|nolimit)$/.test(t)) return 'dne';
+  if (/^\+?(∞|inf|infinity|oo)$/.test(t)) return Infinity;
+  if (/^-(∞|inf|infinity|oo)$/.test(t)) return -Infinity;
+  try { return MX.val(t.replace(/(\d),(\d)/g, '$1.$2')); } catch (e) { return NaN; }
+};
+const same = (x, v) => (typeof x === 'number' && typeof v === 'number' && isFinite(x) && isFinite(v) ? close(x, v) : x === v);
+const fin = (v) => typeof v === 'number' && isFinite(v);
+const showV = (N) => (N.show ? `$${N.show}$` : N.v === 'dne' ? 'does not exist' : N.v === Infinity ? '∞' : N.v === -Infinity ? '−∞' : f3(N.v));
+const kx = (tx) => { try { return window.katex ? katex.renderToString(tx, { throwOnError: false }) : ''; } catch (e) { return ''; } };
+/* a key row for phones: the characters a maths answer needs that a phone keyboard hides */
+const keyRow = (keys) => `<div class="mkeys" aria-label="Maths keys">${keys.map((k) => `<button type="button" data-k="${k}">${k === 'sqrt(' ? '√' : k}</button>`).join('')}</div>`;
+const wireKeys = (inp) => app.querySelectorAll('.mkeys button').forEach((b) => (b.onclick = () => { if (inp.disabled) return; const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.dataset.k + inp.value.slice(z); const c = a + b.dataset.k.length; inp.focus({ preventScroll: true }); inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input')); }));
+const hot = (svgStr, st) => { const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
+function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts are not drawn yet
+  const W = 360, H = 210, x = 40, y = 16, w = 300, h = 160, X = (t) => x + (t / C.T) * w, Y = (v) => y + h - ((v - C.lo) / (C.hi - C.lo)) * h;
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, Y(Math.max(C.lo, Math.min(C.hi, 0))), x + w, Y(Math.max(C.lo, Math.min(C.hi, 0))), { w: 1 });
+  s += txt(x + 4, y + 2, C.lab, { a: 'start', size: 12, it: true }) + txt(x + w, y + h - 6, 't (ms)', { a: 'end', size: 11, c: '#777', it: true });
+  for (let k = 1; k <= 4; k++) { const t = (C.T * k) / 4; s += line(X(t), y + h, X(t), y + h + 4, { w: 1 }) + txt(X(t), y + h + 16, f3(t), { size: 10, c: '#777' }); }
+  const path = (a, b, tau, c, dash) => { let d = ''; for (let k = 0; k <= 90; k++) { const t = (C.T * k) / 90; d += (k ? 'L' : 'M') + N1(X(t)) + ' ' + N1(Y(b + (a - b) * Math.exp(-t / tau))); } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${dash ? 2.4 : 2.6}"${dash ? ' stroke-dasharray="6 4"' : ''}/>`; };
+  s += path(u.x0, u.xf, u.tau, '#111', false);
+  if (u.show) s += path(C.x0, C.xf, C.tau, '#1F4FE0', true);
+  const yt = Y(u.xf + (u.x0 - u.xf) * Math.exp(-1));
+  s += line(x, Y(u.xf), x + w, Y(u.xf), { c: '#9A9A9A', dash: '3 3' }) + line(X(u.tau), y, X(u.tau), y + h, { c: '#9A9A9A', dash: '3 3' });
+  s += `<circle class="hdl" data-h="x0" cx="${N1(x)}" cy="${N1(Y(u.x0))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + 16, Y(u.x0) - 8, 'start ' + f3(u.x0), { a: 'start', size: 11, c: '#1F4FE0' });
+  s += `<rect class="hdl" data-h="xf" x="${N1(x + w - 26)}" y="${N1(Y(u.xf) - 12)}" width="26" height="24" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + w - 26, Y(u.xf) + (u.xf > u.x0 ? -12 : 20), 'end ' + f3(u.xf), { a: 'end', size: 11, c: '#1F4FE0' });
+  s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
+  return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
+}
+/* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
+const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
+const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
+function ansHTML(st) {
+  if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form>${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.expr) return `<form class="num expr" autocomplete="off">${st.expr.lhs ? `<span class="lhs">${st.expr.lhs}</span>` : ''}<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${st.expr.ph || 'type it, e.g. 3x^2 - 1/x'}"><button type="submit">Check</button></form>${keyRow((st.expr.vars || ['x']).concat(['^', '/', 'sqrt(', '(', ')']))}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.slope) return `<div class="cwrap"></div><p class="hint">Drag the cobalt handle: turn the line until it just touches the curve at the dot.</p><button type="button" class="chkc">Check my tangent</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.multi) return `<p class="hint">${st.multi.hint || 'Tap each one on the figure, then check.'}</p><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.grid) return gridHTML(st.grid) + `<button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.order) { const pool = shuf(st.order.lines.map((l, j) => [l, j]).concat((st.order.extra || []).map(([l], j) => [l, 'x' + j]))); return `<p class="hint">Tap the lines in order. Tap a placed line to take it back.</p><ol class="ordp" aria-label="Your proof"></ol><div class="ordpool">${pool.map(([l, j]) => `<button type="button" data-j="${j}">${l}</button>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.curve) return `<div class="cwrap"></div><p class="hint">Drag the start, the end, and τ (the point 63% of the way).</p><button type="button" class="chkc">Check my curve</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  const opts = shuf(st.o.map((o, j) => [o, j === 0, j]));
+  const long = opts.some(([o]) => o.replace(/<[^>]+>/g, '').replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+  return `<div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c, j]) => `<button type="button" data-c="${c ? 1 : 0}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+}
+function ansBind(st, onMiss, onRight) {
+  const fb = () => document.getElementById('fb');
+  let tries = 0, over = false;
+  if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
+  const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
+  const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  if (st.slip) {
+    const bs = app.querySelectorAll('.slipl button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (+b.dataset.j === st.slip.bad) {
+        over = true; b.classList.add('found'); bs.forEach((q) => (q.onclick = null));
+        if (!st.slip.fix) { fb().className = 'fb ok'; fb().innerHTML = '✓ Found it. ' + (st.slip.note || ''); window.LAB_SOLVE = null; return onRight(tries === 0); }
+        const F = { num: st.slip.fix, w: st.w, gap: st.gap };
+        fb().outerHTML = `<p class="fb ok found">✓ Found it. ${st.slip.note || ''}</p><div class="q">Now type the right value.</div>` + ansHTML(F);
+        return ansBind(F, onMiss, (clean) => onRight(clean && tries === 0));
+      }
+      b.classList.add('wrong'); b.disabled = true; no(st.gap, 'That line holds. Check each number follows from the lines it uses.');
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.slipl button[data-j="${st.slip.bad}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.slipl button:not([data-j="${st.slip.bad}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.pick) {
+    const bs = app.querySelectorAll('.fsheet:not(.w) button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (b.dataset.s === st.pick.right) { b.classList.add('right'); bs.forEach((q) => (q.disabled = true)); return ok('✓ Right.'); }
+      b.classList.add('wrong'); b.disabled = true; const m = (st.pick.miss || {})[b.dataset.s] || [st.gap, 'Not the first thing to do here.']; no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; const r = app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`); if (r) r.classList.add('right'); bs.forEach((q) => (q.disabled = true)); fb().innerHTML += ' ' + st.w; onRight(false); }
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.fsheet:not(.w) button:not([data-s="${st.pick.right}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.num) {
+    const N = st.num, f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv');
+    const check = () => {
+      if (over) return;
+      const x = readNum(inp.value);
+      if (inp.value.trim() === '' || (typeof x === 'number' && isNaN(x))) { fb().className = 'fb no'; fb().innerHTML = N.chips ? 'Type a number, or tap ∞, −∞ or does not exist.' : 'Type a number (a fraction like −4/5 is fine).'; return; }
+      if (same(x, N.v)) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (N.miss || []).find(([v]) => (typeof v === 'number' && isNaN(v) ? false : same(x, v)));
+      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    inp.oninput = () => { const t = inp.value.trim(); if (!/[a-z√π/(^]/i.test(t) || /^[-−+]?(∞|inf|dne)/i.test(t)) { pv.innerHTML = ''; return; } try { pv.innerHTML = '= ' + kx(MX.tex(MX.parse(t.replace(/[−–]/g, '-'), [])))} catch (e) { pv.innerHTML = ''; } };
+    app.querySelectorAll('.chips button').forEach((c) => (c.onclick = () => { if (over) return; inp.value = c.dataset.c; pv.innerHTML = ''; check(); }));
+    if (N.keys) wireKeys(inp);
+    const typed = (v) => (v === 'dne' ? 'DNE' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v));
+    window.LAB_SOLVE = () => { inp.value = typed(N.v); check(); };
+    window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.expr) { // type an expression; checked by value at random points, shown back as maths while you type
+    const E = st.expr, vars = E.vars || ['x'], f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv');
+    const ans = MX.fn(E.f, vars), dom = E.dom || {};
+    inp.oninput = () => { const t = inp.value.trim(); if (!t) { pv.innerHTML = ''; return; } try { pv.innerHTML = (E.lhs ? '' : '= ') + kx((E.lt || '') + MX.tex(MX.parse(t, vars))); pv.classList.remove('bad'); } catch (e) { pv.textContent = e.message; pv.classList.add('bad'); } };
+    wireKeys(inp);
+    const check = () => {
+      if (over) return;
+      let g; try { g = MX.fn(inp.value, vars); } catch (e) { fb().className = 'fb no'; fb().innerHTML = 'I can’t read that yet: ' + e.message + '.'; return; }
+      if (MX.same(g, ans, vars, dom)) { inp.disabled = true; f.querySelector('button').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (E.miss || []).find(([mt]) => { try { return MX.same(g, MX.fn(mt, vars), vars, dom); } catch (e) { return false; } });
+      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Do one piece at a time, then put them together.' : 'Not yet. Check each term and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: $${E.tex || MX.tex(MX.parse(E.f, vars))}$.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    window.LAB_SOLVE = () => { inp.value = E.f; check(); };
+    window.LAB_WRONG = () => { inp.value = '12345' + vars[0]; check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.slope) { // drag a line through a point on the curve until it is the tangent
+    const S = st.slope, wrap = app.querySelector('.cwrap'), y0 = S.f(S.x0), dx = (S.xr[1] - S.xr[0]) * 0.2;
+    const u = { m: S.start === undefined ? (S.m > 0 ? -0.6 : 0.6) * Math.max(1, Math.abs(S.m)) : S.start, show: false };
+    const W = 360, H = 220, px = 30, py = 12, pw = 316, ph = 186;
+    const X = (x) => px + ((x - S.xr[0]) / (S.xr[1] - S.xr[0])) * pw, Y = (y) => py + ph - ((y - S.yr[0]) / (S.yr[1] - S.yr[0])) * ph;
+    const draw = () => {
+      const cid = 'sc' + Math.random().toString(36).slice(2, 7);
+      let s = `<defs><clipPath id="${cid}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+      if (S.yr[0] < 0 && S.yr[1] > 0) s += line(px, Y(0), px + pw, Y(0), { c: '#BBB', w: 1 });
+      if (S.xr[0] < 0 && S.xr[1] > 0) s += line(X(0), py, X(0), py + ph, { c: '#BBB', w: 1 });
+      let d = ''; for (let k = 0; k <= 200; k++) { const x = S.xr[0] + ((S.xr[1] - S.xr[0]) * k) / 200, y = S.f(x); if (isFinite(y)) d += (d ? 'L' : 'M') + N1(X(x)) + ' ' + N1(Y(y)); }
+      s += `<g clip-path="url(#${cid})"><path d="${d}" fill="none" stroke="#111" stroke-width="2.2"/>`;
+      const tl = (m, c, w, dash) => line(X(S.xr[0]), Y(y0 + m * (S.xr[0] - S.x0)), X(S.xr[1]), Y(y0 + m * (S.xr[1] - S.x0)), { c, w, dash });
+      if (u.show) s += tl(S.m, '#1F4FE0', 2.4, '6 4');
+      s += tl(u.m, u.show ? '#111' : '#1F4FE0', 2, '') + '</g>';
+      s += ball(X(S.x0), Y(y0), 6) + `<circle class="hdl" data-h="m" cx="${N1(X(S.x0 + dx))}" cy="${N1(Y(y0 + u.m * dx))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>`;
+      s += txt(px + 4, py + 12, S.lab || 'y = f(x)', { a: 'start', size: 12, it: true }) + (u.show ? txt(px + pw - 4, py + 12, 'slope ' + f3(S.m), { a: 'end', size: 12, c: '#1F4FE0' }) : '');
+      wrap.innerHTML = `<svg class="crv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Drag the handle to set the slope of the line">${s}</svg>`;
+    };
+    draw();
+    let drag = false;
+    wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-h]') || u.show) return; drag = true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => { if (!drag) return; const r = wrap.querySelector('svg').getBoundingClientRect(), yy = ((e.clientY - r.top) / r.height) * H; const yv = S.yr[0] + ((py + ph - yy) / ph) * (S.yr[1] - S.yr[0]); u.m = Math.round(((yv - y0) / dx) * 20) / 20; draw(); });
+    const up = () => (drag = false); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      if (over) return;
+      if (Math.abs(u.m - S.m) <= Math.max(0.3, 0.15 * Math.abs(S.m))) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed line is the true tangent.'); }
+      const G = S.gaps || {};
+      if (Math.sign(u.m) !== Math.sign(S.m) && Math.abs(S.m) > 0.2) no(G.sign || st.gap, S.m > 0 ? 'The curve is going up here, so the slope is positive.' : 'The curve is going down here, so the slope is negative.');
+      else no(G.size || st.gap, u.m > S.m ? 'Too steep: the line cuts through the curve.' : 'Not steep enough: the line cuts through the curve.');
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed line is the true tangent. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { u.m = S.m; check(); };
+    window.LAB_WRONG = () => { u.m = -S.m - 2; check(); };
+    return;
+  }
+  if (st.tap) {
+    const zs = app.querySelectorAll('[data-hot]');
+    zs.forEach((z) => (z.onclick = () => {
+      if (over) return;
+      if (z.dataset.c === '1') { z.classList.add('right'); zs.forEach((q) => (q.onclick = null)); return ok('✓ Right.'); }
+      const m = (st.tap.miss || {})[z.dataset.hot] || [st.gap, 'Not that one.'];
+      if (m[2] === 'soft') { fb().className = 'fb'; fb().innerHTML = m[1]; return; } // a tie: say so, no mark lost
+      z.classList.add('wrong'); no(m[0], m[1]);
+    }));
+    window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.multi) { // tap a set of parts on the figure (Kruskal: every line of this length that goes in), then check
+    const M = st.multi, sel = new Set(), zs = app.querySelectorAll('[data-hot]'), btn = app.querySelector('.chkc');
+    zs.forEach((z) => (z.onclick = () => { if (over) return; const id = z.dataset.hot; if (sel.has(id)) { sel.delete(id); z.classList.remove('sel'); } else { sel.add(id); z.classList.add('sel'); } }));
+    const check = () => {
+      if (over) return;
+      let m, bad = [];
+      if (M.test) { const t = M.test([...sel]); if (t) { m = t; bad = t[2] || []; } }
+      else { const extra = [...sel].filter((id) => !M.right.includes(id)), lack = M.right.filter((id) => !sel.has(id)); bad = extra; if (extra.length) m = (M.miss || {})[extra[0]] || [st.gap, 'One of those should not go in.']; else if (lack.length) m = M.lack || [st.gap, 'You left one out.']; }
+      if (!m) { zs.forEach((z) => { z.onclick = null; if (sel.has(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((id) => { const z = app.querySelector(`[data-hot="${id}"]`); if (z) { z.classList.add('wrong'); setTimeout(() => z.classList.remove('wrong'), 900); } });
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; zs.forEach((z) => { z.onclick = null; z.classList.toggle('sel', false); if (M.right.includes(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { sel.clear(); M.right.forEach((id) => sel.add(id)); check(); };
+    window.LAB_WRONG = () => { const w = [...zs].find((z) => !M.right.includes(z.dataset.hot)); sel.clear(); if (w) sel.add(w.dataset.hot); else M.right.slice(1).forEach((id) => sel.add(id)); check(); };
+    return;
+  }
+  if (st.grid) { // fill a column of a table cell by cell: tap a cell to cycle blank → T → F
+    const G = st.grid, cells = app.querySelectorAll('.tt button[data-r]'), btn = app.querySelector('.chkc'), val = G.ans.map(() => '');
+    const vals = G.vals || ['T', 'F'];
+    cells.forEach((c) => (c.onclick = () => { if (over) return; const r = +c.dataset.r; val[r] = vals[(vals.indexOf(val[r]) + 1) % vals.length] || vals[0]; c.textContent = val[r]; c.classList.remove('wrong'); }));
+    const check = () => {
+      if (over) return;
+      if (val.some((v) => v === '')) { fb().className = 'fb no'; fb().innerHTML = 'Fill every cell first.'; return; }
+      const bad = G.ans.map((a, r) => (val[r] === a ? -1 : r)).filter((r) => r >= 0);
+      if (!bad.length) { cells.forEach((c) => { c.onclick = null; c.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((r) => cells[r].classList.add('wrong'));
+      const m = (G.why && G.why(bad, val)) || [st.gap, `${bad.length} cell${bad.length > 1 ? 's' : ''} wrong (marked).`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; cells.forEach((c, r) => { c.onclick = null; c.textContent = G.ans[r]; c.classList.remove('wrong'); c.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { G.ans.forEach((a, r) => { val[r] = a; cells[r].textContent = a; }); check(); };
+    window.LAB_WRONG = () => { G.ans.forEach((a, r) => { val[r] = r === 0 ? vals.find((v) => v !== a) : a; cells[r].textContent = val[r]; }); check(); };
+    return;
+  }
+  if (st.order) { // proof blocks: tap lines into order; extra lines are real slips that do not belong
+    const O = st.order, out = app.querySelector('.ordp'), pool = app.querySelector('.ordpool'), btn = app.querySelector('.chkc'), seq = [];
+    const draw = () => { out.innerHTML = seq.map((j) => `<li><button type="button" data-j="${j}">${j.startsWith('x') ? O.extra[+j.slice(1)][0] : O.lines[+j]}</button></li>`).join(''); pool.querySelectorAll('button').forEach((b) => (b.hidden = seq.includes(b.dataset.j))); out.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.splice(seq.indexOf(b.dataset.j), 1); draw(); })); };
+    pool.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.push(b.dataset.j); draw(); }));
+    const check = () => {
+      if (over) return;
+      const x = seq.find((j) => j.startsWith('x'));
+      if (x) { const [, g, note] = O.extra[+x.slice(1)]; out.querySelector(`button[data-j="${x}"]`).classList.add('wrong'); return no(g, note); }
+      if (seq.length < O.lines.length) { fb().className = 'fb no'; fb().innerHTML = 'Some lines are still missing.'; return; }
+      const k = seq.findIndex((j, n) => +j !== n);
+      if (k < 0) { out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; return ok('✓ Right.'); }
+      out.querySelectorAll('button')[k].classList.add('wrong');
+      const m = (O.why && O.why(+seq[k], k)) || [st.gap, `Line ${k + 1} is out of place. What does it need before it?`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); check(); };
+    window.LAB_WRONG = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); if (seq.length > 1) [seq[0], seq[1]] = [seq[1], seq[0]]; draw(); check(); };
+    return;
+  }
+  if (st.curve) {
+    const C = st.curve, wrap = app.querySelector('.cwrap');
+    const u = { x0: (C.lo + C.hi) / 2, xf: (C.lo + C.hi) / 2, tau: C.T / 2, show: false };
+    let G = null, drag = null;
+    const draw = () => { G = curveSVG(C, u); wrap.innerHTML = G.s; };
+    draw();
+    const pt = (e) => { const svgEl = wrap.querySelector('svg'), r = svgEl.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * G.W, ((e.clientY - r.top) / r.height) * (G.H + 18)]; };
+    const snap = (v, step) => Math.round(v / step) * step;
+    const vstep = (C.hi - C.lo) / 80, tstep = C.T / 120;
+    wrap.addEventListener('pointerdown', (e) => { const h = e.target.closest('[data-h]'); if (!h || u.show) return; drag = h.dataset.h; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!drag) return; const [px, py] = pt(e);
+      if (drag === 'tau') u.tau = clamp(snap(((px - G.x) / G.w) * C.T, tstep), C.T / 60, C.T * 0.95);
+      else u[drag] = clamp(snap(C.lo + ((G.y + G.h - py) / G.h) * (C.hi - C.lo), vstep), C.lo, C.hi);
+      draw();
+    });
+    const up = () => (drag = null); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      const R = C.hi - C.lo, bad = [];
+      if (Math.abs(u.x0 - C.x0) > 0.06 * R) bad.push(['x0', `The start should be ${f3(C.x0)} ${C.u}.`]);
+      if (Math.abs(u.xf - C.xf) > 0.06 * R) bad.push(['xf', `The end should be ${f3(C.xf)} ${C.u}.`]);
+      if (Math.abs(u.tau - C.tau) > 0.15 * C.tau) bad.push(['tau', `τ should be ${f3(C.tau)} ms.`]);
+      if (!bad.length) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed blue curve is the true one.'); }
+      bad.forEach(([k, note], n) => { if (n === 0) no((C.gaps || {})[k] || st.gap, bad.map((b) => b[1]).join(' ')); else onMiss((C.gaps || {})[k]); });
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed blue curve is the true one. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { Object.assign(u, { x0: C.x0, xf: C.xf, tau: C.tau }); check(); };
+    window.LAB_WRONG = () => { u.x0 = C.lo; u.xf = C.lo; check(); };
+    return;
+  }
+  app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.c === '1') { b.classList.add('right'); app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true)); return ok('✓ Right.'); }
+    b.classList.add('wrong', 'shake'); b.disabled = true;
+    const j = +b.dataset.j, g = (st.g && st.g[j]) || st.gap; no(g, 'Not that. ' + st.w);
+  }));
+  window.LAB_SOLVE = null; window.LAB_WRONG = null;
+}
+/* ---- Say why: once a step is right, tap the line of the method sheet that gives it. A miss names the gap but costs
+   no mark (the answer was right); two misses show the line. ---- */
+function sayWhy(st, onMiss, cont) {
+  const card = app.querySelector('.card'); if (!card) return cont();
+  card.insertAdjacentHTML('beforeend', `<div class="whyq"><div class="q">Why? Tap the line on your sheet that gives this.</div>${sheetHTML(null, true)}<div class="fb" id="fbw" role="status" aria-live="polite"></div></div>`);
+  const bs = card.querySelectorAll('.fsheet.w button'), fw = document.getElementById('fbw'); let n = 0, over = false;
+  const end = () => { over = true; window.LAB_SOLVE = null; bs.forEach((q) => (q.disabled = true)); cont(); };
+  bs.forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.s === st.use) { b.classList.add('right'); fw.className = 'fb ok'; fw.innerHTML = '✓ That is the reason.'; return end(); }
+    n++; b.classList.add('wrong'); b.disabled = true; onMiss(st.gap, true); fw.className = 'fb no'; fw.innerHTML = '✗ That line does not give it.';
+    if (n >= 2) { const r = card.querySelector(`.fsheet.w button[data-s="${st.use}"]`); if (r) r.classList.add('right'); fw.innerHTML += ' This one does.'; end(); }
+  }));
+  window.LAB_SOLVE = () => card.querySelector(`.fsheet.w button[data-s="${st.use}"]`).dispatchEvent(new Event('click'));
+  window.LAB_WRONG = () => { const w = card.querySelector(`.fsheet.w button:not([data-s="${st.use}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+  if (!window.LAB_FAST) card.querySelector('.whyq').scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' });
+}
+/* ---- Spot the slip: the exam's own worked answer, with one line carrying a slip the problem already knows about
+   (a typed-answer miss tagged with a gap). The wrong value replaces the right one where that line ends. ---- */
+function slipOf(X) {
+  const out = [], forms = [f3, (v) => f3(v).replace('−', '-'), (v) => String(v), (v) => String(v).replace('-', '−')]; // whole numbers print plain in maths
+  X.steps.forEach((st, i) => {
+    if (!st.line || !st.num || !fin(st.num.v)) return;
+    for (const [v, g, note] of st.num.miss || []) {
+      if (!g || !fin(v) || close(v, st.num.v)) continue;
+      for (const fm of forms) {
+        const a = fm(st.num.v), b = fm(v); if (a === b) continue;
+        let k = st.line.length, hitAt = -1;
+        while ((k = st.line.lastIndexOf(a, k - 1)) >= 0) { const pre = st.line[k - 1] || ' ', post = st.line[k + a.length] || ' '; if (!/[\d.]/.test(pre) && !/\d/.test(post)) { hitAt = k; break; } if (k === 0) break; }
+        if (hitAt < 0) continue;
+        out.push({ i, line: st.line.slice(0, hitAt) + b + st.line.slice(hitAt + a.length), gap: g, note }); break;
+      }
+    }
+  });
+  return out.length ? out : null;
+}
+function spot(e, X) {
+  stopAll();
+  const id = 's-' + e.id, C = slipOf(X); if (!C) return menu();
+  const c = C[Math.floor(Math.random() * C.length)], hit = new Set(); let miss = 0;
+  const rows = X.steps.map((st, i) => [st, i]).filter(([st]) => st.line);
+  const bad = rows.findIndex(([, i]) => i === c.i), S = X.steps[c.i];
+  const lines = rows.map(([st, i], j) => `<span class="pl">(${st.part})</span> ${i === c.i ? c.line : st.line}`);
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const step = { q: 'One line of this worked answer has a slip. Tap it.', slip: { lines, bad, fix: { v: S.num.v, u: S.num.u, miss: [] }, note: c.note }, w: S.w, gap: c.gap };
+  app.innerHTML = top(`<span class="ptitle">${e.title} · Spot the slip</span>`) + `<div class="card"><div class="xfig">${X.fig(X.steps[0].state)}</div><details class="paper"><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => `<li><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${P[1]}</span></li>`).join('')}</ol></details><div class="q">${step.q}</div>${ansHTML(step)}</div>`;
+  document.getElementById('back').onclick = menu;
+  ansBind(step, (g) => { miss++; const gp = miss === 1 && note(g); if (gp) hit.add(gp); }, (clean) => {
+    const sc = clean && !miss ? 2 : miss <= 1 ? 1 : 0;
+    done[id] = sc + '/2'; save(); DUE.done(id, e.title + ' · Spot the slip', sc === 2);
+    if (!hit.size && c.gap && LAB.gaps[c.gap]) hit.add(c.gap);
+    const card = app.querySelector('.card');
+    card.insertAdjacentHTML('beforeend', `<div class="score">${sc}/2</div><div class="trap"><b>The slip.</b> ${c.gap && LAB.gaps[c.gap] ? `<span class="gtag">${LAB.gaps[c.gap].name}</span> ` : ''}${c.note}</div>${sc < 2 ? broke(hit) : ''}${DUE.btn()}<button class="next" id="nx" type="button">Another slip</button><button class="next ghost" id="mn" type="button">Back to menu</button>`);
+    document.getElementById('nx').onclick = () => start(id, true); document.getElementById('mn').onclick = menu; wireBroke();
+  });
+}
+/* ---- First moves: only the problem; for each part, tap the method you would start with. Built from the first step
+   of each part that names its method (`use`), and run as a short exam, one mark a part. ---- */
+function moves(e, X) {
+  const lab = (u) => ((LAB.sheet.find((r) => r[0] === u) || [])[1] || u);
+  const steps = X.parts.map((P) => { const st = X.steps.find((s) => s.part === P[0] && s.use); return st && { part: P[0], q: 'Your first move for this part?', pick: { right: st.use }, w: '', gap: st.gap, state: X.steps.find((s) => s.part === P[0]).state, line: 'First: ' + lab(st.use) }; }).filter(Boolean);
+  return exam(e, { ...X, steps, marks: steps.length, parts: X.parts.filter((P) => steps.some((s) => s.part === P[0])).map((P) => [P[0], 1, P[2]]), trap: null }, 'm');
+}
+/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
+function exam(e, X, mode = 'x') {
+  stopAll();
+  const id = mode + '-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
+  let i = 0, slipped = false, open = true; const lines = [];
+  const pm = (P) => Math.max(0, P[1] - (lost[P[0]] || 0));
+  const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const st = X.steps.findIndex((s) => s.part === P[0]); const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
+  const sheet = () => { if (!lines.length) return ''; let h = '', lp = ''; for (const [pt, l] of lines) { if (pt !== lp) { h += `<h4>(${pt})</h4>`; lp = pt; } h += `<p>${l}</p>`; } return `<div class="sheet">${h}</div>`; };
+  const fig = (state, st) => `<div class="xfig">${state && X.states && X.states[state] ? `<span class="chip">${X.states[state]}</span>` : ''}${hot(X.fig(state), st)}</div>`;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const keep = () => { const d = app.querySelector('details.paper'); if (d) d.ontoggle = () => (open = d.open); };
+  const show = () => {
+    if (i === N) {
+      const got = X.parts.reduce((a, P) => a + pm(P), 0);
+      done[id] = got + '/' + X.marks; save(); DUE.done(id, e.title + (mode === 'm' ? ' · First moves' : ' · Exam'), got >= 0.9 * X.marks);
+      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}${DUE.btn()}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
+      document.getElementById('back').onclick = menu; document.getElementById('mn').onclick = menu; keep();
+      document.getElementById('nx').onclick = () => start(id, true); wireBroke();
+      return;
+    }
+    const st = X.steps[i]; slipped = false;
+    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
+    document.getElementById('back').onclick = menu; keep();
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
+      if (st.line) lines.push([st.part, st.line]);
+      if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+      btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
+  };
+  show();
+}
+/* ---- the fix loop: see it (a scene or a figure, and the idea in a sentence), then fresh questions on just that idea.
+   Two first-try right in a row closes it (a check of a closed gap needs one). A miss shows the idea another way. ---- */
+function fix(g) {
+  stopAll();
+  const G = LAB.gaps[g], r = gaps[g] || { miss: 0, state: 'open' };
+  let need = r.state === 'closed' ? 1 : 2;
+  let streak = 0, n = 0, slipped = false, other = false;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const pips = () => `<span class="pips">${Array.from({ length: need }, (_, k) => `<i class="${k < streak ? 'on' : ''}"></i>`).join('')}</span>`;
+  const see = () => {
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><span class="chip fixc">${need === 1 ? 'Check it stuck' : 'Fix the gap'}</span><div class="fig" id="fig"></div><p class="why">${G.why}</p><button class="next" id="go" type="button">Try it ›</button></div>`;
+    document.getElementById('back').onclick = menu;
+    const pl = G.see && LAB.plates.find((p) => p.id === G.see.plate);
+    if (pl) player(document.getElementById('fig'), pl.watch(), { from: G.see.from || 0, to: G.see.to === undefined ? undefined : G.see.to });
+    else document.getElementById('fig').innerHTML = G.fig ? G.fig() : '';
+    document.getElementById('go').onclick = ask;
+    if (window.LAB_FAST) ask();
+  };
+  const finish = (ok) => {
+    stopAll();
+    if (ok) { gaps[g] = { ...r, state: 'closed', closed: Date.now(), due: need === 2 ? Date.now() + 20 * 3600e3 : undefined }; if (need === 1) delete gaps[g].due; gsave(); DUE.gap('g-' + g, G.name, need === 2 ? gaps[g].due : null); }
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><div class="score">${ok ? '✓' : '…'}</div><p class="why">${ok ? (need === 2 ? 'Gap closed. It comes back tomorrow for one quick check, to see it stuck.' : 'It stuck. Gap closed for good.') : 'Still open. Watch the scene once more, then try again later: it stays at the top of the menu.'}</p>${DUE.btn()}<button class="next" id="nx" type="button">Back to menu</button>${ok ? '' : '<button class="next ghost" id="again" type="button">See it again</button>'}</div>`;
+    document.getElementById('back').onclick = menu; document.getElementById('nx').onclick = menu;
+    if (!ok) document.getElementById('again').onclick = () => { n = 0; streak = 0; see(); };
+  };
+  const ask = () => {
+    if (streak >= need) return finish(true);
+    if (n >= 8) return finish(false);
+    stopAll(); n++; slipped = false;
+    const D = G.drill();
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>${pips()}`) + `<div class="card">${D.fig ? `<div class="fig">${hot(D.fig, D)}</div>` : ''}${other ? `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>` : ''}<div class="q">${D.q}</div>${ansHTML(D)}</div>`;
+    document.getElementById('back').onclick = menu;
+    ansBind(D, () => {
+      if (slipped) return; slipped = true; streak = 0; other = true; r.miss = (r.miss || 0) + 1; r.state = 'open'; delete r.due; need = 2; gaps[g] = { ...r }; gsave();
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (!app.querySelector('.card .trap')) app.querySelector('.card .q').insertAdjacentHTML('beforebegin', `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>`);
+    }, () => {
+      if (!slipped) streak++;
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (window.LAB_FAST) return setTimeout(ask, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = streak >= need ? 'Done ›' : 'Next ›';
+      btn.onclick = ask; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
+  };
+  see();
+}
+/* Spot the slip only where the exam has a known slip to plant */
+LAB.acts = LAB.acts.filter(([k]) => !/^s-/.test(k) || slipOf(LAB.exams.find((e) => 's-' + e.id === k).make(false)));
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h) start(h); else menu();
+}
+
+</script></body></html>
