@@ -136,7 +136,7 @@ const T=[
  ['7','Structures','copy on =, dot or arrow, search','st','structs-lab','st',[['An arrow to a struct','pointers-lab.html#plate-7']]],
  ['8','Recursion','the stack down and back up','rec','recursion-lab','rec',[]],
  ['9','Files','ifstream, ofstream, reading to the end','soon:Jan','','file',[]]];
-const RING={arr:['c113arrlab',['rules','init','total','lines','pass','chars']],st:['c113stlab',['rules','copy','byref','dot','search','ptr']],rec:['c113reclab',['rules','stack','order','rev','fib','str','bugs']]};
+const RING={arr:['c113arrlab',['rules','init','total','lines','pass','chars','bugs']],st:['c113stlab',['rules','copy','byref','dot','search','ptr','bugs']],rec:['c113reclab',['rules','stack','order','rev','fib','str','bugs']]};
 const ring=k=>{const r=RING[k];if(!r)return'<span class="ring"></span>';let d={};try{d=JSON.parse(localStorage.getItem(r[0])||'{}')}catch(e){}
  const n=r[1].filter(x=>d[x]).length,f=n/r[1].length,C=113.1;
  return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${r[1].length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27" text-anchor="middle">${n?(f==1?'✓':n+'/'+r[1].length):''}</text></svg>`};

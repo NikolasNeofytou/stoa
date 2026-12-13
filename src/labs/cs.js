@@ -30,3 +30,12 @@ const chars = (str, { at = -1, name = '' } = {}) => {
   return `<div class="cs-chars" aria-label="${esc(name)}">${cells.map((ch, i) => `<div class="ch${i === at ? ' at' : ''}${i < at ? ' past' : ''}${i === cells.length - 1 ? ' nul' : ''}"><code>${esc(ch)}</code><small>${i}</small></div>`).join('')}</div>`;
 };
 const two = (a, b) => `<div class="cs-two"><div>${a}</div><div>${b}</div></div>`;
+/* a typed step: the learner types a (what prints, a value, an expression). diag: [[wrong answer, gap id, what it shows]] */
+const tstrip = (s) => String(s).split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
+const T = (q, a, w, { diag = [], alt, short, code: isCode, line } = {}) => {
+  const seen = new Set([tstrip(a)]);
+  const d = diag.filter(([x]) => { const k = tstrip(x); if (seen.has(k)) return false; seen.add(k); return true; }).map(([x, g, why]) => [String(x), g, why]);
+  return { q, out: { a: String(a), diag: d, alt, short, code: isCode }, w, line };
+};
+/* a Find the bug step: src lines, the index of the wrong one, the right versions of it */
+const B = (q, src, at, fix, w, gap, line) => ({ q, bug: { src, at, fix, gap }, w, line });
