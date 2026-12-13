@@ -1,0 +1,50 @@
+/* COMP-113 additions (13 Dec 2026): code in the system monospace, the call stack and memory boxes as glass panes,
+   grids and char rows with glass cells. Same tokens as style.css: ink, cobalt, crimson for wrong, hairlines. */
+.cs-code,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.cs-code{margin:4px 0 10px;background:#F6F6F6;border-left:3px solid var(--ink);padding:10px 0;font-size:14px;font-weight:600;line-height:1.55;overflow-x:auto}
+.cs-code .ln{display:block;padding:0 14px 0 24px;white-space:pre;position:relative}
+.cs-code .ln.on{background:var(--cur);box-shadow:inset 3px 0 0 var(--acc);font-weight:800}
+.cs-code .ln.on::before{content:"▸";position:absolute;left:9px;color:var(--acc)}
+code{font-size:.92em;font-weight:700;background:#F2F2F2;padding:0 .28em}
+.opts button code,.cs-out code,.cs-frame code,.cs-struct code,.cs-chars code{background:none;padding:0}
+.q code{font-size:.85em}
+.cs-lbl{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0 5px;letter-spacing:.02em}
+.cs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+/* glass pane: white to pale cobalt, a hairline of cobalt, a soft cobalt shadow */
+.cs-frame,.cs-struct,.cs-grid td,.cs-chars .ch{background:linear-gradient(180deg,#fff 0,#E4EBFC 100%);border:1px solid rgba(31,79,224,.35);box-shadow:0 2px 5px rgba(31,79,224,.2),inset 0 1px 0 #fff}
+.cs-stack{display:flex;flex-direction:column-reverse;gap:6px}
+.cs-frame{display:flex;align-items:baseline;gap:10px;padding:8px 12px;font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-frame small{flex:1;color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-frame.top{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3),inset 0 1px 0 #fff}
+.cs-frame.done{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-frame .rv{color:var(--acc);font-weight:900}
+.cs-out{display:flex;gap:10px;align-items:baseline;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cs-out span{font:700 12px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-out code{font-size:16px;white-space:pre-wrap}
+.cs-struct{padding:0;min-width:0}
+.cs-struct .nm{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(31,79,224,.18);font-size:14px}
+.cs-struct .nm span{color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-struct .fr{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;font-size:14px;border-top:1px solid rgba(31,79,224,.08)}
+.cs-struct .fr span{color:var(--mut);font-weight:600}
+.cs-struct .fr code{font-size:15px}
+.cs-struct .fr.ch code{color:var(--acc);font-weight:900}
+.cs-struct.hi{border:2px solid var(--acc)}
+.cs-grid{border-collapse:separate;border-spacing:5px;margin:4px auto;font-variant-numeric:tabular-nums}
+.cs-grid th{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);padding:0 4px}
+.cs-grid td{min-width:42px;height:40px;text-align:center;font:800 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-grid td.hi{background:radial-gradient(circle at 35% 28%,#A9BEF8 0,#1F4FE0 55%,#14389F 100%);color:#fff;border-color:#14389F}
+.cs-grid td.dim{opacity:.35}
+.cs-grid td.cur{outline:3px solid var(--acc);outline-offset:1px}
+.cs-chars{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.cs-chars .ch{width:44px;text-align:center;padding:6px 0 2px}
+.cs-chars .ch code{display:block;font-size:15px}
+.cs-chars .ch small{display:block;font:700 11px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-chars .ch.at{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3)}
+.cs-chars .ch.past{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-chars .ch.nul code{color:var(--mut)}
+.fig{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){
+ .cs-frame.top,.cs-struct .fr.ch code{animation:cspush .35s cubic-bezier(.2,.8,.2,1)}
+ .cs-frame .rv{animation:fbin .35s ease-out}
+}
+@keyframes cspush{from{opacity:0;transform:translateY(-6px)}}

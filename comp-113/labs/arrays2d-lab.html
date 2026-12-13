@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Two-dimensional arrays as grids: initialising, rows, columns, diagonals, where total = 0 sits, passing to a function."><meta property="og:title" content="2D arrays · Stoa"><meta property="og:description" content="Two-dimensional arrays as grids: initialising, rows, columns, diagonals, where total = 0 sits, passing to a function."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/comp-113/labs/arrays2d-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D arrays · COMP-113</title>
+<meta name="claude:search" content="A tap-through C++ two-dimensional arrays lab: initialising, where total = 0 sits, rows, columns and diagonals, passing to a function, a char grid up to a star.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+
+/* COMP-113 additions (13 Dec 2026): code in the system monospace, the call stack and memory boxes as glass panes,
+   grids and char rows with glass cells. Same tokens as style.css: ink, cobalt, crimson for wrong, hairlines. */
+.cs-code,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.cs-code{margin:4px 0 10px;background:#F6F6F6;border-left:3px solid var(--ink);padding:10px 0;font-size:14px;font-weight:600;line-height:1.55;overflow-x:auto}
+.cs-code .ln{display:block;padding:0 14px 0 24px;white-space:pre;position:relative}
+.cs-code .ln.on{background:var(--cur);box-shadow:inset 3px 0 0 var(--acc);font-weight:800}
+.cs-code .ln.on::before{content:"▸";position:absolute;left:9px;color:var(--acc)}
+code{font-size:.92em;font-weight:700;background:#F2F2F2;padding:0 .28em}
+.opts button code,.cs-out code,.cs-frame code,.cs-struct code,.cs-chars code{background:none;padding:0}
+.q code{font-size:.85em}
+.cs-lbl{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0 5px;letter-spacing:.02em}
+.cs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+/* glass pane: white to pale cobalt, a hairline of cobalt, a soft cobalt shadow */
+.cs-frame,.cs-struct,.cs-grid td,.cs-chars .ch{background:linear-gradient(180deg,#fff 0,#E4EBFC 100%);border:1px solid rgba(31,79,224,.35);box-shadow:0 2px 5px rgba(31,79,224,.2),inset 0 1px 0 #fff}
+.cs-stack{display:flex;flex-direction:column-reverse;gap:6px}
+.cs-frame{display:flex;align-items:baseline;gap:10px;padding:8px 12px;font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-frame small{flex:1;color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-frame.top{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3),inset 0 1px 0 #fff}
+.cs-frame.done{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-frame .rv{color:var(--acc);font-weight:900}
+.cs-out{display:flex;gap:10px;align-items:baseline;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cs-out span{font:700 12px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-out code{font-size:16px;white-space:pre-wrap}
+.cs-struct{padding:0;min-width:0}
+.cs-struct .nm{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(31,79,224,.18);font-size:14px}
+.cs-struct .nm span{color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-struct .fr{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;font-size:14px;border-top:1px solid rgba(31,79,224,.08)}
+.cs-struct .fr span{color:var(--mut);font-weight:600}
+.cs-struct .fr code{font-size:15px}
+.cs-struct .fr.ch code{color:var(--acc);font-weight:900}
+.cs-struct.hi{border:2px solid var(--acc)}
+.cs-grid{border-collapse:separate;border-spacing:5px;margin:4px auto;font-variant-numeric:tabular-nums}
+.cs-grid th{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);padding:0 4px}
+.cs-grid td{min-width:42px;height:40px;text-align:center;font:800 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-grid td.hi{background:radial-gradient(circle at 35% 28%,#A9BEF8 0,#1F4FE0 55%,#14389F 100%);color:#fff;border-color:#14389F}
+.cs-grid td.dim{opacity:.35}
+.cs-grid td.cur{outline:3px solid var(--acc);outline-offset:1px}
+.cs-chars{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.cs-chars .ch{width:44px;text-align:center;padding:6px 0 2px}
+.cs-chars .ch code{display:block;font-size:15px}
+.cs-chars .ch small{display:block;font:700 11px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-chars .ch.at{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3)}
+.cs-chars .ch.past{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-chars .ch.nul code{color:var(--mut)}
+.fig{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){
+ .cs-frame.top,.cs-struct .fr.ch code{animation:cspush .35s cubic-bezier(.2,.8,.2,1)}
+ .cs-frame .rv{animation:fbin .35s ease-out}
+}
+@keyframes cspush{from{opacity:0;transform:translateY(-6px)}}
+
+:root{  }
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">COMP-113</a><i>›</i><span aria-current="page">2D arrays</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/arrays2d.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* COMP-113 helpers: code listings, the call stack, memory boxes, grids and char rows, all as glass.
+   Everything here returns HTML. Code is escaped (C++ is full of < and &). No $ anywhere: the engine reads $ as maths. */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const c = (s) => `<code>${esc(s)}</code>`;
+/* a listing; cur = the line about to run (or -1) */
+const code = (lines, cur = -1) => `<pre class="cs-code">${lines.map((l, i) => `<span class="ln${i === cur ? ' on' : ''}">${esc(l) || ' '}</span>`).join('')}</pre>`;
+/* the call stack, oldest at the bottom. frame: {call, note?, ret?} ; ret !== undefined means it has returned */
+const stack = (frames, label = 'The stack') => {
+  if (!frames.length) return '';
+  let top = frames.length - 1; while (top >= 0 && frames[top].ret !== undefined) top--;
+  return `<div><div class="cs-lbl">${label}</div><div class="cs-stack">${frames.map((f, i) => {
+    const done = f.ret !== undefined;
+    return `<div class="cs-frame${i === top && !done ? ' top' : ''}${done ? ' done' : ''}"><b>${esc(f.call)}</b><small>${f.note ? esc(f.note) : ''}</small>${done ? `<span class="rv">→ ${esc(f.ret)}</span>` : ''}</div>`;
+  }).join('')}</div></div>`;
+};
+const out = (txt, label = 'Output') => `<div class="cs-out"><span>${label}</span><code>${txt === '' ? '&nbsp;' : esc(txt)}</code></div>`;
+/* a struct as a glass card. fields: [[member, value, changed?]] */
+const sbox = (name, type, fields, { ptr = false, hi = false } = {}) => `<div class="cs-struct${hi ? ' hi' : ''}"><div class="nm"><b>${esc(name)}</b><span>${esc(type)}</span></div>${fields.map(([m, v, ch]) => `<div class="fr${ch ? ' ch' : ''}"><span>${esc(m)}</span><code>${esc(v)}</code></div>`).join('')}</div>`;
+/* a 2D grid. hi / dim: arrays of "i,j"; lab: row and column numbers */
+const grid = (a, { hi = [], dim = [], cur = null, lab = true, name = '' } = {}) => {
+  const H = new Set(hi), D = new Set(dim);
+  let s = `<table class="cs-grid" aria-label="${esc(name || 'grid')}">`;
+  if (lab) s += `<tr><th>${esc(name)}</th>${a[0].map((_, j) => `<th>[${j}]</th>`).join('')}</tr>`;
+  a.forEach((row, i) => { s += `<tr>${lab ? `<th>[${i}]</th>` : ''}${row.map((v, j) => { const k = i + ',' + j; return `<td class="${H.has(k) ? 'hi' : ''}${D.has(k) ? ' dim' : ''}${cur === k ? ' cur' : ''}">${esc(v)}</td>`; }).join('')}</tr>`; });
+  return s + '</table>';
+};
+/* a C-string as char boxes with indexes; at = the box word[0] points at now */
+const chars = (str, { at = -1, name = '' } = {}) => {
+  const cells = [...str].map((ch) => `'${ch}'`).concat(["'\\0'"]);
+  return `<div class="cs-chars" aria-label="${esc(name)}">${cells.map((ch, i) => `<div class="ch${i === at ? ' at' : ''}${i < at ? ' past' : ''}${i === cells.length - 1 ? ' nul' : ''}"><code>${esc(ch)}</code><small>${i}</small></div>`).join('')}</div>`;
+};
+const two = (a, b) => `<div class="cs-two"><div>${a}</div><div>${b}</div></div>`;
+
+/* 2D arrays lab (COMP-113, Lecture 4, the week 3 lab, homework 1). The array is a grid of glass cells: the cells a
+   step is about light up in cobalt. Every value is computed from the same grid the page draws. */
+const QUICK_2D = () => ({ title: 'Rules', quick: true, fig: '', steps: [
+  { q: `${c('int g[3][5];')} has…`, o: ['3 rows and 5 columns', '5 rows and 3 columns', '8 ints'], w: 'Row first, then column (slide 5): 15 ints.' },
+  { q: `Its bottom-right element is…`, o: [c('g[2][4]'), c('g[3][5]'), c('g[4][2]')], w: 'Both indexes count from 0.' },
+  { q: `${c('int x[2][3] = {1, 2, 3, 4, 5};')} Row 1 is…`, o: [c('4 5 0'), c('4 5'), c('3 4 5')], w: 'No inner braces: it fills row by row, the rest is 0 (slide 8).' },
+  { q: `${c('int x[2][3] = {{1, 2}, {4}};')} Row 0 is…`, o: [c('1 2 0'), c('1 2 4'), c('1 2')], w: 'Inner braces fill each row from the left.' },
+  { q: 'Which size may be left empty?', o: [`only the first: ${c('int c[][2]')}`, `only the second: ${c('int c[2][]')}`, 'either'], w: 'The compiler needs the length of a row.' },
+  { q: 'A function that takes a 2D array needs…', o: [`the column size: ${c('int m[][COLS]')}`, `no sizes: ${c('int m[][]')}`, `the row size: ${c('int m[ROWS][]')}`], w: 'm[i][j] is i * COLS + j places from the start (slides 17–19).' },
+  { q: 'The main diagonal of an N × N grid is…', o: [c('a[i][i]'), c('a[i][N - 1 - i]'), c('a[0][i]')], w: 'One loop. The other diagonal is a[i][N - 1 - i].' },
+  { q: `${c('total = 0;')} inside the outer loop, before the inner one, gives…`, o: ['one total per row', 'one total for the grid', 'a total that restarts every element'], w: 'A statement runs once per pass of the loop whose body it is in (slide 13).' },
+  { q: 'One column is…', o: ['a fixed j and a loop over i', 'a fixed i and a loop over j', 'a loop over i with j = i'], w: 'Slide 11.' },
+  { q: 'The product of all elements starts at…', o: ['1', '0', 'a[0][0] * 0'], w: 'Week 3 Ex 1. Starting at 0 makes everything 0.' },
+] });
+
+const rand2 = (r, k, lo = 0, hi = 9) => Array.from({ length: r }, () => Array.from({ length: k }, () => R(lo, hi)));
+const rowStr = (a, i) => a[i].join(' ');
+
+/* ---- initialising: three forms ---- */
+const INIT = () => retry(() => {
+  const form = pick(['full', 'flat', 'rows']); let lit, a;
+  const v = sample(range(1, 9), 6);
+  if (form === 'full') { a = [v.slice(0, 3), v.slice(3, 6)]; lit = `{{${a[0].join(', ')}}, {${a[1].join(', ')}}}`; }
+  if (form === 'flat') { const m = R(4, 5); const f = v.slice(0, m); a = [f.slice(0, 3), f.slice(3).concat(Array(6 - m).fill(0))]; lit = `{${f.join(', ')}}`; }
+  if (form === 'rows') { const r0 = v.slice(0, R(1, 2)), r1 = v.slice(2, 2 + R(1, 2)); a = [r0.concat(Array(3 - r0.length).fill(0)), r1.concat(Array(3 - r1.length).fill(0))]; lit = `{{${r0.join(', ')}}, {${r1.join(', ')}}}`; }
+  const src = [`int x[2][3] = ${lit};`, '', 'for (int i = 0; i < 2; i++)', '{', '    for (int j = 0; j < 3; j++)', '        cout << x[i][j] << " ";', '    cout << endl;', '}'];
+  const cells = shuffle([[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]).slice(0, 2);
+  const flatAll = a[0].concat(a[1]);
+  const steps = cells.map(([i, j]) => ({ q: `${c(`x[${i}][${j}]`)} is…`, o: opts(String(a[i][j]), [String(flatAll[(i * 3 + j + 1) % 6]), String(a[1 - i][j]), '0', String(a[i][(j + 1) % 3]), String(a[i][j] + 1), String(a[i][j] + 2)], 3), w: form === 'flat' ? 'Row by row: three for row 0, then row 1; anything missing is 0.' : form === 'rows' ? 'Each { } fills its own row from the left; the rest of the row is 0.' : 'Row i, column j, both from 0.', line: `x[${i}][${j}] = ${a[i][j]}` }));
+  const wrongRow = (form === 'rows' && flatAll.filter((z) => z).slice(3).join(' ')) || rowStr(a, 0);
+  steps.push({ q: 'The second line printed:', o: opts(c(rowStr(a, 1) + ' '), [c(wrongRow + ' '), c(a[1].filter((z) => z).join(' ') + ' '), c(rowStr(a, 0) + ' ')], 3), w: 'Row 1, all three columns, zeros included.', line: `row 1: ${c(rowStr(a, 1))}` });
+  const fig = (i) => two(code(src), `<div class="cs-lbl">x</div>` + grid(a.map((r, ri) => r.map((z, j) => (i === steps.length || cells.slice(0, i).some(([p, q]) => p === ri && q === j) ? z : '?'))), { hi: i < cells.length ? [cells[i].join(',')] : i === steps.length - 1 ? ['1,0', '1,1', '1,2'] : [], name: 'x' }));
+  return { title: 'Initialising', again: true, fig, steps };
+});
+
+/* ---- where total = 0 sits ---- */
+const TOTAL = () => {
+  const a = rand2(3, 3, 1, 9); const where = pick(['grid', 'row', 'cell']);
+  const src = where === 'grid'
+    ? ['int total = 0;', 'for (int i = 0; i < 3; i++)', '{', '    for (int j = 0; j < 3; j++)', '        total += a[i][j];', '}', 'cout << total << endl;']
+    : where === 'row'
+      ? ['int total;', 'for (int i = 0; i < 3; i++)', '{', '    total = 0;', '    for (int j = 0; j < 3; j++)', '        total += a[i][j];', '    cout << total << " ";', '}']
+      : ['int total;', 'for (int i = 0; i < 3; i++)', '{', '    for (int j = 0; j < 3; j++)', '    {', '        total = 0;', '        total += a[i][j];', '    }', '    cout << total << " ";', '}'];
+  const rows = a.map((r) => r.reduce((s, z) => s + z, 0)), all = rows.reduce((s, z) => s + z, 0), lasts = a.map((r) => r[2]);
+  const res = where === 'grid' ? String(all) : where === 'row' ? rows.join(' ') + ' ' : lasts.join(' ') + ' ';
+  const steps = [
+    { q: `${c('total = 0;')} runs…`, o: where === 'grid' ? ['once, before both loops', 'once per row', 'once per element'] : where === 'row' ? ['once per row', 'once, before both loops', 'once per element'] : ['once per element', 'once per row', 'once, before both loops'], w: 'Once per pass of the loop whose body it is in.' },
+    { q: 'What prints?', o: opts(c(res), [c(String(all)), c(rows.join(' ') + ' '), c(lasts.join(' ') + ' '), c(a[0].join(' ') + ' ')], 3), w: where === 'grid' ? 'One running total for the whole grid.' : where === 'row' ? 'Slide 13: one total per row.' : 'It restarts at every element, so only the last column survives each row.', line: `prints ${c(res)}` },
+  ];
+  const fig = (i) => two(code(src), `<div class="cs-lbl">a</div>` + grid(a, { hi: i === 2 ? (where === 'cell' ? ['0,2', '1,2', '2,2'] : []) : [], name: 'a' }));
+  return { title: 'Where total = 0 sits', again: true, fig, steps };
+};
+
+/* ---- one row, one column, the diagonals ---- */
+const LINES = () => {
+  const N = 4; const a = rand2(N, N, 0, 9); const r = R(0, 3), k = R(0, 3);
+  const sum = (cells) => cells.reduce((s, [i, j]) => s + a[i][j], 0);
+  const parts = [
+    { name: `row ${r}`, code: `for (int j = 0; j < ${N}; j++)  s += a[${r}][j];`, cells: range(0, N - 1).map((j) => [r, j]), wr: range(0, N - 1).map((i) => [i, r]) },
+    { name: `column ${k}`, code: `for (int i = 0; i < ${N}; i++)  s += a[i][${k}];`, cells: range(0, N - 1).map((i) => [i, k]), wr: range(0, N - 1).map((j) => [k, j]) },
+    { name: 'the main diagonal', code: `for (int i = 0; i < ${N}; i++)  s += a[i][i];`, cells: range(0, N - 1).map((i) => [i, i]), wr: range(0, N - 1).map((i) => [i, N - 1 - i]) },
+    { name: 'the other diagonal', code: `for (int i = 0; i < ${N}; i++)  s += a[i][${N} - 1 - i];`, cells: range(0, N - 1).map((i) => [i, N - 1 - i]), wr: range(0, N - 1).map((i) => [i, i]) },
+  ];
+  const steps = []; const order = [];
+  for (const p of parts) {
+    steps.push({ q: `Which loop adds up ${p.name}?`, o: opts(c(p.code), parts.filter((x) => x !== p).map((x) => c(x.code)), 3), w: p.name.startsWith('row') ? 'A row: fixed i, loop over j.' : p.name.startsWith('col') ? 'A column: fixed j, loop over i.' : p.name.includes('main') ? 'Same index twice.' : 'Columns run backwards: N − 1 − i.' }); order.push(null);
+    steps.push({ q: `So ${p.name} adds up to…`, o: opts(String(sum(p.cells)), [String(sum(p.wr)), String(sum(p.cells) + 1), String(sum(p.cells) - 1)], 3), w: p.cells.map(([i, j]) => a[i][j]).join(' + ') + ' = ' + sum(p.cells) + '.', line: `${p.name}: <b>${sum(p.cells)}</b>` }); order.push(p);
+  }
+  const fig = (i) => { const p = i < steps.length ? order[i] : null; return `<div class="cs-lbl">int a[4][4]</div>` + grid(a, { hi: p ? p.cells.map((x) => x.join(',')) : [], name: 'a' }); };
+  return { title: 'Rows, columns, diagonals', again: true, fig, steps };
+};
+
+/* ---- passing to a function ---- */
+const PASS = () => {
+  const COLS = pick([4, 5, 6]); const i = R(1, 3), j = R(0, COLS - 1);
+  const steps = [
+    { q: `Header for a function that prints a grid with ${COLS} columns:`, o: [c('void show(int m[][COLS], int rows)'), c('void show(int m[][], int rows, int cols)'), c('void show(int m[ROWS][], int rows)')], w: 'The column size goes in the header; the row count travels as a parameter.', line: c('void show(int m[][COLS], int rows)') },
+    { q: 'The call from main:', o: [c('show(grid, 3);'), c('show(grid[][COLS], 3);'), c('show(grid[3][COLS]);')], w: 'Pass the name only, like a 1D array. The function gets the original.' },
+    { q: `How many places from the start is ${c(`m[${i}][${j}]`)}?`, o: opts(String(i * COLS + j), [String(j * COLS + i), String(i + j), String((i + 1) * COLS + j)], 3), w: `i × COLS + j = ${i} × ${COLS} + ${j}. This is why the compiler needs COLS.`, line: `m[${i}][${j}] is ${i * COLS + j} places in` },
+    { q: `A change to ${c('m[0][0]')} inside the function…`, o: ['stays in main\'s array', 'is lost on return', 'does not compile'], w: 'An array is never copied: the function works on the original (slide 17).' },
+    { q: `Could a 5-column array go to ${c('int m[][4]')}?`, o: ['No: the column count must match exactly', 'Yes: the first 4 columns are used', 'Yes, the compiler adjusts'], w: 'It is a different type.' },
+  ];
+  const fig = (k) => { const g = Array.from({ length: 4 }, (_, r) => Array.from({ length: COLS }, (_, q) => r * COLS + q)); return code([`const int COLS = ${COLS};`]) + `<div class="cs-lbl">places from the start</div>` + grid(g, { hi: k === 2 || k === 3 ? [i + ',' + j] : [], name: 'm' }); };
+  return { title: 'Passing to a function', again: true, fig, steps };
+};
+
+/* ---- a char grid read up to * ---- */
+const WORDS2 = ['CODE', 'LOOP', 'GRID', 'ROW', 'ARRAY', 'CHAR', 'EXAM', 'TEST', 'NODE'];
+const CHARS = () => {
+  const ws = shuffle(WORDS2).slice(0, 3); const COLS = 6;
+  const g = ws.map((w) => [...w, '*'].concat(Array(COLS - w.length - 1).fill('\\0')).slice(0, COLS));
+  const src = ['for (int i = 0; i < 3; i++)', '{', '    for (int j = 0; j < COLS && w[i][j] != \'*\'; j++)', '        cout << w[i][j];', '    cout << endl;', '}'];
+  const r = R(0, 2);
+  const steps = [
+    { q: 'Why does the test say j < COLS first?', o: ['so it never reads past the row if a * is missing', 'it is faster', 'the order does not matter'], w: '&& stops at the first false: w[i][COLS] is never read.' },
+    { q: `Row ${r} prints…`, o: opts(c(ws[r]), [c(ws[r] + '*'), c(ws[r].slice(0, -1)), c(ws[(r + 1) % 3])], 3), w: 'Up to the *, never the * itself.', line: `row ${r}: ${c(ws[r])}` },
+    { q: `How many times does ${c('cout << w[i][j];')} run in all?`, o: opts(String(ws.join('').length), [String(ws.join('').length + 3), String(3 * COLS), String(ws.join('').length - 3)], 3), w: 'One per letter, no stars.', line: `${ws.join('').length} letters` },
+  ];
+  const fig = (k) => two(code(src), `<div class="cs-lbl">char w[3][${COLS}]</div>` + grid(g.map((row) => row.map((ch) => `'${ch}'`)), { cur: null, hi: k === 1 ? range(0, COLS - 1).map((j) => r + ',' + j) : k >= 2 ? [] : [], name: 'w' }));
+  return { title: 'A char grid up to *', again: true, fig, steps };
+};
+
+const LAB = { key: 'c113arrlab', title: '2D arrays', acts: [
+  ['rules', 'Rules', QUICK_2D],
+  ['init', 'Initialising', INIT],
+  ['total', 'Where total = 0 sits', TOTAL],
+  ['lines', 'Rows, columns, diagonals', LINES],
+  ['pass', 'Passing to a function', PASS],
+  ['chars', 'A char grid up to *', CHARS],
+] };
+
+/* Stoa lab engine: one decision per screen, each right tap writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]]}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right tap).
+   step: {part?, q, o:[correct, ...wrong], w, line?}. Options are shuffled; o[0] is the right one. */
+{
+const app = document.getElementById('app');
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+
+function menu() {
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="menu">${LAB.acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function start(id) {
+  const a = LAB.acts.find((x) => x[0] === id);
+  if (!a) return menu();
+  history.replaceState(null, '', '#' + id);
+  run(id, a[2]());
+}
+function run(id, P) {
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+  const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save();
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      document.getElementById('back').onclick = menu;
+      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const s = P.steps[i]; slipped = false;
+    const opts = shuf(s.o.map((o, j) => [o, j === 0]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') {
+        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + s.w;
+        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
+        if (s.line) lines.push(s.line);
+        if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+        setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1250);
+      } else {
+        b.classList.add('wrong', 'shake'); b.disabled = true;
+        if (!slipped) { slips++; slipped = true; }
+        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + s.w;
+      }
+    }));
+  };
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+}
+
+</script></body></html>

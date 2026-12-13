@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="The call stack as glass frames: calls going down, values coming back up, output before and after the call."><meta property="og:title" content="Recursion · Stoa"><meta property="og:description" content="The call stack as glass frames: calls going down, values coming back up, output before and after the call."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/comp-113/labs/recursion-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recursion · COMP-113</title>
+<meta name="claude:search" content="A tap-through recursion lab for C++: the call stack as glass frames going down and values coming back up, output before and after the call, Rev, the Fibonacci tree, recursion on a C-string, and spotting errors.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+
+/* COMP-113 additions (13 Dec 2026): code in the system monospace, the call stack and memory boxes as glass panes,
+   grids and char rows with glass cells. Same tokens as style.css: ink, cobalt, crimson for wrong, hairlines. */
+.cs-code,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.cs-code{margin:4px 0 10px;background:#F6F6F6;border-left:3px solid var(--ink);padding:10px 0;font-size:14px;font-weight:600;line-height:1.55;overflow-x:auto}
+.cs-code .ln{display:block;padding:0 14px 0 24px;white-space:pre;position:relative}
+.cs-code .ln.on{background:var(--cur);box-shadow:inset 3px 0 0 var(--acc);font-weight:800}
+.cs-code .ln.on::before{content:"▸";position:absolute;left:9px;color:var(--acc)}
+code{font-size:.92em;font-weight:700;background:#F2F2F2;padding:0 .28em}
+.opts button code,.cs-out code,.cs-frame code,.cs-struct code,.cs-chars code{background:none;padding:0}
+.q code{font-size:.85em}
+.cs-lbl{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0 5px;letter-spacing:.02em}
+.cs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+/* glass pane: white to pale cobalt, a hairline of cobalt, a soft cobalt shadow */
+.cs-frame,.cs-struct,.cs-grid td,.cs-chars .ch{background:linear-gradient(180deg,#fff 0,#E4EBFC 100%);border:1px solid rgba(31,79,224,.35);box-shadow:0 2px 5px rgba(31,79,224,.2),inset 0 1px 0 #fff}
+.cs-stack{display:flex;flex-direction:column-reverse;gap:6px}
+.cs-frame{display:flex;align-items:baseline;gap:10px;padding:8px 12px;font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-frame small{flex:1;color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-frame.top{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3),inset 0 1px 0 #fff}
+.cs-frame.done{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-frame .rv{color:var(--acc);font-weight:900}
+.cs-out{display:flex;gap:10px;align-items:baseline;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cs-out span{font:700 12px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-out code{font-size:16px;white-space:pre-wrap}
+.cs-struct{padding:0;min-width:0}
+.cs-struct .nm{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(31,79,224,.18);font-size:14px}
+.cs-struct .nm span{color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-struct .fr{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;font-size:14px;border-top:1px solid rgba(31,79,224,.08)}
+.cs-struct .fr span{color:var(--mut);font-weight:600}
+.cs-struct .fr code{font-size:15px}
+.cs-struct .fr.ch code{color:var(--acc);font-weight:900}
+.cs-struct.hi{border:2px solid var(--acc)}
+.cs-grid{border-collapse:separate;border-spacing:5px;margin:4px auto;font-variant-numeric:tabular-nums}
+.cs-grid th{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);padding:0 4px}
+.cs-grid td{min-width:42px;height:40px;text-align:center;font:800 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-grid td.hi{background:radial-gradient(circle at 35% 28%,#A9BEF8 0,#1F4FE0 55%,#14389F 100%);color:#fff;border-color:#14389F}
+.cs-grid td.dim{opacity:.35}
+.cs-grid td.cur{outline:3px solid var(--acc);outline-offset:1px}
+.cs-chars{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.cs-chars .ch{width:44px;text-align:center;padding:6px 0 2px}
+.cs-chars .ch code{display:block;font-size:15px}
+.cs-chars .ch small{display:block;font:700 11px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-chars .ch.at{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3)}
+.cs-chars .ch.past{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-chars .ch.nul code{color:var(--mut)}
+.fig{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){
+ .cs-frame.top,.cs-struct .fr.ch code{animation:cspush .35s cubic-bezier(.2,.8,.2,1)}
+ .cs-frame .rv{animation:fbin .35s ease-out}
+}
+@keyframes cspush{from{opacity:0;transform:translateY(-6px)}}
+
+:root{  }
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">COMP-113</a><i>›</i><span aria-current="page">Recursion</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/recursion.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* COMP-113 helpers: code listings, the call stack, memory boxes, grids and char rows, all as glass.
+   Everything here returns HTML. Code is escaped (C++ is full of < and &). No $ anywhere: the engine reads $ as maths. */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const c = (s) => `<code>${esc(s)}</code>`;
+/* a listing; cur = the line about to run (or -1) */
+const code = (lines, cur = -1) => `<pre class="cs-code">${lines.map((l, i) => `<span class="ln${i === cur ? ' on' : ''}">${esc(l) || ' '}</span>`).join('')}</pre>`;
+/* the call stack, oldest at the bottom. frame: {call, note?, ret?} ; ret !== undefined means it has returned */
+const stack = (frames, label = 'The stack') => {
+  if (!frames.length) return '';
+  let top = frames.length - 1; while (top >= 0 && frames[top].ret !== undefined) top--;
+  return `<div><div class="cs-lbl">${label}</div><div class="cs-stack">${frames.map((f, i) => {
+    const done = f.ret !== undefined;
+    return `<div class="cs-frame${i === top && !done ? ' top' : ''}${done ? ' done' : ''}"><b>${esc(f.call)}</b><small>${f.note ? esc(f.note) : ''}</small>${done ? `<span class="rv">→ ${esc(f.ret)}</span>` : ''}</div>`;
+  }).join('')}</div></div>`;
+};
+const out = (txt, label = 'Output') => `<div class="cs-out"><span>${label}</span><code>${txt === '' ? '&nbsp;' : esc(txt)}</code></div>`;
+/* a struct as a glass card. fields: [[member, value, changed?]] */
+const sbox = (name, type, fields, { ptr = false, hi = false } = {}) => `<div class="cs-struct${hi ? ' hi' : ''}"><div class="nm"><b>${esc(name)}</b><span>${esc(type)}</span></div>${fields.map(([m, v, ch]) => `<div class="fr${ch ? ' ch' : ''}"><span>${esc(m)}</span><code>${esc(v)}</code></div>`).join('')}</div>`;
+/* a 2D grid. hi / dim: arrays of "i,j"; lab: row and column numbers */
+const grid = (a, { hi = [], dim = [], cur = null, lab = true, name = '' } = {}) => {
+  const H = new Set(hi), D = new Set(dim);
+  let s = `<table class="cs-grid" aria-label="${esc(name || 'grid')}">`;
+  if (lab) s += `<tr><th>${esc(name)}</th>${a[0].map((_, j) => `<th>[${j}]</th>`).join('')}</tr>`;
+  a.forEach((row, i) => { s += `<tr>${lab ? `<th>[${i}]</th>` : ''}${row.map((v, j) => { const k = i + ',' + j; return `<td class="${H.has(k) ? 'hi' : ''}${D.has(k) ? ' dim' : ''}${cur === k ? ' cur' : ''}">${esc(v)}</td>`; }).join('')}</tr>`; });
+  return s + '</table>';
+};
+/* a C-string as char boxes with indexes; at = the box word[0] points at now */
+const chars = (str, { at = -1, name = '' } = {}) => {
+  const cells = [...str].map((ch) => `'${ch}'`).concat(["'\\0'"]);
+  return `<div class="cs-chars" aria-label="${esc(name)}">${cells.map((ch, i) => `<div class="ch${i === at ? ' at' : ''}${i < at ? ' past' : ''}${i === cells.length - 1 ? ' nul' : ''}"><code>${esc(ch)}</code><small>${i}</small></div>`).join('')}</div>`;
+};
+const two = (a, b) => `<div class="cs-two"><div>${a}</div><div>${b}</div></div>`;
+
+/* Recursion lab (COMP-113, Lecture 8 and the week 8 lab). Every answer is worked out by running the same rule in JS,
+   so new numbers never need a new key. The stack is drawn as glass frames: newest on top, a returned frame fades. */
+const QUICK_REC = () => ({ title: 'Rules', quick: true, fig: '', steps: [
+  { q: 'A recursive function needs a base case. That is…', o: ['a case it solves without calling itself', 'the first call, from main', 'the largest value of n'], w: 'Rule 1 (slide 12): some case must be solved with no call.' },
+  { q: 'Rule 2, progress, means every call…', o: ['moves closer to the base case', 'prints something', 'returns a bigger value'], w: 'Slide 12. Bad(n / 3 + 1) with n = 1 calls Bad(1) again forever.' },
+  { q: 'With no base case, the program…', o: ['crashes when the stack fills', 'hangs quietly forever', 'returns 0'], w: 'Every call waits for another call. The stack runs out and it crashes (slide 13).' },
+  { q: 'Each call of a recursive function has…', o: ['its own n and its own locals', 'one n shared by every call', 'no locals at all'], w: 'Every call gets a new frame on the stack (slide 11).' },
+  { q: 'The stack is…', o: ['last in, first out', 'first in, first out', 'sorted by n'], w: 'The newest call finishes first.' },
+  { q: `A ${c('cout')} BEFORE the recursive call runs…`, o: ['on the way down', 'on the way back up', 'only once'], w: 'Triangle prints its row first (slide 20).' },
+  { q: `A ${c('cout')} AFTER the recursive call runs…`, o: ['on the way back up, in reverse order', 'on the way down', 'never'], w: 'This is how Rev() prints the numbers backwards (slides 29–30).' },
+  { q: `${c('return fibonacci(n - 1) + fibonacci(n - 2);')} makes the calls into…`, o: ['a tree, left call first', 'a single line', 'a loop'], w: 'Two calls per call. The same values are worked out again and again (slide 34).' },
+  { q: `On a C-string, ${c('word + 1')} is…`, o: ['the same word without its first letter', 'the next word', "word[0] + 1, a letter code"], w: 'It is the address of the second letter (Lecture 6).' },
+  { q: `${c('1 / i')} with ${c('int i')} and i = 2 gives…`, o: ['0', '0.5', '1'], w: 'Integer division. Write 1.0 / i (week 8 lab).' },
+] });
+
+/* ---- down the page, back up: the stack for one return rule ---- */
+const RULES = [
+  () => { const A = pick([2, 3]), C = pick([-1, 1, 2]), B = R(1, 3);
+    return { f: 'p', base: 0, B, src: [`int p(int n)`, `{`, `    if (n == 0)`, `        return ${B};`, `    else`, `        return p(n - 1) * ${A} ${C < 0 ? '-' : '+'} ${Math.abs(C)};`, `}`],
+      step: (v) => v * A + C, show: (k) => `p(${k - 1}) * ${A} ${C < 0 ? '-' : '+'} ${Math.abs(C)}`, wrong: (v) => [v * A, v + C, (v + C) * A, v * A - C] }; },
+  () => ({ f: 'sum', base: 0, B: 0, src: ['int sum(int n)', '{', '    if (n == 0)', '        return 0;', '    else', '        return n + sum(n - 1);', '}'],
+    step: (v, k) => k + v, show: (k) => `${k} + sum(${k - 1})`, wrong: (v, k) => [v, k, k + v + 1, k * v] }),
+  () => { const A = pick([2, 3]), B = R(1, 4);
+    return { f: 'f', base: 1, B, src: ['int f(int n)', '{', '    if (n == 1)', `        return ${B};`, '    else', `        return ${A} * f(n - 1) + n;`, '}'],
+      step: (v, k) => A * v + k, show: (k) => `${A} * f(${k - 1}) + ${k}`, wrong: (v, k) => [A * v, A * (v + k), v + k, A * v + k - 1] }; },
+];
+const STACK = () => retry(() => {
+  const r = pick(RULES)(); const n = r.base + R(3, 4); const F = r.f;
+  const vals = { [r.base]: r.B }; for (let k = r.base + 1; k <= n; k++) vals[k] = r.step(vals[k - 1], k);
+  if (Object.values(vals).some((v) => Math.abs(v) > 999)) return null;
+  const D = n - r.base; const steps = [];
+  for (let k = n; k > r.base; k--) steps.push({ q: `${c(F + '(' + k + ')')} is not the base case. What does it call?`, o: [c(`${F}(${k - 1})`), c(`${F}(${k})`), c(`${F}(${k + 1})`)], w: `Progress: each call is one closer to ${c(F + '(' + r.base + ')')}. ${c(F + '(' + k + ')')} waits on that line.`, line: `${F}(${k}) = ${esc(r.show(k))}` });
+  steps.push({ q: `${c(F + '(' + r.base + ')')} is the base case. It returns…`, o: opts(String(r.B), [String(r.step(r.B, r.base + 1)), '0', '1', String(r.B + 1)], 3), w: 'Nothing waits any more. Now the values travel back up.', line: `<b>${F}(${r.base}) = ${r.B}</b>` });
+  for (let k = r.base + 1; k <= n; k++) {
+    const v = vals[k - 1]; const o = opts(String(vals[k]), r.wrong(v, k).map(String), 4);
+    if (!o) return null;
+    steps.push({ q: `${c(F + '(' + (k - 1) + ')')} returned ${v}. So ${c(F + '(' + k + ')')} returns…`, o, w: `${esc(r.show(k))} with ${F}(${k - 1}) = ${v} gives ${vals[k]}.`, line: `${F}(${k}) = <b>${vals[k]}</b>` });
+  }
+  steps.push({ q: `How many calls of ${c(F)} were made in all?`, o: [String(D + 1), String(D), String(D + 2)], w: `${F}(${n}) down to ${F}(${r.base}): ${D + 1} calls. At the base case ${D} of them were waiting.` });
+  const fig = (i) => { // the state after i answers
+    const frames = [];
+    const deep = Math.min(i, D);
+    for (let j = 0; j <= deep; j++) { const k = n - j; frames.push({ call: `${F}(${k})`, note: k === r.base ? 'base case' : 'waits: ' + r.show(k) }); }
+    const back = i - D; // answers given since the base case was reached
+    for (let u = 0; u < back && u < frames.length; u++) { const fr = frames[frames.length - 1 - u]; fr.ret = vals[n - (frames.length - 1 - u)]; }
+    const cur = i < D ? 5 : i === D ? 3 : -1;
+    return two(code(r.src, cur), stack(frames));
+  };
+  return { title: 'Down and back up', again: true, fig, steps };
+});
+
+/* ---- output before or after the call ---- */
+const ORDER = () => retry(() => {
+  const n = R(3, 6), d = pick([1, 1, 2]); const kind = pick(['before', 'after', 'both']);
+  const src = kind === 'both'
+    ? ['void f(int n)', '{', '    cout << n << " ";', `    if (n > ${d})`, '    {', `        f(n - ${d});`, '        cout << n << " ";', '    }', '}']
+    : kind === 'before'
+      ? ['void f(int n)', '{', '    if (n > 0)', '    {', '        cout << n << " ";', `        f(n - ${d});`, '    }', '}']
+      : ['void f(int n)', '{', '    if (n > 0)', '    {', `        f(n - ${d});`, '        cout << n << " ";', '    }', '}'];
+  const toks = [];
+  const run = (k) => { if (kind === 'both') { toks.push(k); if (k > d) { run(k - d); toks.push(k); } } else if (k > 0) { if (kind === 'before') toks.push(k); run(k - d); if (kind === 'after') toks.push(k); } };
+  run(n);
+  const calls = []; for (let k = n; kind === 'both' ? true : k > 0; k -= d) { calls.push(k); if (kind === 'both' && k <= d) break; }
+  const last = kind === 'both' ? calls[calls.length - 1] : calls[calls.length - 1] - d; // the call that does nothing more
+  const s = toks.join(' ') + ' ';
+  const down = calls.join(' ') + ' ', up = calls.slice().reverse().join(' ') + ' ';
+  const wrongs = kind === 'both' ? [down, down + calls.slice(0, -1).reverse().join(' ') + ' ' + calls[calls.length - 1] + ' ', up + down] : kind === 'before' ? [up, down + up] : [down, up + down];
+  const o = opts(c(s), wrongs.map((x) => c(x)), 3); if (!o) return null;
+  const steps = [
+    { q: `The ${c('cout')} sits…`, o: kind === 'both' ? ['before AND after the call', 'only before the call', 'only after the call'] : kind === 'before' ? ['before the call: it runs on the way down', 'after the call: it runs on the way back up'] : ['after the call: it runs on the way back up', 'before the call: it runs on the way down'], w: kind === 'both' ? 'Once on the way down, and again on the way up for every call that made a call.' : kind === 'before' ? 'Each call prints, then calls. The numbers come out in calling order.' : 'Each call waits for the inner call to finish, then prints. Reverse order.' },
+    { q: `Which call is the last, the one that calls nothing?`, o: opts(c(`f(${last})`), [c(`f(${last + d})`), c(`f(${last - d})`), c('f(0)'), c('f(1)')], 3), w: kind === 'both' ? `f(${last}) prints, but ${last} > ${d} is false, so it calls nothing.` : `f(${last}) fails ${c('n > 0')} and does nothing.` },
+    { q: `What does ${c(`f(${n});`)} print?`, o, w: kind === 'both' ? `Down: ${down.trim()}. Back up, every call but the last prints again: ${calls.slice(0, -1).reverse().join(' ')}.` : `${toks.length} numbers, ${kind === 'before' ? 'in calling order' : 'in reverse calling order'}.`, line: `prints ${c(s)}` },
+  ];
+  const fig = (i) => code(src) + (i === steps.length ? out(s) : out('', `f(${n}); prints`));
+  return { title: 'Before or after the call', again: true, fig, steps };
+});
+
+/* ---- Rev(): reading numbers, printing them back ---- */
+const REV = () => retry(() => {
+  const k = R(2, 4); const xs = shuffle(sample(range(2, 19), k));
+  const both = pick([true, false]);
+  const src = ['void Rev()', '{', '    int i;', '    cin >> i;', '    if (i != -1)', '    {', ...(both ? ['        cout << i << " ";'] : []), '        Rev();', '        cout << i << " ";', '    }', '}'];
+  const s = (both ? xs.join(' ') + ' ' : '') + xs.slice().reverse().join(' ') + ' ';
+  const typed = xs.concat([-1]).join(', ');
+  const steps = [
+    { q: `The user types ${typed}. What does ${c('Rev();')} print?`, o: opts(c(s), [c(xs.join(' ') + ' '), c((both ? xs.join(' ') + ' ' : '') + xs.join(' ') + ' '), c(xs.slice().reverse().join(' ') + ' -1 ')], 3), w: both ? 'Each number on the way down, then again backwards on the way up.' : 'Nothing prints on the way down. Each call prints its own i on the way back up, newest first.', line: `prints ${c(s)}` },
+    { q: 'When the user has just typed the -1, how many calls of Rev exist?', o: [String(k + 1), String(k), String(k + 2)], w: `One per number typed, ${k}, plus the call that read the -1.` },
+    { q: 'And how many copies of i?', o: [String(k + 1), '1', String(k)], w: 'Every call has its own i. That is why each one still knows its number on the way back.' },
+    { q: 'What does it print if the very first number is -1?', o: ['nothing', c('-1 '), 'it never stops'], w: 'The first call reads -1, the test fails, it returns.' },
+  ];
+  const fig = (i) => { const frames = i === 0 ? [] : xs.map((x) => ({ call: 'Rev()', note: `i = ${x}` })).concat([{ call: 'Rev()', note: 'i = -1, returns' }]); return two(code(src), (i ? stack(frames, 'When -1 is typed') : out('', `types ${typed}`)) + (i ? out(s) : '')); };
+  return { title: 'Rev(): backwards', again: true, fig, steps };
+});
+
+/* ---- Fibonacci: the tree ---- */
+const FIB = () => {
+  const n = pick([4, 5]); let calls = 0; const cnt = {};
+  const f = (k) => { calls++; cnt[k] = (cnt[k] || 0) + 1; return k < 2 ? k : f(k - 1) + f(k - 2); };
+  const val = f(n);
+  // the tree, laid out by leaves
+  const nodes = []; let leaf = 0;
+  const lay = (k, depth) => { const me = { k, depth, kids: [] }; nodes.push(me); if (k >= 2) { me.kids = [lay(k - 1, depth + 1), lay(k - 2, depth + 1)]; me.x = (me.kids[0].x + me.kids[1].x) / 2; } else { me.x = leaf++; } return me; };
+  const root = lay(n, 0); const W = Math.max(leaf - 1, 1); const maxD = Math.max(...nodes.map((d) => d.depth));
+  const X = (x) => 18 + (x / W) * 304, Y = (d) => 18 + (d / maxD) * 150;
+  const tree = (hi) => { let s = `<svg viewBox="0 0 340 190" role="img" aria-label="The tree of calls for fibonacci(${n})">`;
+    for (const d of nodes) for (const k of d.kids) s += `<path d="M${X(d.x)} ${Y(d.depth)}L${X(k.x)} ${Y(k.depth)}" stroke="#B9C6EE" stroke-width="1.5"/>`;
+    for (const d of nodes) { const on = hi !== null && d.k === hi; s += `<circle cx="${X(d.x)}" cy="${Y(d.depth)}" r="11" fill="${on ? 'url(#gbeadOn)' : 'url(#gbead)'}" stroke="#1F4FE0" stroke-opacity=".5" filter="url(#gsh)"/><text x="${X(d.x)}" y="${Y(d.depth) + 4.5}" text-anchor="middle" font-size="12" fill="${on ? '#fff' : 'var(--ink)'}">${d.k}</text>`; }
+    return s + '</svg>'; };
+  const src = ['long fibonacci(long n)', '{', '    if (n == 0 || n == 1)', '        return n;', '    else', '        return fibonacci(n - 1) + fibonacci(n - 2);', '}'];
+  const steps = [
+    { q: `${c(`fibonacci(${n})`)} calls two things. Which runs first?`, o: [c(`fibonacci(${n - 1})`), c(`fibonacci(${n - 2})`), 'both at once'], w: 'Left call first: it runs all the way down before the right one starts.' },
+    { q: 'How many base cases does it have?', o: ['two: n == 0 and n == 1', 'one: n == 0', 'none'], w: 'Each call asks for n − 1 and n − 2, so it needs two places to stop.' },
+    { q: `What does ${c(`fibonacci(${n})`)} return?`, o: opts(String(val), [String(val + 1), String(val - 1), String(val * 2), String(n)], 3), w: `0, 1, 1, 2, 3, 5: fibonacci(${n}) = ${val}.`, line: `fibonacci(${n}) = <b>${val}</b>` },
+    { q: 'How many calls are made in all (count every circle)?', o: opts(String(calls), [String(calls - 2), String(calls + 2), String(n + 1)], 3), w: `${calls} circles in the tree.`, line: `${calls} calls` },
+    { q: `How many times is ${c('fibonacci(2)')} worked out?`, o: opts(String(cnt[2]), [String(cnt[2] + 1), '1', String(cnt[2] - 1)], 3), w: 'The same value again and again: why it is slow (slide 34).', line: `fibonacci(2) worked out ${cnt[2]} times` },
+  ];
+  const fig = (i) => code(src) + tree(i >= 4 ? 2 : null);
+  return { title: 'Fibonacci: the tree', fig, steps };
+};
+
+/* ---- recursion on a C-string: countChar(word + 1, ch) ---- */
+const WORDS = ['banana', 'letter', 'coffee', 'river', 'array', 'pepper', 'stack', 'mammal', 'canal', 'level'];
+const STRREC = () => retry(() => {
+  const w = pick(WORDS); const letters = [...new Set(w)].filter((x) => w.split(x).length > 2); if (!letters.length) return null;
+  const ch = pick(letters); const total = w.split(ch).length - 1;
+  const src = ['int countChar(char word[], char ch)', '{', "    if (word[0] == '\\0')", '        return 0;', '    else if (word[0] == ch)', '        return 1 + countChar(word + 1, ch);', '    else', '        return countChar(word + 1, ch);', '}'];
+  const steps = [...w].map((x, i) => ({
+    q: `${c('word[0]')} is ${c(`'${x}'`)}. This call returns…`, o: x === ch ? [c(`1 + countChar(word + 1, '${ch}')`), c(`countChar(word + 1, '${ch}')`), c('1')] : [c(`countChar(word + 1, '${ch}')`), c(`1 + countChar(word + 1, '${ch}')`), c('0')],
+    w: x === ch ? 'A match: one, plus whatever the rest of the word holds.' : 'No match: just the count in the rest of the word.', line: `"${w.slice(i)}": ${x === ch ? '1 + ' : ''}count("${w.slice(i + 1)}")`,
+  }));
+  steps.push({ q: `${c('word[0]')} is ${c("'\\0'")}: the word is empty. It returns…`, o: ['0', '1', c('countChar(word + 1, ch)')], w: 'The base case. Now the 1s add up on the way back.', line: '"": 0' });
+  steps.push({ q: `So ${c(`countChar("${w}", '${ch}')`)} returns…`, o: opts(String(total), [String(total + 1), String(total - 1), String(w.length)], 3), w: `${total} times ${c(`'${ch}'`)}, and ${w.length + 1} calls in all, one per letter plus the empty word.`, line: `<b>${total}</b>` });
+  const fig = (i) => code(src, i < w.length ? 4 : i === w.length ? 2 : -1) + `<div class="cs-lbl">${c('word')} in this call</div>` + chars(w, { at: Math.min(i, w.length), name: w });
+  return { title: 'Recursion on a C-string', again: true, fig, steps };
+});
+
+/* ---- spot the two errors ---- */
+const BUGS = () => {
+  const src = ['#include <iostream>', 'using namespace std;', '', 'int countChar(char word[], char ch)', '{', '    if (word[0] == "\\0")', '        return 0;', '    else if (word[0] == ch)', '        return 1 + countChar(word + 1, ch);', '    else', '        countChar(word + 1, ch);', '}', '', 'int main()', '{', '    char w[] = "banana";', "    cout << countChar(w, 'a') << endl;", '    return 0;', '}'];
+  const numbered = src.map((l, i) => `${String(i + 1).padStart(2)}  ${l}`);
+  const steps = [
+    { q: 'Line 6 compares with ' + c('"\\0"') + '. What is wrong?', o: [`${c('"\\0"')} is a string; the end mark is the char ${c("'\\0'")}`, 'nothing, both mean the end', `it should be ${c('word[1]')}`], w: 'Double quotes make a C-string (an address). A single char needs single quotes.', line: `line 6: ${c("word[0] == '\\0'")}` },
+    { q: 'Line 11 calls ' + c('countChar(word + 1, ch);') + '. What is wrong?', o: [`its value is thrown away: it needs ${c('return')}`, 'it should be word - 1', 'nothing'], w: 'Without return the function falls off the end and returns garbage.', line: `line 11: ${c('return countChar(word + 1, ch);')}` },
+    { q: 'With both fixed, what does it print?', o: ['3', '6', '2'], w: 'banana has three a\'s.', line: 'prints <b>3</b>' },
+  ];
+  return { title: 'Spot the two errors', fig: code(numbered), steps };
+};
+
+const LAB = { key: 'c113reclab', title: 'Recursion', acts: [
+  ['rules', 'Rules', QUICK_REC],
+  ['stack', 'Down and back up', STACK],
+  ['order', 'Before or after the call', ORDER],
+  ['rev', 'Rev(): backwards', REV],
+  ['fib', 'Fibonacci: the tree', FIB],
+  ['str', 'Recursion on a C-string', STRREC],
+  ['bugs', 'Spot the two errors', BUGS],
+] };
+
+/* Stoa lab engine: one decision per screen, each right tap writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]]}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right tap).
+   step: {part?, q, o:[correct, ...wrong], w, line?}. Options are shuffled; o[0] is the right one. */
+{
+const app = document.getElementById('app');
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+
+function menu() {
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="menu">${LAB.acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function start(id) {
+  const a = LAB.acts.find((x) => x[0] === id);
+  if (!a) return menu();
+  history.replaceState(null, '', '#' + id);
+  run(id, a[2]());
+}
+function run(id, P) {
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+  const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save();
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      document.getElementById('back').onclick = menu;
+      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const s = P.steps[i]; slipped = false;
+    const opts = shuf(s.o.map((o, j) => [o, j === 0]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') {
+        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + s.w;
+        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
+        if (s.line) lines.push(s.line);
+        if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+        setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1250);
+      } else {
+        b.classList.add('wrong', 'shake'); b.disabled = true;
+        if (!slipped) { slips++; slipped = true; }
+        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + s.w;
+      }
+    }));
+  };
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+}
+
+</script></body></html>

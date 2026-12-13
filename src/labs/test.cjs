@@ -5,7 +5,8 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ['sets-lab.html', 'relations-lab.html', 'functions-lab.html'].filter((f) => fs.existsSync(path.join(root, 'math-101/labs', f)));
+const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html'];
+const files = (process.argv.slice(2).length ? process.argv.slice(2).map((f) => (f.includes('/') ? f : 'math-101/labs/' + f)) : ALL).filter((f) => fs.existsSync(path.join(root, f)));
 const KX = process.env.KATEX_DIR;
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'] });
@@ -15,7 +16,7 @@ const KX = process.env.KATEX_DIR;
   for (const f of files) {
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto('file://' + path.join(root, 'math-101/labs', f));
+    await page.goto('file://' + path.join(root, f));
     await page.evaluate(() => (window.LAB_FAST = 1));
     // 1. generators
     const gen = await page.evaluate(() => {
@@ -52,7 +53,7 @@ const KX = process.env.KATEX_DIR;
       }
       if (!(await page.$('#nx'))) { console.log(f, id, 'never reached the score'); bad++; }
     }
-    await page.screenshot({ path: `/tmp/lab-${f}.png` });
+    await page.screenshot({ path: `/tmp/lab-${path.basename(f)}.png` });
     for (const e of errs) { console.log(f, 'ERROR', e); bad++; }
     console.log(f, acts.length, 'activities', gen.length ? '' : 'ok');
     await page.close();
