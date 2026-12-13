@@ -127,6 +127,7 @@ function run(p, s, P) {
   const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
     const f = document.getElementById('fig');
     const sc = (step && step.scene) || P.scene;
+    if (step && step.nofig && k < N) { stopAll(); f.innerHTML = ''; return null; }
     if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
     stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
     return null;
@@ -330,7 +331,9 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
 /* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
 const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
 const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
+const kindOf = (st) => window.KINDS && Object.keys(window.KINDS).find((k) => st[k]);
 function ansHTML(st) {
+  const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
@@ -353,6 +356,8 @@ function ansBind(st, onMiss, onRight) {
   if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
   const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
   const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  const KD = kindOf(st); // a kind from phys-do.js: it draws, checks and reports through these helpers
+  if (KD) return KINDS[KD].bind(st, { ok, no, miss: (g) => onMiss(g, true), tries: () => tries, give: (extra) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' ' + (extra || '') + ' ' + st.w; onRight(false); } });
   if (st.slip) {
     const bs = app.querySelectorAll('.slipl button');
     bs.forEach((b) => (b.onclick = () => {
