@@ -92,3 +92,27 @@
 .fsheet button:disabled{cursor:default}
 .whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
 .fb.found{border-left-color:var(--bad,#C8102E)}
+/* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
+.hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
+.ttw{overflow-x:auto;margin:8px 0}
+.tt{border-collapse:collapse;margin:0 auto;font:700 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.tt th{font-weight:800;border-bottom:1px solid var(--ink)}
+.tt .cur{background:var(--cur,#E3EAFD)}
+.tt td.cur{padding:2px}
+.tt button{width:44px;height:36px;border:1px solid var(--acc);background:#fff;color:var(--ink);font:900 16px Inter,sans-serif;cursor:pointer}
+.tt button.right{border-color:var(--acc);color:var(--acc)}
+.tt button.wrong{border:2px solid var(--bad,#C8102E);color:var(--bad,#C8102E)}
+.ordp{margin:8px 0;padding-left:26px;min-height:48px;border-top:1px solid var(--ink)}
+.ordp li{border-bottom:1px solid var(--line)}
+.ordp button,.ordpool button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.45 Inter,system-ui,sans-serif;padding:9px 6px;min-height:46px;cursor:pointer}
+.ordp button.wrong{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.ordp button.right{color:var(--acc)}
+.ordpool{display:grid;gap:6px;margin:6px 0}
+.ordpool button{border:1px dashed var(--acc)}
+.ordpool button:hover{background:var(--cur,#E3EAFD)}
+.fx{text-align:center;overflow-x:auto;padding:4px 0 10px;font-size:15px}
+.eu{border-collapse:collapse;margin:0 auto 10px;font:800 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
+.degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
+.degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}

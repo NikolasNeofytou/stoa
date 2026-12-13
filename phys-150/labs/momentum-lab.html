@@ -186,6 +186,30 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
 .fsheet button:disabled{cursor:default}
 .whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
 .fb.found{border-left-color:var(--bad,#C8102E)}
+/* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
+.hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
+.ttw{overflow-x:auto;margin:8px 0}
+.tt{border-collapse:collapse;margin:0 auto;font:700 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.tt th{font-weight:800;border-bottom:1px solid var(--ink)}
+.tt .cur{background:var(--cur,#E3EAFD)}
+.tt td.cur{padding:2px}
+.tt button{width:44px;height:36px;border:1px solid var(--acc);background:#fff;color:var(--ink);font:900 16px Inter,sans-serif;cursor:pointer}
+.tt button.right{border-color:var(--acc);color:var(--acc)}
+.tt button.wrong{border:2px solid var(--bad,#C8102E);color:var(--bad,#C8102E)}
+.ordp{margin:8px 0;padding-left:26px;min-height:48px;border-top:1px solid var(--ink)}
+.ordp li{border-bottom:1px solid var(--line)}
+.ordp button,.ordpool button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.45 Inter,system-ui,sans-serif;padding:9px 6px;min-height:46px;cursor:pointer}
+.ordp button.wrong{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.ordp button.right{color:var(--acc)}
+.ordpool{display:grid;gap:6px;margin:6px 0}
+.ordpool button{border:1px dashed var(--acc)}
+.ordpool button:hover{background:var(--cur,#E3EAFD)}
+.fx{text-align:center;overflow-x:auto;padding:4px 0 10px;font-size:15px}
+.eu{border-collapse:collapse;margin:0 auto 10px;font:800 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
+.degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
+.degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}
 
 :root{  }
 </style></head><body>
@@ -689,12 +713,16 @@ function run(p, s, P) {
 /* ---- answering by doing: a step is answered in one of four ways ----
    o: [right, ...wrong]                      pick one (kept for quick concept checks)
    num: {v, u, miss: [[value, gap, note]]}   type the number; a typed wrong value that matches a known slip names it
-   tap: {zones: [[id, x, y, w, h]], right, miss: {id: [gap, note]}}   tap the part on the figure
+   tap: {zones: [[id, x, y, w, h, r?]], right, miss: {id: [gap, note]}}   tap the part on the figure
    curve: {T, lo, hi, x0, xf, tau, u, lab, gaps: {x0, xf, tau}}      drag the start, the end and the τ point
+   multi: {zones, right: [ids], miss: {id: [gap, note]}, lack?: [gap, note], test?(sel) => null | [gap, note, ids], hint?}   tap a set of parts, then check
+   grid: {head, rows, col, ans: [...], why?(badRows, vals) => [gap, note]}    fill one column of a table, cell by cell
+   order: {lines: [in order], extra?: [[line, gap, note]], why?(line, pos)}   proof blocks: tap the lines into order
+   A tap miss whose third entry is 'soft' (a tie) says why and costs nothing.
    ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
    dragged answer show the worked answer and let you go on. */
 const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
-const hot = (svgStr, st) => (st && st.tap ? svgStr.replace(/<\/svg>\s*$/, st.tap.zones.map(([id, x, y, w, h]) => `<rect class="hotz" data-hot="${id}" data-c="${id === st.tap.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('') + '</svg>') : svgStr);
+const hot = (svgStr, st) => { const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
 function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts are not drawn yet
   const W = 360, H = 210, x = 40, y = 16, w = 300, h = 160, X = (t) => x + (t / C.T) * w, Y = (v) => y + h - ((v - C.lo) / (C.hi - C.lo)) * h;
   let s = line(x, y, x, y + h, { w: 1 }) + line(x, Y(Math.max(C.lo, Math.min(C.hi, 0))), x + w, Y(Math.max(C.lo, Math.min(C.hi, 0))), { w: 1 });
@@ -710,12 +738,17 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
   s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
   return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
 }
+/* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
+const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
 const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
 function ansHTML(st) {
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="decimal" enterkeyhint="done" aria-label="Your answer" data-v="${st.num.v}" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.multi) return `<p class="hint">${st.multi.hint || 'Tap each one on the figure, then check.'}</p><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.grid) return gridHTML(st.grid) + `<button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.order) { const pool = shuf(st.order.lines.map((l, j) => [l, j]).concat((st.order.extra || []).map(([l], j) => [l, 'x' + j]))); return `<p class="hint">Tap the lines in order. Tap a placed line to take it back.</p><ol class="ordp" aria-label="Your proof"></ol><div class="ordpool">${pool.map(([l, j]) => `<button type="button" data-j="${j}">${l}</button>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
   if (st.curve) return `<div class="cwrap"></div><p class="hint">Drag the start, the end, and τ (the point 63% of the way).</p><button type="button" class="chkc">Check my curve</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   const opts = shuf(st.o.map((o, j) => [o, j === 0, j]));
   const long = opts.some(([o]) => o.replace(/<[^>]+>/g, '').replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
@@ -778,10 +811,70 @@ function ansBind(st, onMiss, onRight) {
     zs.forEach((z) => (z.onclick = () => {
       if (over) return;
       if (z.dataset.c === '1') { z.classList.add('right'); zs.forEach((q) => (q.onclick = null)); return ok('✓ Right.'); }
-      z.classList.add('wrong'); const m = (st.tap.miss || {})[z.dataset.hot] || [st.gap, 'Not that one.']; no(m[0], m[1]);
+      const m = (st.tap.miss || {})[z.dataset.hot] || [st.gap, 'Not that one.'];
+      if (m[2] === 'soft') { fb().className = 'fb'; fb().innerHTML = m[1]; return; } // a tie: say so, no mark lost
+      z.classList.add('wrong'); no(m[0], m[1]);
     }));
     window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
     window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.multi) { // tap a set of parts on the figure (Kruskal: every line of this length that goes in), then check
+    const M = st.multi, sel = new Set(), zs = app.querySelectorAll('[data-hot]'), btn = app.querySelector('.chkc');
+    zs.forEach((z) => (z.onclick = () => { if (over) return; const id = z.dataset.hot; if (sel.has(id)) { sel.delete(id); z.classList.remove('sel'); } else { sel.add(id); z.classList.add('sel'); } }));
+    const check = () => {
+      if (over) return;
+      let m, bad = [];
+      if (M.test) { const t = M.test([...sel]); if (t) { m = t; bad = t[2] || []; } }
+      else { const extra = [...sel].filter((id) => !M.right.includes(id)), lack = M.right.filter((id) => !sel.has(id)); bad = extra; if (extra.length) m = (M.miss || {})[extra[0]] || [st.gap, 'One of those should not go in.']; else if (lack.length) m = M.lack || [st.gap, 'You left one out.']; }
+      if (!m) { zs.forEach((z) => { z.onclick = null; if (sel.has(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((id) => { const z = app.querySelector(`[data-hot="${id}"]`); if (z) { z.classList.add('wrong'); setTimeout(() => z.classList.remove('wrong'), 900); } });
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; zs.forEach((z) => { z.onclick = null; z.classList.toggle('sel', false); if (M.right.includes(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { sel.clear(); M.right.forEach((id) => sel.add(id)); check(); };
+    window.LAB_WRONG = () => { const w = [...zs].find((z) => !M.right.includes(z.dataset.hot)); sel.clear(); if (w) sel.add(w.dataset.hot); else M.right.slice(1).forEach((id) => sel.add(id)); check(); };
+    return;
+  }
+  if (st.grid) { // fill a column of a table cell by cell: tap a cell to cycle blank → T → F
+    const G = st.grid, cells = app.querySelectorAll('.tt button[data-r]'), btn = app.querySelector('.chkc'), val = G.ans.map(() => '');
+    const vals = G.vals || ['T', 'F'];
+    cells.forEach((c) => (c.onclick = () => { if (over) return; const r = +c.dataset.r; val[r] = vals[(vals.indexOf(val[r]) + 1) % vals.length] || vals[0]; c.textContent = val[r]; c.classList.remove('wrong'); }));
+    const check = () => {
+      if (over) return;
+      if (val.some((v) => v === '')) { fb().className = 'fb no'; fb().innerHTML = 'Fill every cell first.'; return; }
+      const bad = G.ans.map((a, r) => (val[r] === a ? -1 : r)).filter((r) => r >= 0);
+      if (!bad.length) { cells.forEach((c) => { c.onclick = null; c.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((r) => cells[r].classList.add('wrong'));
+      const m = (G.why && G.why(bad, val)) || [st.gap, `${bad.length} cell${bad.length > 1 ? 's' : ''} wrong (marked).`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; cells.forEach((c, r) => { c.onclick = null; c.textContent = G.ans[r]; c.classList.remove('wrong'); c.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { G.ans.forEach((a, r) => { val[r] = a; cells[r].textContent = a; }); check(); };
+    window.LAB_WRONG = () => { G.ans.forEach((a, r) => { val[r] = r === 0 ? vals.find((v) => v !== a) : a; cells[r].textContent = val[r]; }); check(); };
+    return;
+  }
+  if (st.order) { // proof blocks: tap lines into order; extra lines are real slips that do not belong
+    const O = st.order, out = app.querySelector('.ordp'), pool = app.querySelector('.ordpool'), btn = app.querySelector('.chkc'), seq = [];
+    const draw = () => { out.innerHTML = seq.map((j) => `<li><button type="button" data-j="${j}">${j.startsWith('x') ? O.extra[+j.slice(1)][0] : O.lines[+j]}</button></li>`).join(''); pool.querySelectorAll('button').forEach((b) => (b.hidden = seq.includes(b.dataset.j))); out.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.splice(seq.indexOf(b.dataset.j), 1); draw(); })); };
+    pool.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.push(b.dataset.j); draw(); }));
+    const check = () => {
+      if (over) return;
+      const x = seq.find((j) => j.startsWith('x'));
+      if (x) { const [, g, note] = O.extra[+x.slice(1)]; out.querySelector(`button[data-j="${x}"]`).classList.add('wrong'); return no(g, note); }
+      if (seq.length < O.lines.length) { fb().className = 'fb no'; fb().innerHTML = 'Some lines are still missing.'; return; }
+      const k = seq.findIndex((j, n) => +j !== n);
+      if (k < 0) { out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; return ok('✓ Right.'); }
+      out.querySelectorAll('button')[k].classList.add('wrong');
+      const m = (O.why && O.why(+seq[k], k)) || [st.gap, `Line ${k + 1} is out of place. What does it need before it?`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); check(); };
+    window.LAB_WRONG = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); if (seq.length > 1) [seq[0], seq[1]] = [seq[1], seq[0]]; draw(); check(); };
     return;
   }
   if (st.curve) {
@@ -844,7 +937,7 @@ function sayWhy(st, onMiss, cont) {
 /* ---- Spot the slip: the exam's own worked answer, with one line carrying a slip the problem already knows about
    (a typed-answer miss tagged with a gap). The wrong value replaces the right one where that line ends. ---- */
 function slipOf(X) {
-  const out = [], forms = [f3, (v) => f3(v).replace('−', '-')];
+  const out = [], forms = [f3, (v) => f3(v).replace('−', '-'), (v) => String(v), (v) => String(v).replace('-', '−')]; // whole numbers print plain in maths
   X.steps.forEach((st, i) => {
     if (!st.line || !st.num) return;
     for (const [v, g, note] of st.num.miss || []) {
@@ -967,6 +1060,8 @@ function fix(g) {
   };
   see();
 }
+/* Spot the slip only where the exam has a known slip to plant */
+LAB.acts = LAB.acts.filter(([k]) => !/^s-/.test(k) || slipOf(LAB.exams.find((e) => 's-' + e.id === k).make(false)));
 window.LAB_RUN = { start, menu };
 const h = location.hash.slice(1);
 if (h) start(h); else menu();
