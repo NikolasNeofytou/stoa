@@ -244,3 +244,60 @@ const LAB = { key: 'e100rl', title: 'RL circuits', plates: [
   { id: 'tau', title: 'What τ does', watch: TA_W, predict: TA_P, turn: TA_T },
   { id: 'twice', title: 'Two switchings', watch: TW_W, predict: TW_P, turn: TW_T },
 ] };
+
+/* ---- Exam problems: the paper's own wording and numbers first, then new numbers ---- */
+/* Problem 2 · An inductor and an opening switch (exam-first-order, Nilsson 7.1) · 13 marks */
+function p2fig(st, { I, R1, R2, R3, L, v, iL, i1, i3, Req, va, vb }) {
+  const dc = st === 'dc', on = st === 'given' || dc, after = st === 'off' || st === 'zero' || st === 'energy';
+  const yT = 40, yB = 140;
+  let s = wire([[24, 54], [24, yT], [96, yT]]) + wire([[150, yT], [184, yT]]) + wire([[250, yT], [300, yT], [300, 58]]) + wire([[300, 122], [300, yB], [24, yB], [24, 126]]);
+  s += wire([[80, yT], [80, 58]]) + wire([[80, 122], [80, yB]]) + wire([[170, yT], [170, 58]]) + wire([[170, 122], [170, yB]]);
+  s += isrc(24, 54, 126, I + ' A', { side: 1 });
+  s += res(80, 58, 80, 122, sb('R', '1', ' ' + R1 + ' Ω'), { side: 1 });
+  s += sw(96, yT, 150, yT, on, after ? 'open' : dc ? '' : 'opens at t = 0', { hot: st === 'off' || st === 'zero' });
+  s += txt(98, 22, '+', { size: 12, c: '#777' }) + txt(123, 22, sb('v', 'sw'), { size: 12, c: '#777', it: true }) + txt(148, 22, '−', { size: 13, c: '#777' });
+  s += res(170, 58, 170, 122, sb('R', '3', ' ' + R3 + ' Ω'), { side: 1 });
+  s += res(184, yT, 250, yT, sb('R', '2', ' ' + R2 + ' Ω'));
+  s += node(80, yT) + node(80, yB) + node(170, yT) + node(170, yB) + txt(80, yT - 8, 'a', { size: 12, it: true }) + txt(170, yT - 8, 'b', { size: 12, it: true });
+  if (dc) s += wire([[300, 58], [300, 122]], { c: CO, w: 3.2 }) + txt(288, 94, 'L = wire', { a: 'end', size: 12, c: CO });
+  else if (st === 'zero') s += isrc(300, 58, 122, f3(iL) + ' A', { down: true, hot: true, side: -1 });
+  else s += ind(300, 58, 300, 122, L + ' mH', { side: -1, e: st === 'energy' ? 1 : 0 });
+  if (st === 'given' || st === 'energy') s += arr(316, 74, 316, 104, { c: CO, w: 1.6 }) + txt(322, 93, IL, { a: 'start', size: 12, c: CO, it: true });
+  if (dc) {
+    s += txt(92, 154, '↓ ' + f3(i1) + ' A', { a: 'start', size: 11, c: CO }) + txt(182, 154, '↓ ' + f3(i3) + ' A', { a: 'start', size: 11, c: CO }) + txt(306, 154, '↓ ' + f3(iL) + ' A', { a: 'start', size: 11, c: CO });
+    s += txt(217, 64, 'v = ' + f3(v) + ' V', { size: 12, c: CO });
+  }
+  if (st === 'off') s += arr(352, 90, 320, 90, { c: CO, w: 1.8 }) + txt(352, 112, 'looks in', { a: 'end', size: 11, c: CO }) + txt(217, 64, sb('R', '2', ' + ') + sb('R', '3', ' = ' + f3(Req) + ' Ω'), { size: 12, c: CO });
+  if (st === 'zero') s += txt(92, 154, sb('v', 'a', ' = ' + f3(va) + ' V'), { a: 'start', size: 11, c: CO }) + txt(182, 154, sb('v', 'b', ' = ' + f3(vb) + ' V'), { a: 'start', size: 11, c: CO });
+  if (st === 'energy') s += txt(200, 156, '½Li² → heat in R₂ and R₃', { size: 12, c: CO });
+  return svg(s, 360, 162, 'The circuit of Problem 2 in its present state');
+}
+function p2(fresh) {
+  let P = { I: 12, R1: 6, R2: 4, R3: 12, L: 80 };
+  if (fresh) P = retry(() => { const q = { I: pick([6, 8, 9, 10, 12, 15, 18]), R1: pick([3, 4, 6, 8, 12]), R2: pick([2, 3, 4, 6, 8]), R3: pick([4, 6, 8, 12, 16]), L: pick([20, 40, 50, 60, 80, 100]) }; const tau = q.L / (q.R2 + q.R3); return tau >= 1 && tau <= 20 && new Set([q.R1, q.R2, q.R3]).size === 3 ? q : null; });
+  const { I, R1, R2, R3, L } = P, G = 1 / R1 + 1 / R3 + 1 / R2, v = I / G, iL = v / R2, i1 = v / R1, i3 = v / R3;
+  const Req = R2 + R3, tau = L / Req, k = 1000 / tau, va = I * R1, vb = -R3 * iL, w0 = 0.5 * (L / 1000) * iL * iL, W2 = (w0 * R2) / Req, W3 = (w0 * R3) / Req;
+  const F = { ...P, v, iL, i1, i3, Req, va, vb };
+  const ks = f3(k), e = `e^{-${ks}t}`;
+  const steps = [
+    { part: 'a', q: 'Closed a long time. Draw the circuit at $t < 0$ first, with the inductor as…', o: ['a wire: dc', 'an open circuit', `a ${f3(iL)} A source`], w: 'At dc, $v_L = L\\,di/dt = 0$: the inductor is a short.', state: 'given', after: 'dc' },
+    { part: 'a', q: `Node voltage $v$: ${I} A into $R_1$, $R_3$ and $R_2$ side by side.`, o: nopts(v, [I * R1, I * R2, I / (1 / R1 + 1 / R3), I * Req], 'V'), w: 'One node equation, all three branches to ground.', line: `$v\\left(\\tfrac1{${R1}} + \\tfrac1{${R3}} + \\tfrac1{${R2}}\\right) = ${I} \\Rightarrow v = ${f3(v)}$ V`, state: 'dc' },
+    { part: 'a', q: '$i_L(0^-)$, $i_{R1}$ and $i_{R3}$:', o: [`${f3(iL)} A, ${f3(i1)} A, ${f3(i3)} A`, `${f3(i1)} A, ${f3(iL)} A, ${f3(i3)} A`, `${f3(I)} A, 0, 0`, `${f3(I / 3)} A each`], w: `Each is $v$ over its resistor. Check: they add to ${I} A.`, line: `$i_L(0^-) = ${m3(v)}/${R2} = ${f3(iL)}$ A, $i_{R1} = ${f3(i1)}$ A, $i_{R3} = ${f3(i3)}$ A`, state: 'dc' },
+    { part: 'b', q: 'For $t > 0$ the inductor sees…', o: [`$R_2 + R_3 = ${f3(Req)}\\,\\Omega$`, `$R_1 + R_2 + R_3 = ${f3(R1 + Req)}\\,\\Omega$`, `$R_2 + R_1 \\parallel R_3 = ${f3(R2 + par(R1, R3))}\\,\\Omega$`], w: 'The open switch cuts off the source and $R_1$. The loop is L, $R_2$, $R_3$ in series.', line: `$R = R_2 + R_3 = ${f3(Req)}\\,\\Omega$ ($R_1$ is cut off)`, state: 'off' },
+    { part: 'b', q: '$\\tau$ =', o: nopts(tau, [L / (R1 + Req), L / (R2 + par(R1, R3)), L * Req], 'ms'), w: '$L/R$.', line: `$\\tau = ${L}\\text{ mH}/${f3(Req)}\\,\\Omega = ${f3(tau)}$ ms, $1/\\tau = ${ks}\\text{ s}^{-1}$`, state: 'off' },
+    { part: 'c', q: '$i_L(0^+)$ and $i_L(\\infty)$:', o: [`${f3(iL)} A and 0`, `0 and ${f3(iL)} A`, `${f3(iL)} A and ${f3(iL)} A`], w: 'Continuity at $0^+$; no source in its loop afterwards, so it dies away.', state: 'given', after: 'zero' },
+    { part: 'c', q: 'So $i_L(t)$ =', o: [`$${f3(iL)}${e}$ A`, `$${f3(iL)}(1 - ${e})$ A`, `$${f3(iL)}e^{-${f3(tau)}t}$ A`], w: 'Natural response: $i_L(0^+)e^{-t/\\tau}$. With t in seconds the rate is $1/\\tau$.', line: `$i_L(t) = ${f3(iL)}${e}$ A, $t \\ge 0$`, state: 'zero' },
+    { part: 'd', q: '$v_{sw}(0^-)$ =', o: ['0: the switch is closed', `${f3(v)} V`, `${f3(va)} V`], w: 'A closed switch is a wire: no voltage across it.', line: '$v_{sw}(0^-) = 0$', state: 'given' },
+    { part: 'd', q: 'For $t > 0$, $v_a$ =', o: nopts(va, [v, 0, I * (R1 + Req)], 'V'), w: `The source now drives $R_1$ alone: ${I} × ${R1}.`, line: `$v_a = ${I}(${R1}) = ${f3(va)}$ V`, state: 'zero' },
+    { part: 'd', q: 'and $v_b$ =', o: [`$-${R3}\\,i_L = ${m3(vb)}${e}$ V`, `$+${R3}\\,i_L = ${m3(-vb)}${e}$ V`, `$-${R2}\\,i_L = ${m3(-R2 * iL)}${e}$ V`], w: '$i_L$ goes down through L and comes back up through $R_3$, so b sits below ground.', line: `$v_b = -${R3}\\,i_L = ${m3(vb)}${e}$ V`, state: 'zero' },
+    { part: 'd', q: 'So $v_{sw} = v_a - v_b$ starts at… and settles to…', o: [`${f3(va - vb)} V, settling to ${f3(va)} V`, `${f3(va)} V, settling to 0`, `0, rising to ${f3(va)} V`, `${f3(va + vb)} V, settling to ${f3(va)} V`], w: 'At $0^+$ the two add; then $v_b$ dies away. The largest value is at $0^+$.', line: `$v_{sw} = ${f3(va)} + ${f3(-vb)}${e}$ V: ${f3(va - vb)} V at $0^+$, ${f3(va)} V final`, state: 'zero' },
+    { part: 'e', q: 'Energy in L at $t = 0$:', o: nopts(w0, [2 * w0, w0 / 2, (L / 1000) * iL], 'J'), w: '$\\tfrac12Li^2$.', line: `$w(0) = \\tfrac12(${L / 1000})(${m3(iL)})^2 = ${f3(w0)}$ J`, state: 'energy' },
+    { part: 'e', q: 'How do $R_2$ and $R_3$ share it?', o: [`${f3(W2)} J and ${f3(W3)} J`, `${f3(W3)} J and ${f3(W2)} J`, `${f3(w0 / 2)} J each`], w: `Same current in both (series), so in the ratio of R: ${R2} : ${R3}.`, line: `<b>$W_{R2} = ${f3(W2)}$ J, $W_{R3} = ${f3(W3)}$ J, total ${f3(W2 + W3)} J = $w(0)$</b>`, state: 'energy' },
+  ];
+  return { marks: 13, fig: (st) => p2fig(st, F), steps,
+    states: { given: 'As drawn', dc: 't < 0 · dc: L is a wire', off: 't > 0 · look in from L', zero: 't = 0⁺ · L holds its current', energy: 'Where the energy goes' },
+    text: `The switch between nodes $a$ and $b$ has been closed for a long time and opens at $t = 0$. $v_{sw}$ is the voltage across the switch, $+$ on the $a$ side. ${I} A, $R_1 = ${R1}\\,\\Omega$, $R_2 = ${R2}\\,\\Omega$, $R_3 = ${R3}\\,\\Omega$, $L = ${L}$ mH.`,
+    parts: [['a', 3, 'Find $i_L(0^-)$ and the currents in $R_1$ and $R_3$ at $t = 0^-$.'], ['b', 2, 'Find the time constant for $t > 0$.'], ['c', 2, 'Find $i_L(t)$ for $t \\ge 0$.'], ['d', 3, 'Find $v_{sw}(0^-)$, $v_{sw}(0^+)$ and $v_{sw}(t)$. When is it largest, and what does it settle to?'], ['e', 3, 'Energy dissipated in $R_2$ and in $R_3$ for $t > 0$. Check the total.']],
+    trap: "$R_1$ is not in $\\tau$: once the switch opens, the inductor's loop no longer reaches it, yet the source still sets $v_a$ on the other side of the switch. That is why $v_{sw}$ is largest at $0^+$." };
+}
+LAB.exams = [{ id: 'p2', src: 'P2', title: 'An inductor and an opening switch', make: p2 }];

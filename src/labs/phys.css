@@ -29,3 +29,24 @@
 .ctl input{flex:1;accent-color:var(--acc);height:44px}
 .cap{margin:2px 0 8px;font:700 15px/1.35 Inter,system-ui,sans-serif;text-align:center;min-height:21px;color:var(--ink)}
 .cap:empty{visibility:hidden}
+/* exam problems (13 Dec 2026): the paper stays on screen, the figure changes state, the sheet fills part by part */
+.exh{font:900 15px Inter,sans-serif;margin:34px 0 0;padding-bottom:10px;letter-spacing:-.01em}
+.prow .pn.ex{font-size:14px;width:auto;min-width:34px;color:var(--acc);letter-spacing:0}
+.xfig{position:relative;border-bottom:1px solid var(--line);padding-top:26px;margin-bottom:10px}
+.xfig svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.xfig svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.xfig .chip{position:absolute;top:0;left:0;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px}
+@media(prefers-reduced-motion:no-preference){.xfig .chip{animation:chipin .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes chipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.paper{border:1px solid var(--line);margin:0 0 12px;font:500 15px/1.45 Inter,system-ui,sans-serif}
+.paper summary{cursor:pointer;font:800 14px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;box-sizing:border-box;list-style-position:inside}
+.paper .ptext{padding:0 12px 6px}
+.paper .parts{list-style:none;margin:0;padding:0 12px 10px}
+.paper .parts li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;color:var(--mut)}
+.paper .parts li b{color:var(--ink);flex:none}
+.paper .parts li.cur{color:var(--ink);font-weight:700}.paper .parts li.cur b{color:var(--acc)}
+.paper .parts .mk{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.paper .parts li.dn .mk{color:var(--acc)}
+.sheet h4{margin:8px 0 2px;font:900 13px Inter,sans-serif;color:var(--acc)}
+.trap{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;font:600 15px/1.45 Inter,system-ui,sans-serif}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}

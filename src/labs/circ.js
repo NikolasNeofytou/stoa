@@ -89,3 +89,12 @@ const uopts = (right, wrongs, u, n = 4) => nopts(right, wrongs, u, n);
 const par = (a, b) => (a * b) / (a + b);
 /* glass dashed marker on a plot: vertical at scene time s */
 const vmark = (x, y, h, lab) => line(x, y, x, y + h, { c: '#9A9A9A', dash: '3 3' }) + (lab ? txt(x, y + h + 13, lab, { size: 11, c: '#777', it: true }) : '');
+/* a current source, vertical from y1 (top) to y2: a circle with an arrow, up unless down = true */
+function isrc(x, y1, y2, lab = '', { down = false, dead = false, hot = false, side = -1 } = {}) {
+  const m = (y1 + y2) / 2, r = 13, c = dead ? '#BDBDBD' : hot ? CO : ink;
+  let s = line(x, y1, x, m - r, { c, w: 1.6 }) + line(x, m + r, x, y2, { c, w: 1.6 });
+  s += `<circle cx="${N1(x)}" cy="${N1(m)}" r="${r}" fill="#fff" stroke="${c}" stroke-width="${hot ? 2.2 : 1.6}"/>`;
+  s += down ? arr(x, m - 8, x, m + 8, { c, w: 1.8 }) : arr(x, m + 8, x, m - 8, { c, w: 1.8 });
+  if (lab) s += txt(x + side * (r + 6), m + 4.5, lab, { a: side < 0 ? 'end' : 'start', size: 12, c: dead ? '#AAA' : hot ? CO : ink });
+  return s;
+}

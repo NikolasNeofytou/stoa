@@ -128,7 +128,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
 /* [number, title, small, key, lab page in labs/ (or a link), glyph, [[plate button, plate id]]] */
 const T=[
  ['1','Hodos','the whole course, step by step','hodos','hodos/','hodos',[]],
- ['2','RL circuits','τ = L/R, rising, decaying, switching','rl','rl-lab','rl',[['Rises','rise'],['Switch opens','decay'],['What τ does','tau'],['Two switchings','twice']]]];
+ ['2','RL circuits','τ = L/R, rising, decaying, switching','rl','rl-lab','rl',[['Rises','rise'],['Switch opens','decay'],['What τ does','tau'],['Two switchings','twice'],['Exam P2','x-p2']]]];
 const STORE={rl:'e100rl'};
 const ring=i=>{const t=T[i];if(!STORE[t[3]])return '<span class="ring"></span>';let d={};try{d=JSON.parse(localStorage.getItem(STORE[t[3]])||'{}')}catch(e){}
  const ids=t[6].flatMap(p=>[p[1]+'-p',p[1]+'-t']),n=ids.filter(x=>d[x]).length,f=n/ids.length,C=113.1;
