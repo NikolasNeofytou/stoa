@@ -3,6 +3,7 @@
 COMP-113 labs also get cs.js (code, stack, struct, grid helpers) and cs.css.
 PHYS-150 labs get phys.js (scene pieces) and phys.css, and run on phys-engine.js (plates with Watch / Predict / Your turn).
 ECE-100 labs run on the same engine and pieces, plus circ.js (circuit parts, current as moving beads).
+MATH-195 labs run on the same engine and pieces, plus calc.js (graph panels: curves, holes, asymptotes, beads).
 Then run tools/stoa_shell.py so they get the Stoa bar."""
 import pathlib, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent
@@ -23,6 +24,9 @@ LABS = {  # source -> (course folder, output, title, search text)
     'energy.js': ('phys-150', 'energy-lab.html', 'Energy conservation · PHYS-150', 'A PHYS-150 lab on potential energy and conservation: energy bars on a track, friction as W other, and a spring launcher.'),
     'rl.js': ('ece-100', 'rl-lab.html', 'RL circuits · ECE-100', 'An ECE-100 lab on first-order RL circuits: the current rising through an inductor, a switch opening and the inductor voltage jumping, what the time constant L/R does, and two switchings in turn.'),
     'exam101.js': ('math-101', 'exam-lab.html', 'Exam problems · MATH-101', 'MATH-101 practice-paper questions answered by doing: fill the truth table, order the induction proof, run Euclid, give verdicts with witnesses for Kn and degrees, run Dijkstra and Kruskal on the figure.'),
+    'limits.js': ('math-195', 'limits-lab.html', 'Limits · MATH-195', 'A MATH-195 lab on limits: a bead sliding into a 0/0 hole from both sides, one-sided infinite limits, limits at infinity, the square root of x squared, and sin x over x, with every answer typed.'),
+    'continuity.js': ('math-195', 'continuity-lab.html', 'Continuity · MATH-195', 'A MATH-195 lab on continuity: piecewise functions that meet or jump, finding k so the pieces join, and every point where a fraction breaks.'),
+    'derivative.js': ('math-195', 'derivative-lab.html', 'The derivative · MATH-195', 'A MATH-195 lab on the derivative: the secant turning into the tangent, the power rule, the slope traced as a graph, and the product and quotient rules, with derivatives typed and checked.'),
     'momentum.js': ('phys-150', 'momentum-lab.html', 'Momentum · PHYS-150', 'A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.'),
 }
 PH_ENGINE = {'exam101.js'}  # MATH-101 exam problems run on the plate engine (exam plates, gaps, doing answers)
@@ -32,13 +36,14 @@ common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').r
 cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
 ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
 circ_js = (here / 'circ.js').read_text()
+calc_js = (here / 'calc.js').read_text()  # MATH-195 graph panels
 due_js = (here / 'due.js').read_text()  # Due today queue, in every lab
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
-    cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100') or src in PH_ENGINE
+    cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100', 'math-195') or src in PH_ENGINE
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
-    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') if ph else ''
+    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + calc_js if course == 'math-195' else '') if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
             .replace('{{SRC}}', src).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', (here / src).read_text())
             .replace('{{ENGINE}}', ph_engine if ph else engine))
