@@ -1,9 +1,9 @@
 /* VOICE: calm, plain, one decision at a time for a student revising before an exam
    IDEA: the exam answer sheet, each tap writes the next line
    PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
-   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #E63B2E, grey hairlines; Inter 500/700/800/900, square corners
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
    LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
-:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#E63B2E;--ok:#111;--bad:#E63B2E;--line:#E3E3E3;--use:#F2F2F2;--cur:#FFE3DF;--chap:#E63B2E}
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button{font-family:Inter,system-ui,sans-serif}

@@ -34,8 +34,8 @@ CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wr
 padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
 font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{color:#E63B2E}#stoa-bar a:focus-visible{outline:3px solid #E63B2E;outline-offset:2px}
-#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#E63B2E}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
 html.stoa-framed #stoa-bar{display:none}"""
 
