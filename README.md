@@ -1,6 +1,6 @@
-# Stoa
+# Varro
 
-UNIC study tools in one site: https://nikolasneofytou.github.io/stoa/
+UNIC study tools in one site: https://nikolasneofytou.github.io/varro/
 
 - `math-101/`: Discrete maths. Tap-through drills plus Diakrita's step-by-step animations (`diakrita.html` is the build of the private `diakrita` repo).
 - `ece-100/`: Electric Circuits I. A hub (`index.html`) with Hodos (`hodos/`, circuits step by step, the build of the private `hodos` repo) and generated labs in `labs/`: RL circuits (first-order RL transients, on the PHYS-150 engine with `circ.js` circuit parts).
@@ -12,7 +12,14 @@ Plain static files, no build step. House rules: light theme only, as little text
 
 ## Tools
 
-- `python3 tools/stoa_shell.py`: adds the shared Stoa bar (Stoa › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
+- `python3 tools/stoa_shell.py`: adds the shared Varro bar (Varro › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
 - `node tools/check.mjs`: every page on a phone, no script errors, no sideways scroll, no broken local links. Runs on every push (`.github/workflows/check.yml`).
 - `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`). Then it reapplies the shell.
-- `python3 tools/comp113_pointers.py SRC`: rebuilds `comp-113/labs/pointers-lab.html` from the Pointer Plate (`university` repo, `.../comp-113-programming-principles-2/personal_files/midterm/pointer-plate-b-alt.html`): Agora styles, a full page for the Stoa bar, personal wording made general. It stops if a sentence it rewords has moved. `node src/labs/test.cjs` taps through every activity of every generated lab (and draws every PHYS-150 scene at 40 moments, looking for NaN) (set `KATEX_DIR` to a local KaTeX `dist/` if cdnjs is blocked).
+- `python3 tools/comp113_pointers.py SRC`: rebuilds `comp-113/labs/pointers-lab.html` from the Pointer Plate (`university` repo, `.../comp-113-programming-principles-2/personal_files/midterm/pointer-plate-b-alt.html`): Agora styles, a full page for the Varro bar, personal wording made general. It stops if a sentence it rewords has moved. `node src/labs/test.cjs` taps through every activity of every generated lab (and draws every PHYS-150 scene at 40 moments, looking for NaN) (set `KATEX_DIR` to a local KaTeX `dist/` if cdnjs is blocked).
+
+## The name
+
+The site was called Stoa until December 2026. Its tools keep their `stoa_` names and the `stoa:` markers and storage keys, so
+students' saved progress carries over. The mark and the course cameos (`assets/varro/`) are AI-generated (GPT Image, via
+Higgsfield) from Nikolas's own briefs and picks; the study and its job ids are in the `apelles` repo,
+`studies/2026-12-13-varro-mark/`. The home frieze is drawn live from that picture in maths characters.

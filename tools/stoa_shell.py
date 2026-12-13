@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stoa's shared shell: the breadcrumb bar and the head tags every page gets.
+"""Varro's shared shell (the tool keeps its stoa_ name and markers): the breadcrumb bar and the head tags every page gets.
 
 Run after copying in a fresh build (Diakrita, Hodos, a lab):  python3 tools/stoa_shell.py
 Idempotent: everything it adds sits between <!--stoa:...--> markers and is replaced on each run.
@@ -8,7 +8,7 @@ The bar hides itself when the page is shown inside the MATH-101 hub's frame (the
 import pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://nikolasneofytou.github.io/stoa/"
+SITE = "https://nikolasneofytou.github.io/varro/"
 
 # path -> (trail of (name, href relative to the page), page title, description)
 PAGES = {
@@ -51,6 +51,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
 #stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
 html.stoa-framed #stoa-bar{display:none}"""
 
 # Agora theme for the six hand-made labs (13 Dec 2026): the generated labs' style.css, in the chapter's colours
@@ -80,9 +81,9 @@ def apply(rel, trail, title, desc):
         s = strip(s, n)
     depth = rel.count("/")
     home = "../" * depth or "./"
-    crumbs = [f'<a href="{home}"><b>Stoa</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
+    crumbs = [f'<a href="{home}"><img src="{home}assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
     crumbs.append(f'<i>›</i><span aria-current="page">{html.escape(title)}</span>')
-    bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
+    bar = block("bar", f'<nav id="stoa-bar" aria-label="Varro">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
             f'<link rel="icon" href="{home}favicon.svg">', FONT]
@@ -91,7 +92,7 @@ def apply(rel, trail, title, desc):
     if desc and 'name="description"' not in s:
         head.append(f'<meta name="description" content="{html.escape(desc)}">')
     if desc:
-        head.append(f'<meta property="og:title" content="{html.escape(title)} · Stoa">')
+        head.append(f'<meta property="og:title" content="{html.escape(title)} · Varro">')
         head.append(f'<meta property="og:description" content="{html.escape(desc)}">')
         head.append(f'<meta property="og:url" content="{SITE}{rel.replace("index.html", "")}">')
     headblk = block("head", "".join(head)) + "\n"
