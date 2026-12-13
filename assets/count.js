@@ -13,7 +13,7 @@
    so the lab engines need no changes. It does nothing until SITE is set, on localhost and file:, for automated
    browsers, or on a device that has opted out: open any Varro page with #no-count (and #count to undo). */
 (() => {
-  const SITE = ''; // the GoatCounter code, e.g. 'varro' for https://varro.goatcounter.com
+  const SITE = 'varro'; // the GoatCounter code: https://varro.goatcounter.com
   const OPT = 'skipgc'; // GoatCounter's own opt-out key
   try {
     if (location.hash === '#no-count') { localStorage.setItem(OPT, 't'); history.replaceState(null, '', location.pathname + location.search); }
