@@ -135,10 +135,15 @@ svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 @keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+
 :root{}
 .sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}*{border-radius:0!important}.menu button{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}.opts button,.tog button{box-shadow:none!important}</style><!--/stoa:theme-->
 </head><body>
-<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Logic</span></nav><!--/stoa:bar-->
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Logic</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
 <div class="wrap" id="app"></div>
 <script>
 {

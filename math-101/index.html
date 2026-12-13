@@ -36,13 +36,13 @@ svg text{font-family:Inter,sans-serif;font-weight:800;paint-order:stroke;stroke:
 .hg .ln.t{stroke:var(--ink);stroke-width:3.5}
 .hg .ln.u{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 4}
 .hg .wt{font-size:12px;fill:var(--mut);font-weight:600}
-.hg .dot{fill:var(--ink)}.hg .dot.p{fill:var(--red)}
+.hg .dot{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.45;stroke-width:1;r:8px;filter:url(#gsh)}.hg .dot.p{fill:url(#gbeadOn);stroke:none}
 .hg .lab{font-size:18px;font-weight:900;fill:var(--ink)}
-.hg .bx rect{fill:var(--ink);stroke:none}.hg .bx text{font-size:12px;font-weight:800;fill:#fff;stroke:none}
+.hg .bx rect{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;rx:8px;filter:url(#gsh)}.hg .bx text{font-size:12px;font-weight:800;fill:var(--ink);stroke:none}
 .hg .tmp{font-size:12px;fill:var(--red)}
 .hg .now{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center}
-.hg .route{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:square;stroke-linejoin:miter;opacity:.9}
-.hg .run{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.hg .route{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.28;filter:url(#gsoft)}
+.hg .run{fill:url(#gbeadOn);stroke:#fff;stroke-width:2;filter:url(#gsh)}
 h2{font:900 15px Inter,sans-serif;margin:40px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
 .qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px}
 .q{display:grid;grid-template-columns:52px 56px minmax(0,1fr) 34px;gap:4px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -99,6 +99,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 @keyframes ink{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>
 <div class="wrap">
 <header class="mast"><b><a href="../" class="home">Stoa</a> <span class="sep">›</span> MATH-101</b><span>Final · ch 1–9</span></header>
 <section class="hero">
@@ -229,4 +230,5 @@ function tick(){
 }
 tick();
 }
-</script></body></html>
+</script><script src="../assets/ascii-bg.js" defer></script>
+</body></html>

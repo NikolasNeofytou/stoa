@@ -37,23 +37,23 @@ svg .r{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:square}
 svg .d{fill:var(--ink)}
 @media(max-width:520px){a.c{grid-template-columns:minmax(0,1fr) 84px 20px;gap:10px}a.c svg{width:84px;height:42px}}
 @media(prefers-reduced-motion:no-preference){svg .r{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s .3s cubic-bezier(.6,0,.2,1) forwards}
- html.launch svg .r{animation-delay:1.7s}}
+ html.launch svg .r{animation-delay:2s}}
 @keyframes dr{to{stroke-dashoffset:0}}
-/* launch: the name rises out of a mask, the red full stop lands, a red rule sweeps the page open. ~1.5 s, tap to skip */
+/* launch: the name rises out of a mask, the cobalt full stop lands, a pane of frosted glass slides across. ~1.5 s, tap to skip */
 #launch{display:none}
-html.launch #launch{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);cursor:pointer;animation:lgo .01s 1.55s forwards}
+html.launch #launch{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);cursor:pointer;animation:lgo .01s 1.95s forwards}
 html.launch body{overflow:hidden}
 #launch .m{overflow:hidden;padding:0 .04em}
 #launch b{display:block;font:900 min(28vw,180px)/.9 Inter,sans-serif;letter-spacing:-.065em;transform:translateY(105%);animation:lup .6s .05s cubic-bezier(.2,.8,.2,1) forwards}
 #launch b i{color:var(--red);font-style:normal;display:inline-block;transform:translateY(-120%);opacity:0;animation:ldot .35s .6s cubic-bezier(.3,1.6,.5,1) forwards}
-#launch:after{content:"";position:fixed;left:0;top:0;bottom:0;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;animation:lsweep .55s 1s cubic-bezier(.7,0,.3,1) forwards}
+#launch:after{content:"";position:fixed;top:0;bottom:0;left:0;width:70vw;background:linear-gradient(100deg,rgba(255,255,255,.15),rgba(220,230,252,.45) 40%,rgba(255,255,255,.2));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-left:1px solid rgba(255,255,255,.9);border-right:1px solid rgba(31,79,224,.25);box-shadow:0 0 60px rgba(31,79,224,.18);transform:translateX(-110%);animation:lsweep 1.1s .8s cubic-bezier(.6,0,.3,1) forwards}
 @keyframes lup{to{transform:none}}
 @keyframes ldot{to{transform:none;opacity:1}}
-@keyframes lsweep{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}50.1%{transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+@keyframes lsweep{to{transform:translateX(160vw)}}
 @keyframes lgo{to{visibility:hidden}}
 </style></head><body>
 <div id="launch" aria-hidden="true"><div class="m"><b>Stoa<i>.</i></b></div></div>
-<script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,1800)}}</script>
+<script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2100)}}</script>
 <div class="wrap">
 <header class="top"><span class="logo">Stoa<i>.</i></span><span>UNIC study tools</span></header>
 <h1>Learn it<br>by doing it<span class="dot">.</span></h1>
@@ -71,4 +71,5 @@ html.launch body{overflow:hidden}
  <div class="soon">More courses soon</div>
 </div>
 <p class="foot">Student-made. Check against the lecture notes.</p>
-</div></body></html>
+</div><script src="assets/ascii-bg.js" defer></script>
+</body></html>

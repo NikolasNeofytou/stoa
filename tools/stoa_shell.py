@@ -51,6 +51,8 @@ OLD_LABS = {
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">'
 
 
+GLASS_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>'
+
 def block(name, body):
     return f"<!--stoa:{name}-->{body}<!--/stoa:{name}-->"
 
@@ -66,7 +68,7 @@ def apply(rel, trail, title, desc):
     home = "../" * depth or "./"
     crumbs = [f'<a href="{home}"><b>Stoa</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
     crumbs.append(f'<i>›</i><span aria-current="page">{html.escape(title)}</span>')
-    bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>') + "\n"
+    bar = block("bar", f'<nav id="stoa-bar" aria-label="Stoa">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
             f'<link rel="icon" href="{home}favicon.svg">', FONT]
