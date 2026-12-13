@@ -88,6 +88,9 @@ svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
 svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
 svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
 svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+/* Due today (13 Dec 2026): the end-of-activity link to the next item in the site's review queue */
+a.next{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;text-align:center;padding:8px 14px}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
 
 /* COMP-113 additions (13 Dec 2026): code in the system monospace, the call stack and memory boxes as glass panes,
    grids and char rows with glass cells. Same tokens as style.css: ink, cobalt, crimson for wrong, hairlines. */
@@ -221,6 +224,41 @@ function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
   for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
   return s + '</svg>';
 }
+
+/* Due today: one review queue across every lab on the site (spacing + interleaving).
+   Each finished activity is stored in localStorage 'stoa:due' under its page path + '#' + activity id, with a box:
+   a clean run moves it up a box (back in 1, 3, 7, 16, 35 days), a run with slips puts it back to box 0 (tomorrow).
+   An open gap is due now; a closed gap comes back when its check is due. The home page and course hubs list what
+   is due (assets/due.js); opening an item with ?due=1 shows "Next due" at the end, so the queue runs lab to lab. */
+const DUE = (() => {
+  const K = 'stoa:due', DAY = 864e5, BOX = [1, 3, 7, 16, 35];
+  const load = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
+  const put = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} };
+  const here = () => location.pathname;
+  const lab = () => (document.title || '').replace(/\s*·.*$/, '');
+  const course = () => (here().match(/\/([a-z]+-\d+)\//) || [])[1] || '';
+  const set = (act, fn) => { const d = load(), k = here() + '#' + act; const r = d[k] || { box: -1 }; fn(r); r.t = r.t || act; r.lab = lab(); r.c = course(); d[k] = r; put(d); };
+  return {
+    /* an activity finished: clean = no slips (or 90% of the marks) */
+    done(act, title, clean) { set(act, (r) => { r.t = title; r.box = clean ? Math.min(BOX.length - 1, r.box + 1) : 0; r.due = Date.now() + BOX[r.box] * DAY; r.last = Date.now(); }); },
+    /* a gap opened (due now) or was closed (due at its check, or never again) */
+    gap(act, title, due) { set(act, (r) => { r.t = title; r.gap = 1; r.box = 0; if (due === null) r.off = 1; else { delete r.off; r.due = due; } }); },
+    list(prefix = '') { const d = load(), now = Date.now(); return Object.entries(d).filter(([k, r]) => !r.off && r.due <= now && k.includes(prefix)).map(([k, r]) => ({ k, ...r })); },
+    /* the next due item after this one, preferring another lab (interleaving) */
+    next() {
+      const me = here() + location.hash, all = DUE.list().filter((r) => r.k !== me).sort((a, b) => (b.gap || 0) - (a.gap || 0) || a.due - b.due);
+      const other = all.find((r) => !r.k.startsWith(here() + '#'));
+      return other || all[0] || null;
+    },
+    /* the end-of-activity button: only when the learner came in from the queue */
+    btn() {
+      if (!/[?&]due=1/.test(location.search)) return '';
+      const n = DUE.next();
+      return n ? `<a class="next" href="${n.k.replace('#', '?due=1#')}">Next due · ${n.t.replace(/\$[^$]*\$/g, '').slice(0, 40)} ›</a>` : '<p class="hint">Nothing else is due. Well done.</p>';
+    },
+  };
+})();
+window.STOA_DUE = DUE;
 
 /* COMP-113 helpers: code listings, the call stack, memory boxes, grids and char rows, all as glass.
    Everything here returns HTML. Code is escaped (C++ is full of < and &). No $ anywhere: the engine reads $ as maths. */
@@ -403,8 +441,8 @@ function run(id, P) {
   const show = () => {
     if (i === N) {
       const sc = Math.max(0, N - slips);
-      done[id] = sc + '/' + N; save();
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      done[id] = sc + '/' + N; save(); DUE.done(id, (LAB.acts.find((x) => x[0] === id) || [, id])[1], slips === 0);
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       document.getElementById('back').onclick = menu;
       document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
       document.getElementById('nx').focus();

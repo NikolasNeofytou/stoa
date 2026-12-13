@@ -29,8 +29,8 @@ function run(id, P) {
   const show = () => {
     if (i === N) {
       const sc = Math.max(0, N - slips);
-      done[id] = sc + '/' + N; save();
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      done[id] = sc + '/' + N; save(); DUE.done(id, (LAB.acts.find((x) => x[0] === id) || [, id])[1], slips === 0);
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       document.getElementById('back').onclick = menu;
       document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
       document.getElementById('nx').focus();

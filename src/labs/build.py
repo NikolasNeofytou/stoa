@@ -30,6 +30,7 @@ common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').r
 cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
 ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
 circ_js = (here / 'circ.js').read_text()
+due_js = (here / 'due.js').read_text()  # Due today queue, in every lab
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
@@ -37,7 +38,7 @@ for src, (course, out, title, search) in LABS.items():
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
     extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
-            .replace('{{SRC}}', src).replace('{{COMMON}}', common + extra_js).replace('{{LAB}}', (here / src).read_text())
+            .replace('{{SRC}}', src).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', (here / src).read_text())
             .replace('{{ENGINE}}', ph_engine if ph else engine))
     dest = root / course / 'labs'
     dest.mkdir(parents=True, exist_ok=True)

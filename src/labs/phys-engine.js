@@ -11,7 +11,12 @@
         steps:[{part, q, o:[right, ...wrong], w, line?, state?, after?}]}
    The problem stays on screen, the figure redraws into each step's state (after: the state once answered),
    right taps write the answer sheet part by part, and each miss costs a mark of that part. make(false) gives the
-   paper's own numbers, make(true) new ones. */
+   paper's own numbers, make(true) new ones.
+   Each exam also opens two other ways (13 Dec 2026, from the research on what works):
+   Spot the slip (s-<id>): the full worked answer with one line carrying a known slip; tap it, then type the right value.
+   First moves (m-<id>): only the problem; for each part tap the first move on the method sheet.
+   The method sheet is LAB.sheet = [[id, TeX]]; a step names its method in `use`, and a step with `why: true` asks,
+   once answered, which line of the sheet gives it (Say why). Finished work goes into the site's Due today queue. */
 {
 const app = document.getElementById('app');
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,7 +29,8 @@ const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); 
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 LAB.exams = LAB.exams || [];
 LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
-  .concat(LAB.exams.map((e) => ['x-' + e.id, e.title + ' · Exam', () => e.make(true)]));
+  .concat(LAB.exams.flatMap((e) => [['x-' + e.id, e.title + ' · Exam', () => e.make(true)], ['s-' + e.id, e.title + ' · Spot the slip', () => e.make(true)], ['m-' + e.id, e.title + ' · First moves', () => e.make(true)]]));
+LAB.sheet = LAB.sheet || [];
 /* ---- gaps: every wrong answer names the misunderstanding it shows (step.gap, or step.g[index of the wrong option]).
    LAB.gaps = {id: {name, see?: {plate, from, to}, why, alt, drill: () => {q, o, w, fig?}}}. A gap stays open until two
    first-try right answers in a row in its fix loop; then it comes back about a day later for one check. ---- */
@@ -33,7 +39,7 @@ const GK = LAB.key + ':gaps';
 let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
 const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
 const gapOf = (st, j) => { const g = (st.g && st.g[j]) || st.gap; return g && LAB.gaps[g] ? g : null; };
-function note(g) { if (!g || !LAB.gaps[g]) return null; const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave(); return g; }
+function note(g) { if (!g || !LAB.gaps[g]) return null; const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave(); DUE.gap('g-' + g, LAB.gaps[g].name, Date.now()); return g; }
 const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${LAB.gaps[g].name}</span><button type="button" data-g="${g}">Fix it ›</button></div>`).join('')}</div>` : '');
 const wireBroke = () => app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start('g-' + b.dataset.g)));
 const due = (r) => r.state === 'closed' && r.due && Date.now() >= r.due;
@@ -90,7 +96,7 @@ function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onE
 function menu() {
   stopAll();
   app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
-  if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb"><button type="button" data-k="x-${e.id}">${X.marks} marks${done['x-' + e.id] ? `<b> ✓ ${done['x-' + e.id]}</b>` : ''}</button></div></div>`; }).join('')}</div>`;
+  if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb">${[['x', X.marks + ' marks'], ['s', 'Spot the slip'], ['m', 'First moves']].filter(([m]) => m === 'x' || (m === 's' ? slipOf(X) : LAB.sheet.length && X.steps.some((s) => s.use))).map(([m, t]) => `<button type="button" data-k="${m}-${e.id}">${t}${done[m + '-' + e.id] ? `<b> ✓ ${done[m + '-' + e.id]}</b>` : ''}</button>`).join('')}</div></div>`; }).join('')}</div>`;
   app.querySelectorAll('.pmenu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
   history.replaceState(null, '', location.pathname + location.search);
 }
@@ -98,7 +104,8 @@ const head = (p, s, extra = '') => `<div class="top"><button id="back" type="but
 const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
 function start(k, fresh = false) {
   if (k.startsWith('g-')) { const g = k.slice(2); if (!LAB.gaps[g]) return menu(); history.replaceState(null, '', '#' + k); return fix(g); }
-  if (k.startsWith('x-')) { const e = LAB.exams.find((x) => 'x-' + x.id === k); if (!e) return menu(); history.replaceState(null, '', '#' + k); return exam(e, e.make(fresh)); }
+  const xm = k.match(/^([xsm])-(.+)$/);
+  if (xm) { const e = LAB.exams.find((x) => x.id === xm[2]); if (!e) return menu(); history.replaceState(null, '', '#' + k); const X = e.make(fresh || xm[1] !== 'x'); return xm[1] === 'x' ? exam(e, X) : xm[1] === 's' ? spot(e, X) : moves(e, X); }
   const m = k.match(/^(.*?)(-p|-t)?$/); const p = LAB.plates.find((x) => x.id === m[1]);
   if (!p) return menu();
   const s = m[2] || '';
@@ -127,8 +134,8 @@ function run(p, s, P) {
   const show = () => {
     if (i === N) {
       const sc = Math.max(0, N - slips);
-      done[id] = sc + '/' + N; save();
-      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${broke(hit)}<button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      done[id] = sc + '/' + N; save(); if (s === '-t') DUE.done(id, p.title + ' · Your turn', slips === 0);
+      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${broke(hit)}${s === '-t' ? DUE.btn() : ''}<button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       wire();
       const last = P.steps[N - 1]; figure(N, last && last.to !== undefined ? { ...last, at: last.to } : last);
       document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu()); wireBroke();
@@ -140,7 +147,7 @@ function run(p, s, P) {
     wire();
     const pl = figure(i, st);
     if (st.tap) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
-    ansBind(st, (g) => { const gp = !slipped && note(g); if (gp) hit.add(gp); if (!slipped) { slips++; slipped = true; } }, () => {
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { slips++; slipped = true; } }, () => {
       if (st.line) lines.push(st.line);
       const nxt = () => { i++; show(); };
       if (window.LAB_FAST) return setTimeout(nxt, 40);
@@ -185,7 +192,10 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
   s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
   return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
 }
+const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
 function ansHTML(st) {
+  if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="decimal" enterkeyhint="done" aria-label="Your answer" data-v="${st.num.v}" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.curve) return `<div class="cwrap"></div><p class="hint">Drag the start, the end, and τ (the point 63% of the way).</p><button type="button" class="chkc">Check my curve</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -196,8 +206,38 @@ function ansHTML(st) {
 function ansBind(st, onMiss, onRight) {
   const fb = () => document.getElementById('fb');
   let tries = 0, over = false;
+  if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
   const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
   const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  if (st.slip) {
+    const bs = app.querySelectorAll('.slipl button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (+b.dataset.j === st.slip.bad) {
+        over = true; b.classList.add('found'); bs.forEach((q) => (q.onclick = null));
+        if (!st.slip.fix) { fb().className = 'fb ok'; fb().innerHTML = '✓ Found it. ' + (st.slip.note || ''); window.LAB_SOLVE = null; return onRight(tries === 0); }
+        const F = { num: st.slip.fix, w: st.w, gap: st.gap };
+        fb().outerHTML = `<p class="fb ok found">✓ Found it. ${st.slip.note || ''}</p><div class="q">Now type the right value.</div>` + ansHTML(F);
+        return ansBind(F, onMiss, (clean) => onRight(clean && tries === 0));
+      }
+      b.classList.add('wrong'); b.disabled = true; no(st.gap, 'That line holds. Check each number follows from the lines it uses.');
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.slipl button[data-j="${st.slip.bad}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.slipl button:not([data-j="${st.slip.bad}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.pick) {
+    const bs = app.querySelectorAll('.fsheet:not(.w) button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (b.dataset.s === st.pick.right) { b.classList.add('right'); bs.forEach((q) => (q.disabled = true)); return ok('✓ Right.'); }
+      b.classList.add('wrong'); b.disabled = true; const m = (st.pick.miss || {})[b.dataset.s] || [st.gap, 'Not the first thing to do here.']; no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; const r = app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`); if (r) r.classList.add('right'); bs.forEach((q) => (q.disabled = true)); fb().innerHTML += ' ' + st.w; onRight(false); }
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.fsheet:not(.w) button:not([data-s="${st.pick.right}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
   if (st.num) {
     const f = app.querySelector('form.num'), inp = f.querySelector('input');
     const check = () => {
@@ -266,10 +306,73 @@ function ansBind(st, onMiss, onRight) {
   }));
   window.LAB_SOLVE = null; window.LAB_WRONG = null;
 }
-/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
-function exam(e, X) {
+/* ---- Say why: once a step is right, tap the line of the method sheet that gives it. A miss names the gap but costs
+   no mark (the answer was right); two misses show the line. ---- */
+function sayWhy(st, onMiss, cont) {
+  const card = app.querySelector('.card'); if (!card) return cont();
+  card.insertAdjacentHTML('beforeend', `<div class="whyq"><div class="q">Why? Tap the line on your sheet that gives this.</div>${sheetHTML(null, true)}<div class="fb" id="fbw" role="status" aria-live="polite"></div></div>`);
+  const bs = card.querySelectorAll('.fsheet.w button'), fw = document.getElementById('fbw'); let n = 0, over = false;
+  const end = () => { over = true; window.LAB_SOLVE = null; bs.forEach((q) => (q.disabled = true)); cont(); };
+  bs.forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.s === st.use) { b.classList.add('right'); fw.className = 'fb ok'; fw.innerHTML = '✓ That is the reason.'; return end(); }
+    n++; b.classList.add('wrong'); b.disabled = true; onMiss(st.gap, true); fw.className = 'fb no'; fw.innerHTML = '✗ That line does not give it.';
+    if (n >= 2) { const r = card.querySelector(`.fsheet.w button[data-s="${st.use}"]`); if (r) r.classList.add('right'); fw.innerHTML += ' This one does.'; end(); }
+  }));
+  window.LAB_SOLVE = () => card.querySelector(`.fsheet.w button[data-s="${st.use}"]`).dispatchEvent(new Event('click'));
+  window.LAB_WRONG = () => { const w = card.querySelector(`.fsheet.w button:not([data-s="${st.use}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+  if (!window.LAB_FAST) card.querySelector('.whyq').scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' });
+}
+/* ---- Spot the slip: the exam's own worked answer, with one line carrying a slip the problem already knows about
+   (a typed-answer miss tagged with a gap). The wrong value replaces the right one where that line ends. ---- */
+function slipOf(X) {
+  const out = [], forms = [f3, (v) => f3(v).replace('−', '-')];
+  X.steps.forEach((st, i) => {
+    if (!st.line || !st.num) return;
+    for (const [v, g, note] of st.num.miss || []) {
+      if (!g || !isFinite(v) || close(v, st.num.v)) continue;
+      for (const fm of forms) {
+        const a = fm(st.num.v), b = fm(v); if (a === b) continue;
+        let k = st.line.length, hitAt = -1;
+        while ((k = st.line.lastIndexOf(a, k - 1)) >= 0) { const pre = st.line[k - 1] || ' ', post = st.line[k + a.length] || ' '; if (!/[\d.]/.test(pre) && !/\d/.test(post)) { hitAt = k; break; } if (k === 0) break; }
+        if (hitAt < 0) continue;
+        out.push({ i, line: st.line.slice(0, hitAt) + b + st.line.slice(hitAt + a.length), gap: g, note }); break;
+      }
+    }
+  });
+  return out.length ? out : null;
+}
+function spot(e, X) {
   stopAll();
-  const id = 'x-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
+  const id = 's-' + e.id, C = slipOf(X); if (!C) return menu();
+  const c = C[Math.floor(Math.random() * C.length)], hit = new Set(); let miss = 0;
+  const rows = X.steps.map((st, i) => [st, i]).filter(([st]) => st.line);
+  const bad = rows.findIndex(([, i]) => i === c.i), S = X.steps[c.i];
+  const lines = rows.map(([st, i], j) => `<span class="pl">(${st.part})</span> ${i === c.i ? c.line : st.line}`);
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const step = { q: 'One line of this worked answer has a slip. Tap it.', slip: { lines, bad, fix: { v: S.num.v, u: S.num.u, miss: [] }, note: c.note }, w: S.w, gap: c.gap };
+  app.innerHTML = top(`<span class="ptitle">${e.title} · Spot the slip</span>`) + `<div class="card"><div class="xfig">${X.fig(X.steps[0].state)}</div><details class="paper"><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => `<li><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${P[1]}</span></li>`).join('')}</ol></details><div class="q">${step.q}</div>${ansHTML(step)}</div>`;
+  document.getElementById('back').onclick = menu;
+  ansBind(step, (g) => { miss++; const gp = miss === 1 && note(g); if (gp) hit.add(gp); }, (clean) => {
+    const sc = clean && !miss ? 2 : miss <= 1 ? 1 : 0;
+    done[id] = sc + '/2'; save(); DUE.done(id, e.title + ' · Spot the slip', sc === 2);
+    if (!hit.size && c.gap && LAB.gaps[c.gap]) hit.add(c.gap);
+    const card = app.querySelector('.card');
+    card.insertAdjacentHTML('beforeend', `<div class="score">${sc}/2</div><div class="trap"><b>The slip.</b> ${c.gap && LAB.gaps[c.gap] ? `<span class="gtag">${LAB.gaps[c.gap].name}</span> ` : ''}${c.note}</div>${sc < 2 ? broke(hit) : ''}${DUE.btn()}<button class="next" id="nx" type="button">Another slip</button><button class="next ghost" id="mn" type="button">Back to menu</button>`);
+    document.getElementById('nx').onclick = () => start(id, true); document.getElementById('mn').onclick = menu; wireBroke();
+  });
+}
+/* ---- First moves: only the problem; for each part, tap the method you would start with. Built from the first step
+   of each part that names its method (`use`), and run as a short exam, one mark a part. ---- */
+function moves(e, X) {
+  const lab = (u) => ((LAB.sheet.find((r) => r[0] === u) || [])[1] || u);
+  const steps = X.parts.map((P) => { const st = X.steps.find((s) => s.part === P[0] && s.use); return st && { part: P[0], q: 'Your first move for this part?', pick: { right: st.use }, w: '', gap: st.gap, state: X.steps.find((s) => s.part === P[0]).state, line: 'First: ' + lab(st.use) }; }).filter(Boolean);
+  return exam(e, { ...X, steps, marks: steps.length, parts: X.parts.filter((P) => steps.some((s) => s.part === P[0])).map((P) => [P[0], 1, P[2]]), trap: null }, 'm');
+}
+/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
+function exam(e, X, mode = 'x') {
+  stopAll();
+  const id = mode + '-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
   let i = 0, slipped = false, open = true; const lines = [];
   const pm = (P) => Math.max(0, P[1] - (lost[P[0]] || 0));
   const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const st = X.steps.findIndex((s) => s.part === P[0]); const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
@@ -280,8 +383,8 @@ function exam(e, X) {
   const show = () => {
     if (i === N) {
       const got = X.parts.reduce((a, P) => a + pm(P), 0);
-      done[id] = got + '/' + X.marks; save();
-      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
+      done[id] = got + '/' + X.marks; save(); DUE.done(id, e.title + (mode === 'm' ? ' · First moves' : ' · Exam'), got >= 0.9 * X.marks);
+      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}${DUE.btn()}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
       document.getElementById('back').onclick = menu; document.getElementById('mn').onclick = menu; keep();
       document.getElementById('nx').onclick = () => start(id, true); wireBroke();
       return;
@@ -289,7 +392,7 @@ function exam(e, X) {
     const st = X.steps[i]; slipped = false;
     app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
     document.getElementById('back').onclick = menu; keep();
-    ansBind(st, (g) => { const gp = !slipped && note(g); if (gp) hit.add(gp); if (!slipped) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
       if (st.line) lines.push([st.part, st.line]);
       if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
       const nxt = () => { i++; show(); };
@@ -320,8 +423,8 @@ function fix(g) {
   };
   const finish = (ok) => {
     stopAll();
-    if (ok) { gaps[g] = { ...r, state: 'closed', closed: Date.now(), due: need === 2 ? Date.now() + 20 * 3600e3 : undefined }; if (need === 1) delete gaps[g].due; gsave(); }
-    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><div class="score">${ok ? '✓' : '…'}</div><p class="why">${ok ? (need === 2 ? 'Gap closed. It comes back tomorrow for one quick check, to see it stuck.' : 'It stuck. Gap closed for good.') : 'Still open. Watch the scene once more, then try again later: it stays at the top of the menu.'}</p><button class="next" id="nx" type="button">Back to menu</button>${ok ? '' : '<button class="next ghost" id="again" type="button">See it again</button>'}</div>`;
+    if (ok) { gaps[g] = { ...r, state: 'closed', closed: Date.now(), due: need === 2 ? Date.now() + 20 * 3600e3 : undefined }; if (need === 1) delete gaps[g].due; gsave(); DUE.gap('g-' + g, G.name, need === 2 ? gaps[g].due : null); }
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><div class="score">${ok ? '✓' : '…'}</div><p class="why">${ok ? (need === 2 ? 'Gap closed. It comes back tomorrow for one quick check, to see it stuck.' : 'It stuck. Gap closed for good.') : 'Still open. Watch the scene once more, then try again later: it stays at the top of the menu.'}</p>${DUE.btn()}<button class="next" id="nx" type="button">Back to menu</button>${ok ? '' : '<button class="next ghost" id="again" type="button">See it again</button>'}</div>`;
     document.getElementById('back').onclick = menu; document.getElementById('nx').onclick = menu;
     if (!ok) document.getElementById('again').onclick = () => { n = 0; streak = 0; see(); };
   };
