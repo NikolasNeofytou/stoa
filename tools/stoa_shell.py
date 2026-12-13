@@ -21,6 +21,7 @@ PAGES = {
     "math-101/labs/graphs-lab.html": ([("MATH-101", "../")], "Graphs", "Degrees, Euler, Hamilton, Dirac and planar graphs, one tap at a time."),
     "math-101/labs/graphs3-lab.html": ([("MATH-101", "../")], "Matrices, isomorphism, trees", "Adjacency matrices, isomorphism and trees, one tap at a time."),
     "math-101/labs/algorithms-lab.html": ([("MATH-101", "../")], "Dijkstra and Kruskal", "Shortest paths and minimum spanning trees, one tap at a time."),
+    "math-101/labs/exam-lab.html": ([("MATH-101", "../")], "Exam problems", "MATH-101 practice-paper questions answered by doing, one tap at a time."),
     "comp-113/labs/pointers-lab.html": ([("COMP-113", "../")], "Pointers", "Pointers drawn as boxes and arrows: watch a line run, predict it, then tap the box each arrow points at."),
     "comp-113/labs/recursion-lab.html": ([("COMP-113", "../")], "Recursion", "The call stack as glass frames: calls going down, values coming back up, output before and after the call."),
     "comp-113/labs/structs-lab.html": ([("COMP-113", "../")], "Structures", "Structs as boxes of members: copy on =, by value or by reference, dot or arrow, searching an array of structs."),
@@ -86,7 +87,8 @@ def apply(rel, trail, title, desc):
     bar = block("bar", f'<nav id="stoa-bar" aria-label="Varro">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
-            f'<link rel="icon" href="{home}favicon.svg">', FONT]
+            f'<link rel="icon" href="{home}favicon.svg">', FONT,
+            f'<script src="{home}assets/count.js" defer></script>']  # anonymous usage counts (assets/count.js)
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:

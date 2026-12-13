@@ -17,6 +17,15 @@ Plain static files, no build step. House rules: light theme only, as little text
 - `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`). Then it reapplies the shell.
 - `python3 tools/comp113_pointers.py SRC`: rebuilds `comp-113/labs/pointers-lab.html` from the Pointer Plate (`university` repo, `.../comp-113-programming-principles-2/personal_files/midterm/pointer-plate-b-alt.html`): Agora styles, a full page for the Varro bar, personal wording made general. It stops if a sentence it rewords has moved. `node src/labs/test.cjs` taps through every activity of every generated lab (and draws every PHYS-150 scene at 40 moments, looking for NaN) (set `KATEX_DIR` to a local KaTeX `dist/` if cdnjs is blocked).
 
+## Usage counts
+
+`assets/count.js` sends anonymous counts to GoatCounter (no cookies, no IDs, nothing stored on the device): page views,
+and lab events as short paths: `open/`, `done/`, `clean/`, `left/<lab>/<activity>/<i>-of-<N>` (where people stop),
+`miss/<lab>/<activity>/step-<i>` (wrong first taps), `gap/` and `gap-closed/` (named misunderstandings), `due/shown/` and
+`due/open/` (Due today). It hooks what the engines already do, so the labs need no changes; `tools/stoa_shell.py` adds it
+to every page it dresses, and the home page, hubs and 404 load it by hand. It is off until `SITE` in the file is set,
+on localhost and in automated browsers. Open any page with `#no-count` to stop counting your own device (`#count` undoes it).
+
 ## The name
 
 The site was called Stoa until December 2026. Its tools keep their `stoa_` names and the `stoa:` markers and storage keys, so
