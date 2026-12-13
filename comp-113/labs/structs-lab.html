@@ -10,7 +10,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Structs as boxes of members: copy on =, by value or by reference, dot or arrow, searching an array of structs."><meta property="og:title" content="Structures · Stoa"><meta property="og:description" content="Structs as boxes of members: copy on =, by value or by reference, dot or arrow, searching an array of structs."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/comp-113/labs/structs-lab.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Structures · COMP-113</title>
-<meta name="claude:search" content="A tap-through C++ structures lab: copy on =, by value against by reference, dot or arrow, pointers to structs, searching an array of structs.">
+<meta name="claude:search" content="A C++ structures lab where you type what prints: copy on =, by value against by reference, dot or arrow, pointers to structs, searching an array of structs, and finding the bug.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -142,6 +142,40 @@ code{font-size:.92em;font-weight:700;background:#F2F2F2;padding:0 .28em}
  .cs-frame .rv{animation:fbin .35s ease-out}
 }
 @keyframes cspush{from{opacity:0;transform:translateY(-6px)}}
+/* Typed answers, Find the bug and gaps (13 Dec 2026, from the COMP-113 research): you type what prints, you tap the
+   wrong line and type it fixed; a slip that matches a known mistake is named and goes on the list of gaps. */
+.type{display:flex;gap:8px;align-items:stretch;margin:12px 0 4px}
+.type input,.type textarea{flex:1;min-width:0;font:700 18px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px;border:2px solid var(--ink);border-radius:0;box-sizing:border-box;background:#F6F6F6;color:var(--ink);resize:vertical}
+.type input{height:56px}
+.type input:focus,.type textarea:focus{outline:3px solid var(--acc);outline-offset:1px;background:#fff}
+.type input.right,.type textarea.right{border-color:var(--acc);color:var(--acc);background:#fff}
+.type button{flex:none;min-height:56px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.type button:disabled{background:#BDBDBD}
+.type.short input{max-width:12em}
+.hint{font:700 14px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0}
+.fb code{font-size:.95em;white-space:pre-wrap}
+.reveal{margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:800 13px Inter,system-ui,sans-serif;padding:4px 10px;min-height:36px;cursor:pointer}
+.gtag{display:inline-block;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--bad);padding:1px 7px;margin-right:4px}
+.bugl{list-style:none;margin:10px 0 0;padding:0;background:#F6F6F6;border-left:3px solid var(--ink)}
+.bugl button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:6px 10px;min-height:40px;cursor:pointer}
+.bugl button code{background:none;padding:0;white-space:pre;font-size:14px;font-weight:600}
+.bugl .bn{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);min-width:1.4em;text-align:right}
+.bugl button:hover:not(:disabled){background:var(--cur)}
+.bugl button.wrong{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--bad)}
+.bugl button.found{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad)}
+.bugl button:disabled{cursor:default}
+.bugl{overflow-x:auto}
+.fb.found{border-left-color:var(--bad)}
+.broke{margin:12px 0;border-top:1px solid var(--ink)}
+.broke h3{font:900 15px Inter,sans-serif;margin:10px 0 2px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:700 16px/1.3 Inter,system-ui,sans-serif}
+.brow small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.brow button{flex:none;font:800 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gaps{margin-bottom:22px}.gaps .exh{margin-top:6px;color:var(--bad)}
+.exh{font:900 20px Inter,sans-serif;margin:18px 0 6px}
+.bugl li{margin:0;padding:0;line-height:1.3}
+.bugl button{min-height:36px;padding:4px 10px;font-size:14px;line-height:1.35}
+.bugl button code{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.35}
 
 :root{  }
 </style></head><body>
@@ -292,6 +326,15 @@ const chars = (str, { at = -1, name = '' } = {}) => {
   return `<div class="cs-chars" aria-label="${esc(name)}">${cells.map((ch, i) => `<div class="ch${i === at ? ' at' : ''}${i < at ? ' past' : ''}${i === cells.length - 1 ? ' nul' : ''}"><code>${esc(ch)}</code><small>${i}</small></div>`).join('')}</div>`;
 };
 const two = (a, b) => `<div class="cs-two"><div>${a}</div><div>${b}</div></div>`;
+/* a typed step: the learner types a (what prints, a value, an expression). diag: [[wrong answer, gap id, what it shows]] */
+const tstrip = (s) => String(s).split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
+const T = (q, a, w, { diag = [], alt, short, code: isCode, line } = {}) => {
+  const seen = new Set([tstrip(a)]);
+  const d = diag.filter(([x]) => { const k = tstrip(x); if (seen.has(k)) return false; seen.add(k); return true; }).map(([x, g, why]) => [String(x), g, why]);
+  return { q, out: { a: String(a), diag: d, alt, short, code: isCode }, w, line };
+};
+/* a Find the bug step: src lines, the index of the wrong one, the right versions of it */
+const B = (q, src, at, fix, w, gap, line) => ({ q, bug: { src, at, fix, gap }, w, line });
 
 /* Structures lab (COMP-113, Lecture 7, Lecture 6 slides 51–54, the week 7 lab). Each struct is a glass card of its
    members; a member that just changed turns cobalt. Answers come from the same values the cards are drawn from. */
@@ -314,14 +357,13 @@ const COPY = () => retry(() => {
   const [[t1, y1], [t2]] = shuffle(FILMS).slice(0, 2); const y2 = y1 + R(1, 30);
   const src = ['struct Movie', '{', '    char title[20];', '    int year;', '};', '', `Movie a = {"${t1}", ${y1}};`, 'Movie b;', 'b = a;', `b.year = ${y2};`, `strcpy(b.title, "${t2}");`, 'cout << a.title << " " << a.year << endl;', 'cout << b.title << " " << b.year << endl;'];
   const st = [ // [a, b] after each answer
-    [[t1, y1], null], [[t1, y1], [t1, y1]], [[t1, y1], [t1, y2]], [[t1, y1], [t2, y2]], [[t1, y1], [t2, y2]], [[t1, y1], [t2, y2]]];
-  const cur = [8, 9, 10, 11, 12, -1];
+    [[t1, y1], null], [[t1, y1], [t1, y1]], [[t1, y1], [t1, y2]], [[t1, y1], [t2, y2]], [[t1, y1], [t2, y2]]];
+  const cur = [8, 9, 10, 11, -1];
   const steps = [
-    { q: `After ${c('b = a;')}, ${c('b.year')} is…`, o: [String(y1), 'garbage', '0'], w: '= copies every member, the title too.', line: `b = a: b is "${t1}", ${y1}` },
-    { q: `Now ${c(`b.year = ${y2};`)} runs. ${c('a.year')} is…`, o: [String(y1), String(y2)], w: 'Two separate variables. b changed, a did not.', line: `b.year = ${y2}, a.year still ${y1}` },
+    T(`After ${c('b = a;')}, ${c('b.year')} is…`, y1, '= copies every member, the title too.', { short: true, line: `b = a: b is "${t1}", ${y1}`, diag: [[0, 'st-copy', 'you think b = a copies nothing']] }),
+    T(`Now ${c(`b.year = ${y2};`)} runs. ${c('a.year')} is…`, y1, 'Two separate variables. b changed, a did not.', { short: true, line: `b.year = ${y2}, a.year still ${y1}`, diag: [[y2, 'st-copy', 'you think b = a links the two, so a changes with b']] }),
     { q: `Why ${c(`strcpy(b.title, "${t2}")`)} and not ${c(`b.title = "${t2}"`)}?`, o: ['an array cannot be assigned', 'strcpy is faster', 'both work'], w: 'title is a char array. Only strcpy can fill it.' },
-    { q: 'The first line printed:', o: [c(`${t1} ${y1}`), c(`${t2} ${y2}`), c(`${t1} ${y2}`)], w: 'a was never touched after the copy.', line: `${c(`${t1} ${y1}`)}` },
-    { q: 'The second line printed:', o: [c(`${t2} ${y2}`), c(`${t1} ${y1}`), c(`${t1} ${y2}`)], w: 'b has both new members.', line: `${c(`${t2} ${y2}`)}` },
+    T('What do the two lines print?', `${t1} ${y1}\n${t2} ${y2}`, 'a was never touched after the copy; b has both new members.', { line: `${c(`${t1} ${y1}`)} then ${c(`${t2} ${y2}`)}`, diag: [[`${t2} ${y2}\n${t2} ${y2}`, 'st-copy', 'you treat a and b as one struct'], [`${t1} ${y2}\n${t2} ${y2}`, 'st-copy', 'a.year follows b.year']] }),
   ];
   const card = (nm, v, prev) => v ? sbox(nm, 'Movie', [['title', `"${v[0]}"`, prev && prev[0] !== v[0]], ['year', String(v[1]), prev && prev[1] !== v[1]]]) : sbox(nm, 'Movie', [['title', '?'], ['year', '?']]);
   const fig = (i) => { const [a, b] = st[i], pb = i ? st[i - 1][1] : null; return two(code(src, cur[i]), `<div class="cs-lbl">Memory</div><div class="cs-two">${card('a', a)}${card('b', b, pb)}</div>`); };
@@ -336,8 +378,8 @@ const BYREF = () => {
   const after = ref ? s0 + x : s0;
   const steps = [
     { q: `${c('bonus')} takes ${c(ref ? 'Player &p' : 'Player p')}. So p is…`, o: ref ? ['another name for pl', 'a copy of pl'] : ['a copy of pl', 'another name for pl'], w: ref ? 'The & makes p a reference: it is pl.' : 'No &: a whole struct goes by value, as a copy.' },
-    { q: `Inside bonus, after the line runs, ${c('p.score')} is…`, o: opts(String(s0 + x), [String(s0), String(x), String(s0 - x)], 3), w: `${s0} + ${x}.`, line: `p.score = ${s0 + x}` },
-    { q: 'Back in main, what prints?', o: opts(String(after), [String(ref ? s0 : s0 + x), String(x), String(s0 - x)], 3), w: ref ? 'p was pl, so pl changed.' : 'The copy changed and was thrown away on return.', line: `prints <b>${after}</b>` },
+    T(`Inside bonus, after the line runs, ${c('p.score')} is…`, s0 + x, `${s0} + ${x}.`, { short: true, line: `p.score = ${s0 + x}` }),
+    T('Back in main, what prints?', after, ref ? 'p was pl, so pl changed.' : 'The copy changed and was thrown away on return.', { short: true, line: `prints <b>${after}</b>`, diag: [[ref ? s0 : s0 + x, 'st-byval', ref ? 'you take p for a copy; the & makes it pl' : 'you take p for pl; without & it is a copy']] }),
     { q: ref ? 'Which header would leave pl unchanged?' : 'Which header would change pl?', o: ref ? [c('void bonus(Player p, int extra)'), c('void bonus(Player &p, int &extra)'), c('void bonus(Player &p, int extra)')] : [c('void bonus(Player &p, int extra)'), c('void bonus(Player p, int &extra)'), c('void bonus(Player *p, int extra)')], w: ref ? 'Without & it works on a copy.' : 'The & goes on the struct. (A pointer would also need p->score and a call with &pl.)' },
   ];
   const fig = (i) => { const inside = i >= 2 ? s0 + x : s0; const main = i >= 3 ? after : s0;
@@ -361,9 +403,12 @@ const DOTS = [
   [`Temp *ptr = new Temp;`, 'free it', 'delete ptr;', ['delete [] ptr;', 'delete *ptr;']],
   [`Temp *arr = new Temp[3];`, 'free it', 'delete [] arr;', ['delete arr[3];', 'delete arr;']],
 ];
+const ALT = { 'p->num1': ['(*p).num1'], 'arr->num2': ['(*arr).num2', 'arr[0].num2'], 'arr[0].num2': ['arr->num2', '(*arr).num2'], 'delete [] arr;': ['delete[] arr;'] };
+const WHY = (x, right) => (x.startsWith('delete') ? (x.includes('[') && !right.includes('[') ? 'you free one new with delete [ ]' : 'you free a new [ ] array without the [ ]') : x.includes('->') && !right.includes('->') ? 'you treat a struct as a pointer: a struct takes the dot' : x.includes('.') && right.includes('->') ? 'you give a pointer the dot: a pointer takes ->' : x.startsWith('*') ? 'you expect * to run before the dot: it needs brackets' : 'you put the index in the wrong place: index the array, then one dot per level');
 const DOT = () => {
   const items = shuffle(DOTS).slice(0, 6);
-  const steps = items.map(([d, what, right, wrong]) => ({ q: `<span class="part">${esc(d.split('\n').pop())}</span>${esc(what)}:`, o: [c(right), ...wrong.map(c)], w: right.includes('->') ? 'A pointer is on the left, so ->.' : right.startsWith('delete') ? 'new … [ ] pairs with delete [ ]; plain new with plain delete.' : right.includes('(*') ? 'The brackets make * happen before the dot.' : 'A struct is on the left, so the dot.', line: c(right) }));
+  const gapOf = (right) => (right.startsWith('delete') ? 'st-delete' : 'st-arrow');
+  const steps = items.map(([d, what, right, wrong]) => T(`<span class="part">${esc(d.split('\n').pop())}</span>Type it: ${esc(what)}`, right, right.includes('->') ? 'A pointer is on the left, so ->.' : right.startsWith('delete') ? 'new … [ ] pairs with delete [ ]; plain new with plain delete.' : right.includes('(*') ? 'The brackets make * happen before the dot.' : 'A struct is on the left, so the dot.', { code: true, line: c(right), alt: ALT[right], diag: wrong.map((x) => [x, gapOf(right), WHY(x, right)]) }));
   const fig = (i) => { const d = items[Math.min(i, items.length - 1)][0]; return code(['struct Date { int Month; int Year; };', 'struct Temp { int num1; int num2; };', 'struct Event { char what[30]; Date when; };', 'struct Movie { char title[20]; int year; };', '', ...d.split('\n')]); };
   return { title: 'Dot or arrow', again: true, fig, steps };
 };
@@ -379,7 +424,7 @@ const SEARCH = () => retry(() => {
     steps.push({ q: `i = ${i}: ${c(`list[${i}].year == ${yr}`)}?`, o: hit ? [`yes: return ${i}`, 'no, go on'] : bug ? ['no: so the else returns -1', 'no, go on to the next'] : ['no, go on to the next', 'no: return -1'], w: hit ? 'Found. return ends the whole function.' : bug ? 'The else is inside the loop: the first miss leaves the function.' : 'Nothing returns on a miss. The loop moves on.', line: `i = ${i}: ${films[i][1]} ${hit ? '= ' + yr + ', return ' + i : '≠ ' + yr}` });
     if (hit) res = i; else if (bug) res = -1;
   }
-  steps.push({ q: `So ${c(`findYear(list, 4, ${yr})`)} returns…`, o: opts(String(res), [String(k), '-1', String(k + 1), '0'], 3), w: bug ? 'It gave up at the first element. The fix: return -1 after the loop.' : `The film from ${yr} sits at index ${k}.`, line: `returns <b>${res}</b>` });
+  steps.push(T(`So ${c(`findYear(list, 4, ${yr})`)} returns…`, res, bug ? 'It gave up at the first element. The fix: return -1 after the loop.' : `The film from ${yr} sits at index ${k}.`, { short: true, line: `returns <b>${res}</b>`, diag: bug ? [[k, 'st-search', 'you expect the else return -1 to wait for the loop; it leaves at the first miss']] : [[k + 1, 'st-index', 'you count indexes from 1']] }));
   const fig = (i) => { const at = Math.min(i, steps.length - 2); return two(code(src), `<div class="cs-lbl">list</div>` + grid([films.map((f) => f[1])], { cur: i < steps.length - 1 ? '0,' + at : null, name: 'year' })); };
   return { title: 'Search an array of structs', again: true, fig, steps };
 });
@@ -392,13 +437,35 @@ const PTR = () => {
     { q: `${c('new Temp')} makes a struct with…`, o: ['no name: only ptr reaches it', 'the name ptr', 'the name Temp'], w: 'A heap box. ptr holds its address.' },
     { q: `${c(`ptr->num1 = ${a};`)} and ${c(`(*ptr).num2 = ${b};`)}…`, o: ['do the same kind of thing: follow ptr, set a member', 'set ptr itself', 'one of them is an error'], w: '-> is the short way to write (*ptr).', line: `heap box: num1 = ${a}, num2 = ${b}` },
     { q: `${c('Temp t = *ptr;')} gives t…`, o: ['a copy of the heap struct', 'the address in ptr', 'another name for the heap struct'], w: '*ptr is the struct itself, and = copies it.', line: `t = {${a}, ${b}}` },
-    { q: 'What prints?', o: [c(`${a} ${cc}`), c(`${cc} ${cc}`), c(`${a} ${a}`)], w: 't is a copy, so changing t.num1 leaves the heap struct alone.', line: `prints ${c(`${a} ${cc}`)}` },
+    T('What prints?', `${a} ${cc}`, 't is a copy, so changing t.num1 leaves the heap struct alone.', { line: `prints ${c(`${a} ${cc}`)}`, diag: [[`${cc} ${cc}`, 'st-copy', 'you take t for another name for the heap struct; = copies it'], [`${a} ${a}`, 'st-copy', 't.num1 = … changed nothing']] }),
     { q: `Free the heap struct:`, o: [c('delete ptr;'), c('delete [] ptr;'), c('delete t;')], w: 'One new, one delete. t lives on the stack and goes by itself.' },
   ];
   const fig = (i) => { const heap = i >= 2 ? [['num1', String(a), i === 2], ['num2', String(b), i === 2]] : [['num1', '?'], ['num2', '?']];
     const t = i >= 3 ? sbox('t', 'Temp', [['num1', String(i >= 4 ? cc : a), i === 4], ['num2', String(b)]]) : '';
     return two(code(src, [2, 3, 5, 7, 8, -1][i]), `<div class="cs-lbl">ptr → heap</div>${sbox('(no name)', 'Temp on the heap', heap, { hi: true })}${t ? '<div class="cs-lbl">stack</div>' + t : ''}`); };
   return { title: 'A pointer to a struct', again: true, fig, steps };
+};
+
+/* ---- Find the bug (the confusions log, 18 Nov) ---- */
+const SBUGS = [
+  () => { const [f] = pick(FILMS); return B('Set the title of m. One line is wrong.', ['struct Movie', '{', '    char title[20];', '    int year;', '};', '', 'Movie m;', `m.title = "${f}";`, 'm.year = 2001;'], 7, [`strcpy(m.title, "${f}");`], 'An array cannot be assigned. Use strcpy (slide 11).', 'st-strcpy'); },
+  () => B('The struct does not compile. One line is wrong.', ['struct Point', '{', '    int x;', '    int y;', '}', '', 'Point p = {3, 7};'], 4, ['};'], 'A struct definition ends with }; (slide 6).', 'st-semi'),
+  () => B(`${c('findYear')} returns -1 unless the year is first. One line is wrong.`, ['int findYear(Movie m[], int n, int y)', '{', '    for (int i = 0; i < n; i++)', '    {', '        if (m[i].year == y)', '            return i;', '        else return -1;', '    }', '    return -1;', '}'], 6, ['', '        // nothing here'], 'return -1 inside the loop leaves at the first miss. Delete the line: the return -1 after the loop is enough. (Type nothing, or a comment.)', 'st-search'),
+  () => B(`${c('isNamed')} never finds a match. One line is wrong.`, ['int isNamed(Student s, char key[])', '{', '    if (s.surname == key)', '        return 1;', '    return 0;', '}'], 2, ['    if (strcmp(s.surname, key) == 0)'], '== on two char arrays compares two addresses: always false. strcmp compares the letters.', 'st-strcpy'),
+  () => { const k = R(1, 3); return B(`Set y of element ${k} to 9. One line is wrong.`, ['struct Point { int x; int y; };', '', 'Point *arr = new Point[4];', `arr[${k}]->y = 9;`, 'delete [] arr;'], 3, [`arr[${k}].y = 9;`], `arr[${k}] already follows the pointer: it is a struct, so it takes the dot.`, 'st-arrow'); },
+  () => B('Free the array. One line is wrong.', ['struct Point { int x; int y; };', '', 'Point *arr = new Point[4];', 'arr[0].x = 1;', 'delete arr;'], 4, ['delete [] arr;', 'delete[] arr;'], 'new … [ ] pairs with delete [ ].', 'st-delete'),
+  () => B(`${c('bonus')} should change the player's score in main. One line is wrong.`, ['struct Player { char name[20]; int score; };', '', 'void bonus(Player p, int extra)', '{', '    p.score = p.score + extra;', '}'], 2, ['void bonus(Player &p, int extra)'], 'A struct goes by value: bonus gets a copy. The & makes p the caller\'s struct.', 'st-byval'),
+];
+const SBUG = () => ({ title: 'Find the bug', again: true, fig: '', steps: shuffle(SBUGS).slice(0, 4).map((f) => f()) });
+const SGAPS = {
+  'st-copy': { name: 'b = a copies; then the two are separate', drill: () => { const x = R(1, 9), y = R(10, 30), z = R(40, 90); return T(code(['struct Point { int x; int y; };', '', `Point p = {${x}, ${y}};`, 'Point q;', 'q = p;', `q.x = ${z};`, 'cout << p.x << " " << q.x << endl;']) + 'What prints?', `${x} ${z}`, 'q = p copies; changing q.x leaves p alone.', { diag: [[`${z} ${z}`, 'st-copy', 'you take q for another name for p']] }); } },
+  'st-byval': { name: 'A struct passed without & is a copy', drill: () => { const ref = pick([true, false]), s0 = R(10, 50), x = R(2, 9); return T(code(['struct Player { char name[20]; int score; };', '', `void bonus(Player ${ref ? '&' : ''}p, int extra)`, '{', '    p.score = p.score + extra;', '}', '', `Player pl = {"Maria", ${s0}};`, `bonus(pl, ${x});`, 'cout << pl.score << endl;']) + 'What prints?', ref ? s0 + x : s0, ref ? 'With & p is pl.' : 'Without & bonus changes a copy.', { short: true, diag: [[ref ? s0 : s0 + x, 'st-byval', ref ? 'you take p for a copy; the & makes it pl' : 'you take p for pl; without & it is a copy']] }); } },
+  'st-arrow': { name: 'A pointer takes ->, a struct takes the dot', drill: () => { const [d, what, right, wrong] = pick(DOTS.filter((x) => !x[2].startsWith('delete'))); return T(code(['struct Date { int Month; int Year; };', 'struct Temp { int num1; int num2; };', 'struct Event { char what[30]; Date when; };', 'struct Movie { char title[20]; int year; };', '', ...d.split('\n')]) + `Type it: ${esc(what)}`, right, right.includes('->') ? 'A pointer on the left: ->.' : 'A struct on the left: the dot.', { code: true, alt: ALT[right], diag: wrong.map((x) => [x, 'st-arrow', WHY(x, right)]) }); } },
+  'st-delete': { name: 'new [ ] pairs with delete [ ]', drill: () => { const arr = pick([true, false]); return T(code(['struct Temp { int num1; int num2; };', '', arr ? 'Temp *t = new Temp[5];' : 'Temp *t = new Temp;']) + 'Type the line that frees it.', arr ? 'delete [] t;' : 'delete t;', arr ? 'An array from new [ ] needs delete [ ].' : 'One new, one plain delete.', { code: true, diag: [[arr ? 'delete t;' : 'delete [] t;', 'st-delete', arr ? 'you free a new [ ] array without the [ ]' : 'you free one new with delete [ ]']] }); } },
+  'st-search': { name: 'return -1 belongs after the loop', drill: () => retry(() => { const ys = shuffle(FILMS).slice(0, 4).map((f) => f[1]); const k = R(1, 3); if (ys.indexOf(ys[k]) !== k) return null; return T(code(['int findYear(int y[], int n, int key)', '{', '    for (int i = 0; i < n; i++)', '    {', '        if (y[i] == key)', '            return i;', '        else', '            return -1;', '    }', '    return -1;', '}']) + `${c('y')} holds ${ys.join(', ')}. What does ${c(`findYear(y, 4, ${ys[k]})`)} return?`, -1, 'The else leaves at i = 0: the first element does not match.', { short: true, diag: [[k, 'st-search', 'you expect the loop to get past the first miss']] }); }) },
+  'st-strcpy': { name: 'Char members: strcpy to set, strcmp to compare', drill: () => SBUGS[pick([0, 3])]() },
+  'st-semi': { name: 'A struct ends with };', drill: () => SBUGS[1]() },
+  'st-index': { name: 'Indexes count from 0', drill: () => { const n = R(4, 8); return T(`${c(`Movie list[${n}];`)} Type the index of the last movie.`, n - 1, `0 to ${n - 1}.`, { short: true, diag: [[n, 'st-index', 'you take the size for the last index']] }); } },
 };
 
 const LAB = { key: 'c113stlab', title: 'Structures', acts: [
@@ -408,12 +475,22 @@ const LAB = { key: 'c113stlab', title: 'Structures', acts: [
   ['dot', 'Dot or arrow', DOT],
   ['search', 'Search an array of structs', SEARCH],
   ['ptr', 'A pointer to a struct', PTR],
-] };
+  ['bugs', 'Find the bug', SBUG],
+], gaps: SGAPS };
 
-/* Stoa lab engine: one decision per screen, each right tap writes the next line of the exam answer.
-   A lab defines LAB = {key, title, acts:[[id, title, () => P]]}. P = {title, fig, steps, quick?, again?}
-   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right tap).
-   step: {part?, q, o:[correct, ...wrong], w, line?}. Options are shuffled; o[0] is the right one. */
+/* Stoa lab engine: one decision per screen, each right answer writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]], gaps?}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right answer).
+   A step is one of three kinds:
+   - pick:  {q, o:[correct, ...wrong], w, line?, g?:{index of a wrong option: gap id}}. Options are shuffled.
+   - type:  {q, out:{a, diag?:[[wrong answer, gap id, what it shows]], alt?:[also right], short?, code?}, w, line?}
+            The learner types the answer (what prints, a value, an expression). Line ends and trailing spaces are
+            ignored, spaces inside count; with code:true all spaces are ignored. A typed answer equal to a diag entry
+            names the slip and opens its gap; anything else shows where it first goes wrong.
+   - bug:   {q, bug:{src:[lines], at, fix:[right lines], gap?}, w, line?}. Tap the wrong line, then type it fixed.
+   Gaps (13 Dec 2026, COMP-113 research): LAB.gaps = {id: {name, drill: () => step}}. A gap opened by a slip is listed
+   under "Gaps to fill" and goes into the site's Due today queue; its fix is three fresh drills. A clean fix closes it
+   until a check a day later; a clean check takes it off the queue, a slip in the check opens it again. */
 {
 const app = document.getElementById('app');
 const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
@@ -422,52 +499,160 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); }
 const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+const H = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+/* ---- gaps ---- */
+LAB.gaps = LAB.gaps || {};
+const GK = LAB.key + ':gaps', DAY = 864e5;
+let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
+const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
+const gname = (g) => (LAB.gaps[g] ? LAB.gaps[g].name : '');
+function openGap(g) {
+  if (!g || !LAB.gaps[g]) return null;
+  const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave();
+  DUE.gap('g-' + g, gname(g), Date.now()); return g;
+}
+const dueGap = (r) => r && r.state === 'closed' && r.due && Date.now() >= r.due;
+function fixed(g, clean) { // a fix run (or a check) ended
+  const r = gaps[g] || { miss: 0 };
+  if (!clean) { r.state = 'open'; delete r.due; DUE.gap('g-' + g, gname(g), Date.now()); }
+  else if (r.state === 'closed') { r.state = 'done'; delete r.due; DUE.gap('g-' + g, gname(g), null); }
+  else { r.state = 'closed'; r.due = Date.now() + DAY; DUE.gap('g-' + g, gname(g), r.due); }
+  gaps[g] = r; gsave();
+}
+LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ title: LAB.gaps[g].name, fix: g, steps: [0, 1, 2].map(() => LAB.gaps[g].drill()), fig: '' })]));
+function gapMenu() {
+  const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || dueGap(gaps[g])));
+  if (!rows.length) return '';
+  return `<div class="gaps"><h2 class="exh">Gaps to fill</h2>${rows.map((g) => `<div class="brow"><span>${gname(g)}<small>${gaps[g].state === 'open' ? 'missed ' + gaps[g].miss + '×' : 'check it stuck'}</small></span><button type="button" data-k="g-${g}">${gaps[g].state === 'open' ? 'Fix it' : 'Check'} ›</button></div>`).join('')}</div>`;
+}
+const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${gname(g)}</span><button type="button" data-k="g-${g}">Fix it ›</button></div>`).join('')}</div>` : '');
 
 function menu() {
-  app.innerHTML = `<h1>${LAB.title}</h1><div class="menu">${LAB.acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
-  app.querySelectorAll('.menu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  window.LAB_SOLVE = window.LAB_WRONG = null;
+  const acts = LAB.acts.filter((a) => !a[0].startsWith('g-'));
+  app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="menu">${acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
   history.replaceState(null, '', location.pathname + location.search);
 }
 function start(id) {
   const a = LAB.acts.find((x) => x[0] === id);
   if (!a) return menu();
-  history.replaceState(null, '', '#' + id);
+  history.replaceState(null, '', location.pathname + location.search + '#' + id);
   run(id, a[2]());
 }
+
+/* typed answers: compare line by line, trailing spaces and blank last lines ignored */
+const norm = (s, code) => { const t = String(s).replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/, '')); while (t.length && t[t.length - 1] === '') t.pop(); const j = t.join('\n'); return code ? j.replace(/\s+/g, '') : j.replace(/^\s+/, ''); };
+const showWs = (s) => H(s).replace(/ /g, '·').replace(/\n/g, '↵') || '(nothing)';
+function firstDiff(got, want) {
+  let k = 0; while (k < got.length && k < want.length && got[k] === want[k]) k++;
+  const ok = want.slice(0, k);
+  if (k >= want.length) return `It should stop after <code>${showWs(want)}</code>. You have more: <code>${showWs(got.slice(k))}</code>.`;
+  if (k >= got.length) return `Right so far, but it goes on: there is more after <code>${showWs(ok)}</code>.`;
+  return `${k ? `Right up to <code>${showWs(ok)}</code>. Then` : 'From the very start,'} you have <code>${showWs(got.slice(k, k + 6))}</code> where it prints <code>${showWs(want.slice(k, k + 6))}</code>.`;
+}
+
 function run(id, P) {
-  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length; const hit = new Set();
   const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
   const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const slip = (g) => { if (!slipped) { slips++; slipped = true; } if (P.fix) g = g || P.fix; if (g && LAB.gaps[g]) { hit.add(g); if (!P.fix) openGap(g); } };
+  const tag = (g) => (g && LAB.gaps[g] ? `<span class="gtag">${gname(g)}</span> ` : '');
+  const right = (s, fb, extra = '') => {
+    fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + extra + s.w;
+    window.LAB_SOLVE = window.LAB_WRONG = null;
+    if (s.line) lines.push(s.line);
+    if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+    setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1400);
+  };
   const show = () => {
+    window.LAB_SOLVE = window.LAB_WRONG = null;
     if (i === N) {
-      const sc = Math.max(0, N - slips);
-      done[id] = sc + '/' + N; save(); DUE.done(id, (LAB.acts.find((x) => x[0] === id) || [, id])[1], slips === 0);
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      const sc = Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
+      if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + N; save(); DUE.done(id, title, slips === 0); }
+      const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       document.getElementById('back').onclick = menu;
+      app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
       document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
       document.getElementById('nx').focus();
       return;
     }
     const s = P.steps[i]; slipped = false;
-    const opts = shuf(s.o.map((o, j) => [o, j === 0]));
+    const head = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div>`;
+    if (s.out) return typed(s, head);
+    if (s.bug) return bug(s, head);
+    const opts = shuf(s.o.map((o, j) => [o, j]));
     const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
-    app.innerHTML = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    app.innerHTML = head + `<div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, j]) => `<button type="button" data-c="${j === 0 ? 1 : 0}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
     document.getElementById('back').onclick = menu;
     app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
       const fb = document.getElementById('fb');
-      if (b.dataset.c === '1') {
-        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + s.w;
-        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
-        if (s.line) lines.push(s.line);
-        if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
-        setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1250);
-      } else {
-        b.classList.add('wrong', 'shake'); b.disabled = true;
-        if (!slipped) { slips++; slipped = true; }
-        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + s.w;
-      }
+      if (b.dataset.c === '1') { b.classList.add('right'); app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true)); right(s, fb); }
+      else { const g = s.g && s.g[b.dataset.j]; b.classList.add('wrong', 'shake'); b.disabled = true; slip(g); fb.className = 'fb no'; fb.innerHTML = '✗ ' + tag(g) + 'Not that. ' + s.w; }
     }));
   };
+  /* type the answer */
+  function typed(s, head) {
+    const o = s.out, want = norm(o.a, o.code), multi = !o.short && /\n/.test(String(o.a));
+    const box = multi ? `<textarea id="ans" rows="${String(o.a).split('\n').length + 1}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your answer"></textarea>` : `<input id="ans" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your answer">`;
+    app.innerHTML = head + `<div class="type${o.short ? ' short' : ''}">${box}<button type="button" id="chk">Check</button></div>${multi ? '<p class="hint">Each line it prints on its own line.</p>' : ''}<div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    const inp = document.getElementById('ans'), fb = document.getElementById('fb'), chk = document.getElementById('chk');
+    let tries = 0;
+    const check = () => {
+      const got = norm(inp.value, o.code);
+      if (!got) { inp.focus(); return; }
+      if (got === want || (o.alt || []).some((x) => norm(x, o.code) === got)) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
+      tries++;
+      const d = (o.diag || []).find(([x]) => norm(x, o.code) === got);
+      slip(d && d[1]);
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      fb.className = 'fb no';
+      fb.innerHTML = '✗ ' + (d ? `${tag(d[1])}That is what you get if ${d[2]}.` : o.code ? 'Not that.' : firstDiff(got, want)) + (tries >= 2 ? ` <button type="button" class="reveal" id="rv">Show me</button>` : '');
+      const rv = document.getElementById('rv');
+      if (rv) rv.onclick = () => { inp.value = o.a; fb.className = 'fb'; fb.innerHTML = `It is <code>${showWs(norm(o.a, false))}</code>. ${s.w} Type it in to go on.`; inp.focus(); };
+    };
+    chk.onclick = check;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (!multi || e.metaKey || e.ctrlKey)) { e.preventDefault(); check(); } });
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    window.LAB_SOLVE = () => { inp.value = o.a; check(); };
+    window.LAB_WRONG = () => { inp.value = (o.diag && o.diag[0] ? o.diag[0][0] : 'zz' + o.a + 'zz'); check(); };
+  }
+  /* find the bug: tap the line, then type it fixed */
+  function bug(s, head) {
+    const b = s.bug;
+    app.innerHTML = head + `<ol class="bugl">${b.src.map((l, k) => `<li><button type="button" data-k="${k}"><span class="bn">${k + 1}</span><code>${H(l) || ' '}</code></button></li>`).join('')}</ol><div id="fixw"></div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    const fb = document.getElementById('fb');
+    let found = false;
+    const fixStep = () => {
+      found = true;
+      const w = document.getElementById('fixw');
+      w.innerHTML = `<p class="hint">Line ${b.at + 1} is wrong. Type it as it should be:</p><div class="type"><input id="ans" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="The line, fixed" value="${H(b.src[b.at].trim())}"><button type="button" id="chk">Check</button></div>`;
+      const inp = document.getElementById('ans'), chk = document.getElementById('chk'); let tries = 0;
+      const check = () => {
+        const got = norm(inp.value, true);
+        if (b.fix.some((x) => norm(x, true) === got)) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
+        tries++; slip(b.gap); fb.className = 'fb no';
+        fb.innerHTML = '✗ ' + (got === norm(b.src[b.at], true) ? 'That is the line as it was.' : 'Not quite.') + (tries >= 2 ? ` <button type="button" class="reveal" id="rv">Show me</button>` : '');
+        const rv = document.getElementById('rv'); if (rv) rv.onclick = () => { inp.value = b.fix[0]; fb.className = 'fb'; fb.innerHTML = `${s.w} Check it to go on.`; };
+      };
+      chk.onclick = check; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      if (!window.LAB_FAST) inp.focus({ preventScroll: true });
+      window.LAB_SOLVE = () => { inp.value = b.fix[0]; check(); };
+      window.LAB_WRONG = () => { inp.value = b.src[b.at]; check(); };
+    };
+    app.querySelectorAll('.bugl button').forEach((btn) => (btn.onclick = () => {
+      if (found) return;
+      const k = +btn.dataset.k;
+      if (k === b.at) { btn.classList.add('found'); fb.className = 'fb found'; fb.innerHTML = tag(b.gap) + 'Found it.'; app.querySelectorAll('.bugl button').forEach((z) => (z.disabled = true)); fixStep(); }
+      else { btn.classList.add('wrong'); btn.disabled = true; slip(null); fb.className = 'fb no'; fb.innerHTML = `✗ Line ${k + 1} is fine as it is.`; }
+    }));
+    window.LAB_SOLVE = () => { app.querySelector(`.bugl button[data-k="${b.at}"]`).click(); window.LAB_SOLVE(); };
+    window.LAB_WRONG = () => { const z = app.querySelector(`.bugl button:not([data-k="${b.at}"]):not([disabled])`); if (z) z.click(); };
+  }
   show();
 }
 window.LAB_RUN = { start, menu };
