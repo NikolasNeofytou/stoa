@@ -3,79 +3,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stoa · UNIC study tools</title>
 <link rel="icon" href="favicon.svg">
-<meta name="theme-color" content="#FFFBF2">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Free study tools for UNIC courses: tap-through drills and step-by-step animations.">
 <meta property="og:title" content="Stoa · UNIC study tools">
 <meta property="og:description" content="Tap-through drills and step-by-step animations, one course at a time.">
 <script>/* launch: once per visit, never with reduced motion */try{if(!sessionStorage.getItem('stoa-launch')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('launch')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Stoa, Chalk & colour: cream paper, a colour per course, round chunky tiles. Light only, minimal text. */
-:root{color-scheme:light;--bg:#FFFBF2;--ink:#1E1B2E;--mut:#8A8398;--line:#EEE7D8;--ok:#3BC4A0;
- --coral:#FFB4A2;--mint:#9EE6CF;--yellow:#FFE08A;--violet:#C9B8FF;--sky:#A8D8FF;--pink:#FFC6E2}
+/* Stoa, Agora (Swiss): white, black, one red. Big type, hairlines, a list of courses. Light only, minimal text. */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mut:#777;--line:#E3E3E3;--red:#E63B2E}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px 56px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0 6px}
-.logo{font:900 32px Nunito,sans-serif;letter-spacing:-.02em}
-.pill{font:800 13px Nunito,sans-serif;background:var(--line);padding:6px 12px;border-radius:99px;color:var(--ink)}
-h1{font:900 clamp(30px,6vw,52px)/1.08 Nunito,sans-serif;margin:16px 0 24px;letter-spacing:-.02em}
-h1 span{color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
-a.c{display:flex;flex-direction:column;justify-content:space-between;min-height:220px;border-radius:28px;padding:18px 20px;color:var(--ink);text-decoration:none;
- box-shadow:0 5px 0 rgba(30,27,46,.13);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-a.c:hover{transform:translateY(-3px);box-shadow:0 8px 0 rgba(30,27,46,.13)}
-a.c:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(30,27,46,.13)}
-a.c:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-a.c svg{width:100%;max-width:240px;height:auto;align-self:center}
-a.c small{font:800 13px Nunito,sans-serif;opacity:.65;display:block}
-a.c b{font:900 24px/1.1 Nunito,sans-serif}
-.row{display:flex;justify-content:space-between;align-items:flex-end}
-.go{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:900 20px Nunito,sans-serif}
-.soon{border:3px dashed var(--line);border-radius:28px;color:var(--mut);display:grid;place-items:center;min-height:220px;font-weight:800}
-.foot{color:var(--mut);font-size:14px;margin-top:30px}
-svg .s{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-svg .w{fill:#fff;stroke:var(--ink);stroke-width:4}
-svg .f{fill:var(--ink)}
-@media(prefers-reduced-motion:no-preference){svg .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.2s .3s cubic-bezier(.45,0,.25,1) forwards}
- html.launch svg .dr{animation-delay:2s}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--ink)}
+.logo{font:900 24px Inter,sans-serif;letter-spacing:-.045em}.logo i,.dot{color:var(--red);font-style:normal}
+.top span{font:700 13px Inter,sans-serif;color:var(--mut)}
+.top .logo{font:900 24px Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+h1{font:900 clamp(60px,15vw,150px)/.86 Inter,sans-serif;letter-spacing:-.065em;margin:44px 0 18px}
+.lede{font:600 16px Inter,sans-serif;color:var(--mut);margin:0 0 40px}
+.list{border-top:1px solid var(--ink)}
+a.c{display:grid;grid-template-columns:minmax(0,1fr) 120px 28px;gap:16px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+a.c b{display:block;font:900 clamp(30px,6vw,48px)/1 Inter,sans-serif;letter-spacing:-.05em}
+a.c small{display:block;font:600 15px Inter,sans-serif;color:var(--mut);margin-top:6px}
+a.c svg{width:120px;height:60px}
+a.c .ar{font:800 24px Inter,sans-serif;color:var(--red);transition:transform .2s}
+a.c:hover b{color:var(--red)}a.c:hover .ar{transform:translateX(4px)}
+a.c:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.soon{padding:22px 0;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line)}
+.foot{color:var(--mut);font-size:13px;margin-top:28px}
+svg .s{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:square}
+svg .r{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:square}
+svg .d{fill:var(--ink)}
+@media(max-width:520px){a.c{grid-template-columns:minmax(0,1fr) 84px 20px;gap:10px}a.c svg{width:84px;height:42px}}
+@media(prefers-reduced-motion:no-preference){svg .r{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s .3s cubic-bezier(.6,0,.2,1) forwards}
+ html.launch svg .r{animation-delay:1.7s}}
 @keyframes dr{to{stroke-dashoffset:0}}
-/* launch: four tiles drop in and spell the name, then slide away. ~1.7 s, tap to skip */
+/* launch: the name rises out of a mask, the red full stop lands, a red rule sweeps the page open. ~1.5 s, tap to skip */
 #launch{display:none}
-html.launch #launch{display:flex;gap:10px;justify-content:center;align-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);cursor:pointer;animation:lgo .45s 1.6s ease-in forwards}
+html.launch #launch{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);cursor:pointer;animation:lgo .01s 1.55s forwards}
 html.launch body{overflow:hidden}
-#launch i{width:min(19vw,92px);aspect-ratio:1;border-radius:26%;display:grid;place-items:center;font:900 min(12vw,58px) Nunito,sans-serif;font-style:normal;color:var(--ink);
- box-shadow:0 5px 0 rgba(30,27,46,.13);transform:translateY(-60vh) rotate(-12deg);animation:ldrop .6s cubic-bezier(.3,1.5,.5,1) forwards}
-#launch i:nth-child(2){animation-delay:.12s;transform:translateY(-60vh) rotate(10deg)}#launch i:nth-child(3){animation-delay:.24s}#launch i:nth-child(4){animation-delay:.36s;transform:translateY(-60vh) rotate(14deg)}
-@keyframes ldrop{to{transform:none}}
-@keyframes lgo{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
-html.launch .wrap{animation:lin .5s 1.7s ease-out both}
-@keyframes lin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#launch .m{overflow:hidden;padding:0 .04em}
+#launch b{display:block;font:900 min(28vw,180px)/.9 Inter,sans-serif;letter-spacing:-.065em;transform:translateY(105%);animation:lup .6s .05s cubic-bezier(.2,.8,.2,1) forwards}
+#launch b i{color:var(--red);font-style:normal;display:inline-block;transform:translateY(-120%);opacity:0;animation:ldot .35s .6s cubic-bezier(.3,1.6,.5,1) forwards}
+#launch:after{content:"";position:fixed;left:0;top:0;bottom:0;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;animation:lsweep .55s 1s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes lup{to{transform:none}}
+@keyframes ldot{to{transform:none;opacity:1}}
+@keyframes lsweep{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}50.1%{transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+@keyframes lgo{to{visibility:hidden}}
 </style></head><body>
-<div id="launch" aria-hidden="true"><i style="background:var(--coral)">s</i><i style="background:var(--mint)">t</i><i style="background:var(--yellow)">o</i><i style="background:var(--violet)">a</i></div>
-<script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2100)}}</script>
+<div id="launch" aria-hidden="true"><div class="m"><b>Stoa<i>.</i></b></div></div>
+<script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,1800)}}</script>
 <div class="wrap">
-<header class="top"><span class="logo">stoa</span><span class="pill">UNIC</span></header>
-<h1>Learn it by doing it.<br><span>Pick a course.</span></h1>
-<div class="grid">
- <a class="c" href="math-101/" style="background:var(--coral)"><svg viewBox="0 0 260 120" aria-hidden="true">
-  <path class="s" d="M30 90L90 25L100 100L170 55L230 40L190 100L100 100M90 25L170 55M170 55L190 100"/>
-  <path class="s dr" pathLength="1" style="stroke-width:8;stroke:#fff" d="M30 90L100 100L170 55L230 40"/>
-  <circle class="w" cx="30" cy="90" r="9"/><circle class="w" cx="90" cy="25" r="9"/><circle class="w" cx="100" cy="100" r="9"/><circle class="w" cx="170" cy="55" r="9"/><circle class="w" cx="230" cy="40" r="9"/><circle class="w" cx="190" cy="100" r="9"/></svg>
-  <div class="row"><div><small>MATH-101</small><b>Discrete maths</b></div><span class="go">›</span></div></a>
- <a class="c" href="ece-100/hodos/" style="background:var(--mint)"><svg viewBox="0 0 260 120" aria-hidden="true">
-  <path class="s" d="M50 52V22H106M136 22H210V54M50 70V100H210V68"/>
-  <path class="s" d="M106 22L110 10L118 34L126 10L132 34L136 22"/>
-  <path class="s" d="M34 52H66M42 70H58" /><path class="s" d="M194 54H226M194 68H226"/>
-  <path class="s dr" pathLength="1" style="stroke-width:8;stroke:#fff" d="M50 70V100H210V68"/></svg>
-  <div class="row"><div><small>ECE-100</small><b>Circuits</b></div><span class="go">›</span></div></a>
- <a class="c" href="math-195/riemann/" style="background:var(--yellow)"><svg viewBox="0 0 260 120" aria-hidden="true">
-  <path class="s" d="M30 108H240M30 108V8"/>
-  <path class="w" style="stroke-width:3" d="M55 108V92H85V108ZM85 108V76H115V108ZM115 108V58H145V108ZM145 108V40H175V108ZM175 108V24H205V108Z"/>
-  <path class="s dr" pathLength="1" d="M45 98C90 94 140 72 175 48S215 18 235 12"/></svg>
-  <div class="row"><div><small>MATH-195</small><b>Calculus I</b></div><span class="go">›</span></div></a>
- <div class="soon">More soon</div>
+<header class="top"><span class="logo">Stoa<i>.</i></span><span>UNIC study tools</span></header>
+<h1>Learn it<br>by doing it<span class="dot">.</span></h1>
+<p class="lede">Drills and animations, one tap at a time.</p>
+<div class="list">
+ <a class="c" href="math-101/"><span><b>MATH-101</b><small>Discrete maths</small></span><svg viewBox="0 0 120 60" aria-hidden="true">
+  <path class="s" d="M8 46L36 12L44 52L80 26L112 18L92 52L44 52M36 12L80 26M80 26L92 52"/><path class="r" pathLength="1" d="M8 46L44 52L80 26L112 18"/>
+  <circle class="d" cx="8" cy="46" r="3.5"/><circle class="d" cx="36" cy="12" r="3.5"/><circle class="d" cx="44" cy="52" r="3.5"/><circle class="d" cx="80" cy="26" r="3.5"/><circle class="d" cx="112" cy="18" r="3.5"/><circle class="d" cx="92" cy="52" r="3.5"/></svg><span class="ar">→</span></a>
+ <a class="c" href="ece-100/hodos/"><span><b>ECE-100</b><small>Circuits</small></span><svg viewBox="0 0 120 60" aria-hidden="true">
+  <path class="s" d="M20 24V8H48M64 8H100V26M20 36V52H100V34"/><path class="s" d="M48 8L51 2L55 14L59 2L62 14L64 8"/>
+  <path class="s" d="M10 24H30M14 36H26M90 26H110M90 34H110"/><path class="r" pathLength="1" d="M20 36V52H100V34"/></svg><span class="ar">→</span></a>
+ <a class="c" href="math-195/riemann/"><span><b>MATH-195</b><small>Calculus I</small></span><svg viewBox="0 0 120 60" aria-hidden="true">
+  <path class="s" d="M8 54H116M8 54V4"/><path class="s" d="M22 54V46H38V54M38 54V38H54V54M54 54V28H70V54M70 54V18H86V54M86 54V10H102V54"/>
+  <path class="r" pathLength="1" d="M16 50C40 48 64 36 84 22S104 8 114 6"/></svg><span class="ar">→</span></a>
+ <div class="soon">More courses soon</div>
 </div>
 <p class="foot">Student-made. Check against the lecture notes.</p>
 </div></body></html>

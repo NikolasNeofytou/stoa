@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.5em;flex-wrap:wrap;box-sizing:border-box;width:100%;
-padding:0 16px;min-height:50px;background:#FFFBF2;border-bottom:2px solid #EEE7D8;color:#8A8398;
-font:800 15px/1.3 Nunito,system-ui,sans-serif;position:relative;z-index:50}
-#stoa-bar a{color:#1E1B2E;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{text-decoration:underline;text-decoration-thickness:2px}#stoa-bar a:focus-visible{outline:3px solid #1E1B2E;outline-offset:2px;border-radius:8px}
-#stoa-bar b{font:900 21px Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#1E1B2E}#stoa-bar span[aria-current]{color:#8A8398}
-#stoa-bar i{font-style:normal;color:#CFC6B4}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Truth tables, tautologies and equivalence, one tap at a time."><meta property="og:title" content="Logic · Stoa"><meta property="og:description" content="Truth tables, tautologies and equivalence, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/logic-lab.html"><!--/stoa:head-->
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#E63B2E}#stoa-bar a:focus-visible{outline:3px solid #E63B2E;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#E63B2E}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><meta name="description" content="Truth tables, tautologies and equivalence, one tap at a time."><meta property="og:title" content="Logic · Stoa"><meta property="og:description" content="Truth tables, tautologies and equivalence, one tap at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/stoa/math-101/labs/logic-lab.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Logic lab</title>
 <meta name="claude:search" content="A tap-through logic revision lab for a discrete maths midterm. Quick-fire questions on not, and, or and the conditional, then truth tables filled in one cell at a time with instant right or wrong feedback, a tautology check, an equivalence check and a marked exam-style table. Phone-friendly, like an answer sheet that fills itself in.">
@@ -70,71 +70,73 @@ th.last,td.last{border-left:3px solid var(--ink)}
 </style><!--stoa:theme--><style>/* VOICE: calm, plain, one decision at a time for a student revising before an exam
    IDEA: the exam answer sheet, each tap writes the next line
    PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
-   COLOUR and TYPE: Chalk & colour (12 Dec 2026): cream paper #FFFBF2, ink #1E1B2E, the chapter's pastel (--chap) and its strong tone (--acc), green #3BC4A0 for right; Nunito
-   LAYOUT: one column: chunky progress bar, figure on a white tile, answer so far, question, big round buttons, a line saying why. Light only, minimal text */
-:root{color-scheme:light;--bg:#FFFBF2;--card:#fff;--ink:#1E1B2E;--mut:#8A8398;--chap:#FFB4A2;--acc:#F0654A;--ok:#3BC4A0;--okbg:#D5F5EA;--bad:#FF6B5B;--badbg:#FFE3DB;--line:#EEE7D8;--edge:#E7DFCF;--use:#FFF0BF;--cur:var(--chap)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-button{font-family:Nunito,system-ui,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
-h1{font:900 34px/1.05 Nunito,system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 16px;display:flex;align-items:center;gap:12px}
-h1::before{content:"";width:34px;height:34px;border-radius:12px;background:var(--chap);box-shadow:0 3px 0 rgba(30,27,46,.12);flex:none}
-.menu{display:grid;gap:10px}
-.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:14px 18px;border:2px solid var(--edge);border-radius:20px;background:var(--card);color:var(--ink);font:800 17px/1.3 Nunito,system-ui,sans-serif;min-height:60px;cursor:pointer;box-shadow:0 4px 0 var(--edge);transition:transform .12s,box-shadow .12s}
-.menu button:hover{border-color:var(--chap);box-shadow:0 4px 0 var(--chap)}
-.menu button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
-.menu .done{font-weight:800;font-size:14px;white-space:nowrap}
-.menu .done:not(:empty){background:var(--okbg);color:#167a5e;padding:3px 10px;border-radius:99px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.top button{border:0;background:none;color:var(--mut);font:900 16px Nunito,system-ui,sans-serif;padding:10px 4px;min-height:44px;cursor:pointer}
-.bar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .35s cubic-bezier(.3,1.4,.5,1)}
-.cnt{color:var(--mut);font-size:14px;font-weight:800;white-space:nowrap}
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #E63B2E, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#E63B2E;--ok:#111;--bad:#E63B2E;--line:#E3E3E3;--use:#F2F2F2;--cur:#FFE3DF;--chap:#E63B2E}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .card{background:none;border:0;padding:0}
-.fig{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
 .prop{font-size:18px;margin:0 0 10px}
-.q{font-size:21px;font-weight:900;line-height:1.25;margin:18px 2px 12px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
 .opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
-.opts button{min-height:58px;padding:12px 16px;border:2px solid var(--edge);border-radius:18px;background:var(--card);color:var(--ink);font:800 19px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;text-align:center;box-shadow:0 4px 0 var(--edge);transition:background-color .18s,border-color .18s,transform .12s,box-shadow .12s}
-.opts.long button{font-size:16.5px;font-weight:700;text-align:left}
-.opts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
-.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.opts button.right{background:var(--okbg);border-color:var(--ok);box-shadow:0 4px 0 var(--ok);color:var(--ink)}
-.opts button.right::before{content:"✓ ";color:#167a5e}
-.opts button.wrong{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
-.opts button.wrong::before{content:"✗ ";color:var(--bad)}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
 .opts button:disabled{cursor:default}
-.fb{margin-top:12px;padding:12px 14px;border-radius:16px;font-size:16px;min-height:24px}
-.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
 .fb:empty{display:none}
-.next{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--ink);color:#fff;font:900 18px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(30,27,46,.25)}
-.next:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,27,46,.25)}
-.score{font:900 56px/1 Nunito,system-ui,sans-serif;margin-top:16px;color:var(--ink)}
-.sheet{margin-top:12px;padding:10px 14px;font-size:17px;background:var(--card);border-radius:18px;border:2px dashed var(--edge)}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
 .sheet:empty{display:none}
 .sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
 .fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
 .fig .prop + svg{margin-top:4px}
-.part{display:inline-block;background:var(--chap);color:var(--ink);padding:0 10px;border-radius:99px;font-weight:900;margin-right:8px}
-table.t{border-collapse:separate;border-spacing:3px;margin:8px auto;font-size:15px}
-table.t th,table.t td{background:var(--bg);border-radius:8px;padding:5px 9px;text-align:center}
-table.t th{font-weight:900;font-size:13px;color:var(--mut);background:none}
-table.t td.cur{background:var(--chap);outline:3px solid var(--ink);outline-offset:-3px}
-table.t td.ok{font-weight:900}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
 .katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
-svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
 @media (prefers-reduced-motion:no-preference){
- .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
- .opts button.right{animation:pr .45s cubic-bezier(.3,1.6,.5,1)}
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
  .fb:not(:empty){animation:fbin .3s ease-out}
  .fig svg .fill{transition:fill-opacity .45s}
- .score{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
 }
-@keyframes pr{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:none}}
-@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
-@keyframes fbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 
-:root{--chap:#C9B8FF;--acc:#7357F0}
-.sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}</style><!--/stoa:theme-->
+:root{}
+.sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}*{border-radius:0!important}.menu button{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}.opts button,.tog button{box-shadow:none!important}</style><!--/stoa:theme-->
 </head><body>
 <!--stoa:bar--><nav id="stoa-bar" aria-label="Stoa"><a href="../../"><b>Stoa</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Logic</span></nav><!--/stoa:bar-->
 <div class="wrap" id="app"></div>

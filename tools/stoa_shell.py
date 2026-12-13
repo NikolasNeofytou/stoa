@@ -30,25 +30,25 @@ EXTRA = {
     "ece-100/hodos/index.html": "#stoa-bar{position:fixed;top:0;left:0;right:0;z-index:70}body{padding-top:46px!important;box-sizing:border-box}.hodos-intro{top:46px!important}",
 }
 
-CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.5em;flex-wrap:wrap;box-sizing:border-box;width:100%;
-padding:0 16px;min-height:50px;background:#FFFBF2;border-bottom:2px solid #EEE7D8;color:#8A8398;
-font:800 15px/1.3 Nunito,system-ui,sans-serif;position:relative;z-index:50}
-#stoa-bar a{color:#1E1B2E;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-#stoa-bar a:hover{text-decoration:underline;text-decoration-thickness:2px}#stoa-bar a:focus-visible{outline:3px solid #1E1B2E;outline-offset:2px;border-radius:8px}
-#stoa-bar b{font:900 21px Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#1E1B2E}#stoa-bar span[aria-current]{color:#8A8398}
-#stoa-bar i{font-style:normal;color:#CFC6B4}
+CSS = """#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#E63B2E}#stoa-bar a:focus-visible{outline:3px solid #E63B2E;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#E63B2E}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
 html.stoa-framed #stoa-bar{display:none}"""
 
-# Chalk & colour theme for the six hand-made labs (12 Dec 2026): the generated labs' style.css, in the chapter's colours
+# Agora theme for the six hand-made labs (13 Dec 2026): the generated labs' style.css, in the chapter's colours
 OLD_LABS = {
-    "math-101/labs/logic-lab.html": "--chap:#C9B8FF;--acc:#7357F0",
-    "math-101/labs/proofs-lab.html": "--chap:#A8D8FF;--acc:#2C86E0",
-    "math-101/labs/direct-contradiction-lab.html": "--chap:#A8D8FF;--acc:#2C86E0",
-    "math-101/labs/graphs-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
-    "math-101/labs/graphs3-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
-    "math-101/labs/algorithms-lab.html": "--chap:#FFCF9E;--acc:#E8761A",
+    "math-101/labs/logic-lab.html": "",
+    "math-101/labs/proofs-lab.html": "",
+    "math-101/labs/direct-contradiction-lab.html": "",
+    "math-101/labs/graphs-lab.html": "",
+    "math-101/labs/graphs3-lab.html": "",
+    "math-101/labs/algorithms-lab.html": "",
 }
-FONT = '<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">'
+FONT = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">'
 
 
 def block(name, body):
@@ -89,7 +89,7 @@ def apply(rel, trail, title, desc):
     s = s[:m.end()] + bar + s[m.end():]
     if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
         css = (ROOT / "src" / "labs" / "style.css").read_text()
-        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}</style>") + "\n"
+        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style>") + "\n"
         i = s.index("</head>")
         s = s[:i] + theme + s[i:]
     p.write_bytes(s.encode("utf-8"))
