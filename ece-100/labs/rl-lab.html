@@ -141,6 +141,32 @@ svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;
 .sheet h4{margin:8px 0 2px;font:900 13px Inter,sans-serif;color:var(--acc)}
 .trap{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;font:600 15px/1.45 Inter,system-ui,sans-serif}
 .next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+/* gaps (13 Dec 2026): what a wrong answer shows, where it broke, and the fix loop */
+.gtag{display:inline-block;font-weight:800;color:#fff;background:var(--bad,#C8102E);padding:0 6px;margin-right:4px}
+.broke{margin:12px 0;border-top:1px solid var(--ink)}
+.broke h3{font:900 15px Inter,sans-serif;margin:10px 0 2px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:700 16px/1.3 Inter,system-ui,sans-serif}
+.brow small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.brow button{flex:none;font:800 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gaps{margin-bottom:22px}.gaps .exh{margin-top:6px;color:var(--bad,#C8102E)}
+.pips{display:flex;gap:5px;margin-left:auto;flex:none}.pips i{width:14px;height:14px;border:2px solid var(--acc);display:block}.pips i.on{background:var(--acc)}
+.chip.fixc{display:inline-block;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px;margin-bottom:8px}
+.why{font:600 17px/1.5 Inter,system-ui,sans-serif;margin:10px 0}
+/* answering by doing: type it, tap it, drag it */
+.num{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.num input{flex:1;min-width:0;font:800 22px Inter,system-ui,sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:0;height:56px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.num input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.num input.right{border-color:var(--acc);color:var(--acc)}
+.num .u{font:800 18px Inter,system-ui,sans-serif;flex:none}
+.num button,.chkc{flex:none;height:56px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chkc{width:100%;margin-top:6px}.num button:disabled,.chkc:disabled{background:#BDBDBD}
+.hint{font:700 14px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0}
+.hotz{fill:#1F4FE0;fill-opacity:.06;stroke:#1F4FE0;stroke-opacity:.5;stroke-width:1.4;stroke-dasharray:4 3;cursor:pointer}
+.hotz:hover{fill-opacity:.14}.hotz.right{fill-opacity:.22;stroke-dasharray:none;stroke-width:2.4}.hotz.wrong{fill:#C8102E;stroke:#C8102E;fill-opacity:.12}
+.cwrap{touch-action:none;user-select:none;-webkit-user-select:none}
+.crv{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0}
+.crv .hdl{cursor:grab}
+.crv text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 
 :root{  }
 </style></head><body>
@@ -655,13 +681,13 @@ const LAB = { key: 'e100rl', title: 'RL circuits', plates: [
 /* ---- Exam problems: the paper's own wording and numbers first, then new numbers ---- */
 /* Problem 2 · An inductor and an opening switch (exam-first-order, Nilsson 7.1) · 13 marks */
 function p2fig(st, { I, R1, R2, R3, L, v, iL, i1, i3, Req, va, vb }) {
-  const dc = st === 'dc', on = st === 'given' || dc, after = st === 'off' || st === 'zero' || st === 'energy';
+  const dc = st === 'dc', on = st === 'given' || dc, after = st === 'off' || st === 'zero' || st === 'energy' || st === 'open';
   const yT = 40, yB = 140;
   let s = wire([[24, 54], [24, yT], [96, yT]]) + wire([[150, yT], [184, yT]]) + wire([[250, yT], [300, yT], [300, 58]]) + wire([[300, 122], [300, yB], [24, yB], [24, 126]]);
   s += wire([[80, yT], [80, 58]]) + wire([[80, 122], [80, yB]]) + wire([[170, yT], [170, 58]]) + wire([[170, 122], [170, yB]]);
   s += isrc(24, 54, 126, I + ' A', { side: 1 });
   s += res(80, 58, 80, 122, sb('R', '1', ' ' + R1 + ' Ω'), { side: 1 });
-  s += sw(96, yT, 150, yT, on, after ? 'open' : dc ? '' : 'opens at t = 0', { hot: st === 'off' || st === 'zero' });
+  s += sw(96, yT, 150, yT, on, after ? 'open' : dc ? '' : 'opens at t = 0', { hot: st === 'off' || st === 'zero' || st === 'open' });
   s += txt(98, 22, '+', { size: 12, c: '#777' }) + txt(123, 22, sb('v', 'sw'), { size: 12, c: '#777', it: true }) + txt(148, 22, '−', { size: 13, c: '#777' });
   s += res(170, 58, 170, 122, sb('R', '3', ' ' + R3 + ' Ω'), { side: 1 });
   s += res(184, yT, 250, yT, sb('R', '2', ' ' + R2 + ' Ω'));
@@ -686,28 +712,106 @@ function p2(fresh) {
   const Req = R2 + R3, tau = L / Req, k = 1000 / tau, va = I * R1, vb = -R3 * iL, w0 = 0.5 * (L / 1000) * iL * iL, W2 = (w0 * R2) / Req, W3 = (w0 * R3) / Req;
   const F = { ...P, v, iL, i1, i3, Req, va, vb };
   const ks = f3(k), e = `e^{-${ks}t}`;
+  const Z = { I: ['I', 4, 50, 40, 80], R1: ['R1', 62, 54, 50, 72], R3: ['R3', 152, 54, 56, 72], R2: ['R2', 180, 22, 76, 32], L: ['L', 280, 54, 42, 72] };
+  const zones = Object.values(Z);
   const steps = [
-    { part: 'a', q: 'Closed a long time. Draw the circuit at $t < 0$ first, with the inductor as…', o: ['a wire: dc', 'an open circuit', `a ${f3(iL)} A source`], w: 'At dc, $v_L = L\\,di/dt = 0$: the inductor is a short.', state: 'given', after: 'dc' },
-    { part: 'a', q: `Node voltage $v$: ${I} A into $R_1$, $R_3$ and $R_2$ side by side.`, o: nopts(v, [I * R1, I * R2, I / (1 / R1 + 1 / R3), I * Req], 'V'), w: 'One node equation, all three branches to ground.', line: `$v\\left(\\tfrac1{${R1}} + \\tfrac1{${R3}} + \\tfrac1{${R2}}\\right) = ${I} \\Rightarrow v = ${f3(v)}$ V`, state: 'dc' },
-    { part: 'a', q: '$i_L(0^-)$, $i_{R1}$ and $i_{R3}$:', o: [`${f3(iL)} A, ${f3(i1)} A, ${f3(i3)} A`, `${f3(i1)} A, ${f3(iL)} A, ${f3(i3)} A`, `${f3(I)} A, 0, 0`, `${f3(I / 3)} A each`], w: `Each is $v$ over its resistor. Check: they add to ${I} A.`, line: `$i_L(0^-) = ${m3(v)}/${R2} = ${f3(iL)}$ A, $i_{R1} = ${f3(i1)}$ A, $i_{R3} = ${f3(i3)}$ A`, state: 'dc' },
-    { part: 'b', q: 'For $t > 0$ the inductor sees…', o: [`$R_2 + R_3 = ${f3(Req)}\\,\\Omega$`, `$R_1 + R_2 + R_3 = ${f3(R1 + Req)}\\,\\Omega$`, `$R_2 + R_1 \\parallel R_3 = ${f3(R2 + par(R1, R3))}\\,\\Omega$`], w: 'The open switch cuts off the source and $R_1$. The loop is L, $R_2$, $R_3$ in series.', line: `$R = R_2 + R_3 = ${f3(Req)}\\,\\Omega$ ($R_1$ is cut off)`, state: 'off' },
-    { part: 'b', q: '$\\tau$ =', o: nopts(tau, [L / (R1 + Req), L / (R2 + par(R1, R3)), L * Req], 'ms'), w: '$L/R$.', line: `$\\tau = ${L}\\text{ mH}/${f3(Req)}\\,\\Omega = ${f3(tau)}$ ms, $1/\\tau = ${ks}\\text{ s}^{-1}$`, state: 'off' },
-    { part: 'c', q: '$i_L(0^+)$ and $i_L(\\infty)$:', o: [`${f3(iL)} A and 0`, `0 and ${f3(iL)} A`, `${f3(iL)} A and ${f3(iL)} A`], w: 'Continuity at $0^+$; no source in its loop afterwards, so it dies away.', state: 'given', after: 'zero' },
-    { part: 'c', q: 'So $i_L(t)$ =', o: [`$${f3(iL)}${e}$ A`, `$${f3(iL)}(1 - ${e})$ A`, `$${f3(iL)}e^{-${f3(tau)}t}$ A`], w: 'Natural response: $i_L(0^+)e^{-t/\\tau}$. With t in seconds the rate is $1/\\tau$.', line: `$i_L(t) = ${f3(iL)}${e}$ A, $t \\ge 0$`, state: 'zero' },
-    { part: 'd', q: '$v_{sw}(0^-)$ =', o: ['0: the switch is closed', `${f3(v)} V`, `${f3(va)} V`], w: 'A closed switch is a wire: no voltage across it.', line: '$v_{sw}(0^-) = 0$', state: 'given' },
-    { part: 'd', q: 'For $t > 0$, $v_a$ =', o: nopts(va, [v, 0, I * (R1 + Req)], 'V'), w: `The source now drives $R_1$ alone: ${I} × ${R1}.`, line: `$v_a = ${I}(${R1}) = ${f3(va)}$ V`, state: 'zero' },
-    { part: 'd', q: 'and $v_b$ =', o: [`$-${R3}\\,i_L = ${m3(vb)}${e}$ V`, `$+${R3}\\,i_L = ${m3(-vb)}${e}$ V`, `$-${R2}\\,i_L = ${m3(-R2 * iL)}${e}$ V`], w: '$i_L$ goes down through L and comes back up through $R_3$, so b sits below ground.', line: `$v_b = -${R3}\\,i_L = ${m3(vb)}${e}$ V`, state: 'zero' },
-    { part: 'd', q: 'So $v_{sw} = v_a - v_b$ starts at… and settles to…', o: [`${f3(va - vb)} V, settling to ${f3(va)} V`, `${f3(va)} V, settling to 0`, `0, rising to ${f3(va)} V`, `${f3(va + vb)} V, settling to ${f3(va)} V`], w: 'At $0^+$ the two add; then $v_b$ dies away. The largest value is at $0^+$.', line: `$v_{sw} = ${f3(va)} + ${f3(-vb)}${e}$ V: ${f3(va - vb)} V at $0^+$, ${f3(va)} V final`, state: 'zero' },
-    { part: 'e', q: 'Energy in L at $t = 0$:', o: nopts(w0, [2 * w0, w0 / 2, (L / 1000) * iL], 'J'), w: '$\\tfrac12Li^2$.', line: `$w(0) = \\tfrac12(${L / 1000})(${m3(iL)})^2 = ${f3(w0)}$ J`, state: 'energy' },
-    { part: 'e', q: 'How do $R_2$ and $R_3$ share it?', o: [`${f3(W2)} J and ${f3(W3)} J`, `${f3(W3)} J and ${f3(W2)} J`, `${f3(w0 / 2)} J each`], w: `Same current in both (series), so in the ratio of R: ${R2} : ${R3}.`, line: `<b>$W_{R2} = ${f3(W2)}$ J, $W_{R3} = ${f3(W3)}$ J, total ${f3(W2 + W3)} J = $w(0)$</b>`, state: 'energy' },
+    { part: 'a', q: 'Closed a long time, so dc. One part acts as a plain wire now. Tap it.', tap: { zones, right: 'L', miss: { R1: ['dc', 'A resistor stays a resistor at dc.'], R2: ['dc', 'A resistor stays a resistor at dc.'], R3: ['dc', 'A resistor stays a resistor at dc.'], I: ['dc', 'The source keeps pushing its current.'] } }, w: 'At dc, $v_L = L\\,di/dt = 0$: the inductor is a wire.', gap: 'dc', state: 'given', after: 'dc' },
+    { part: 'a', q: `Node voltage $v$ (top of $R_1$, $R_3$ and $R_2$):`, num: { v, u: 'V', miss: [[I * R1, null, `That is all ${I} A through $R_1$ alone. It splits three ways.`], [I / (1 / R1 + 1 / R3), 'dc', 'You left out the inductor branch: at dc L is a wire, so $R_2$ goes to ground and takes current too.'], [I * R2, null, `That is all ${I} A through $R_2$.`], [I * (R1 + R2 + R3), null, 'The three branches are side by side, not in series.']] }, w: 'One node equation, all three branches to ground.', line: `$v\\left(\\tfrac1{${R1}} + \\tfrac1{${R3}} + \\tfrac1{${R2}}\\right) = ${I} \\Rightarrow v = ${f3(v)}$ V`, gap: 'dc', state: 'dc' },
+    { part: 'a', q: '$i_L(0^-)$ =', num: { v: iL, u: 'A', miss: [[i1, null, 'That is the current in $R_1$.'], [i3, null, 'That is the current in $R_3$.'], [I, 'dc', `Not all ${I} A: $R_1$ and $R_3$ take their share.`], [0, 'dc', 'At dc L is a wire: it carries current.']] }, w: '$v/R_2$, since L is a wire in series with $R_2$.', line: `$i_L(0^-) = ${m3(v)}/${R2} = ${f3(iL)}$ A, $i_{R1} = ${f3(i1)}$ A, $i_{R3} = ${f3(i3)}$ A`, gap: 'dc', state: 'dc' },
+    { part: 'b', q: 'The switch opens. Tap the resistor the inductor no longer sees.', tap: { zones, right: 'R1', miss: { R2: ['rth', '$R_2$ is still in the loop with L.'], R3: ['rth', '$R_3$ is still in the loop with L.'], I: ['rth', 'Tap a resistor.'], L: ['rth', 'Tap a resistor.'] } }, w: 'The open switch cuts off the source and $R_1$. L, $R_2$ and $R_3$ form one loop, in series.', line: `$R = R_2 + R_3 = ${f3(Req)}\\,\\Omega$ ($R_1$ is cut off)`, gap: 'rth', state: 'open', after: 'off' },
+    { part: 'b', q: '$\\tau$ =', num: { v: tau, u: 'ms', miss: [[L / (R1 + Req), 'rth', 'You kept $R_1$: the open switch cuts it off.'], [L / (R2 + par(R1, R3)), 'rth', '$R_2$ and $R_3$ are in series; $R_1$ is gone.'], [L * Req, 'tau', 'That is $L \\times R$. It is $L/R$.'], [(1000 * Req) / L, 'tau', 'That is $R/L$, the rate $1/\\tau$ in s⁻¹, not $\\tau$.'], [L / R2, 'rth', '$R_3$ is in the loop too.'], [L / R3, 'rth', '$R_2$ is in the loop too.']] }, w: '$L/R$ with $R = R_2 + R_3$.', line: `$\\tau = ${L}\\text{ mH}/${f3(Req)}\\,\\Omega = ${f3(tau)}$ ms, $1/\\tau = ${ks}\\text{ s}^{-1}$`, gap: 'tau', state: 'off' },
+    { part: 'c', q: '$i_L(0^+)$ =', num: { v: iL, u: 'A', miss: [[0, 'cont', 'It cannot drop to 0 at once: $i_L$ is continuous.'], [iL / 2, 'cont', 'It does not jump at all.']] }, w: 'Continuity: $i_L(0^+) = i_L(0^-)$. For this instant L is a current source.', gap: 'cont', state: 'open', after: 'zero' },
+    { part: 'c', q: 'Sketch $i_L(t)$: drag its start, its end, and τ.', curve: { T: 5 * tau, lo: 0, hi: iL * 1.2, x0: iL, xf: 0, tau, u: 'A', lab: sb('i', 'L', ' (A)'), gaps: { x0: 'cont', xf: 'form', tau: 'tau' } }, w: 'Natural response: starts at $i_L(0^+)$, dies to 0, 63% of the way down at $\\tau$.', line: `$i_L(t) = ${f3(iL)}${e}$ A, $t \\ge 0$`, gap: 'form', state: 'zero' },
+    { part: 'd', q: '$v_{sw}(0^-)$ =', num: { v: 0, u: 'V', miss: [[v, null, 'That is the node voltage. A closed switch joins a and b: no voltage across it.']] }, w: 'A closed switch is a wire.', line: '$v_{sw}(0^-) = 0$', state: 'given' },
+    { part: 'd', q: 'For $t > 0$, $v_a$ =', num: { v: va, u: 'V', miss: [[v, null, 'That was before. Now the source drives $R_1$ alone.'], [0, null, 'The source still pushes its current, through $R_1$.']] }, w: `${I} A through $R_1$ alone.`, line: `$v_a = ${I}(${R1}) = ${f3(va)}$ V`, state: 'zero' },
+    { part: 'd', q: '$v_b(0^+)$ =', num: { v: vb, u: 'V', miss: [[-vb, 'jump', 'Sign: $i_L$ comes back up through $R_3$, so b sits below ground.'], [-R2 * iL, 'rth', '$v_b$ is across $R_3$, not $R_2$.'], [0, 'jump', '$v_b$ jumps at $0^+$: $R_3$ now carries $i_L$.'], [R2 * iL, 'jump', 'Across $R_3$, and with a minus.']] }, w: `$v_b = -R_3\\,i_L$.`, line: `$v_b = -${R3}\\,i_L = ${m3(vb)}${e}$ V`, gap: 'jump', state: 'zero' },
+    { part: 'd', q: '$v_{sw}(0^+) = v_a - v_b$ =', num: { v: va - vb, u: 'V', miss: [[va + vb, 'jump', '$v_b$ is negative: minus a negative adds.'], [va, null, 'Add the part from $v_b$.'], [-vb, null, 'Add $v_a$ too.']] }, w: `It is largest here; then $v_b$ dies away and $v_{sw}$ settles to ${f3(va)} V.`, line: `$v_{sw} = ${f3(va)} + ${f3(-vb)}${e}$ V: ${f3(va - vb)} V at $0^+$ (largest), ${f3(va)} V final`, gap: 'jump', state: 'zero' },
+    { part: 'e', q: 'Energy in L at $t = 0$:', num: { v: w0, u: 'J', miss: [[2 * w0, 'energy', 'You left out the ½.'], [(L / 1000) * iL, 'energy', 'The current is squared: $\\tfrac12Li^2$.'], [0.5 * L * iL * iL, 'energy', 'L in henries: mH ÷ 1000.'], [(L / 1000) * iL * iL, 'energy', 'You left out the ½.']] }, w: '$\\tfrac12Li^2$.', line: `$w(0) = \\tfrac12(${L / 1000})(${m3(iL)})^2 = ${f3(w0)}$ J`, gap: 'energy', state: 'energy' },
+    { part: 'e', q: `Energy that ends in $R_3$ (${R3} Ω):`, num: { v: W3, u: 'J', miss: [[W2, 'energy', 'That is $R_2$’s share. In series the bigger R takes more.'], [w0 / 2, 'energy', 'Not half each: the same current, so shared by R.'], [w0, 'energy', '$R_2$ takes some too.']] }, w: `Series: share by R, ${R3}/${Req} of it.`, line: `<b>$W_{R2} = ${f3(W2)}$ J, $W_{R3} = ${f3(W3)}$ J, total ${f3(W2 + W3)} J = $w(0)$</b>`, gap: 'energy', state: 'energy' },
   ];
   return { marks: 13, fig: (st) => p2fig(st, F), steps,
-    states: { given: 'As drawn', dc: 't < 0 · dc: L is a wire', off: 't > 0 · look in from L', zero: 't = 0⁺ · L holds its current', energy: 'Where the energy goes' },
+    states: { given: 'As drawn', open: 't > 0 · the switch is open', dc: 't < 0 · dc: L is a wire', off: 't > 0 · look in from L', zero: 't = 0⁺ · L holds its current', energy: 'Where the energy goes' },
     text: `The switch between nodes $a$ and $b$ has been closed for a long time and opens at $t = 0$. $v_{sw}$ is the voltage across the switch, $+$ on the $a$ side. ${I} A, $R_1 = ${R1}\\,\\Omega$, $R_2 = ${R2}\\,\\Omega$, $R_3 = ${R3}\\,\\Omega$, $L = ${L}$ mH.`,
     parts: [['a', 3, 'Find $i_L(0^-)$ and the currents in $R_1$ and $R_3$ at $t = 0^-$.'], ['b', 2, 'Find the time constant for $t > 0$.'], ['c', 2, 'Find $i_L(t)$ for $t \\ge 0$.'], ['d', 3, 'Find $v_{sw}(0^-)$, $v_{sw}(0^+)$ and $v_{sw}(t)$. When is it largest, and what does it settle to?'], ['e', 3, 'Energy dissipated in $R_2$ and in $R_3$ for $t > 0$. Check the total.']],
     trap: "$R_1$ is not in $\\tau$: once the switch opens, the inductor's loop no longer reaches it, yet the source still sets $v_a$ on the other side of the switch. That is why $v_{sw}$ is largest at $0^+$." };
 }
 LAB.exams = [{ id: 'p2', src: 'P2', title: 'An inductor and an opening switch', make: p2 }];
+
+/* ---- Gaps: the misunderstandings a wrong answer shows, and how to fill each one ---- */
+const fig1 = (o) => svg(riseCirc({ ...o, vL: '' }), 360, 132);
+const fig2 = (o) => svg(decayCirc(o), 360, 132);
+const dcase = () => { const [Ra, Rb] = pick([[12, 6], [6, 3], [20, 5], [10, 10], [12, 4], [6, 6], [24, 8], [15, 10]]); return { V: pick([12, 18, 24, 30, 36, 48]), Rs: pick([2, 3, 4, 6, 8]), L: pick([10, 20, 40, 50, 80]), Ra, Rb }; };
+const rcase = () => ({ V: pick([6, 9, 12, 18, 24, 36]), R: pick([2, 3, 4, 5, 6, 8, 10]), L: pick([10, 20, 30, 40, 60, 80]) });
+LAB.gaps = {
+  dc: { name: 'At dc, L is a wire', see: { plate: 'rise', from: R1dur - 1.2, to: R1dur },
+    why: 'When the current has stopped changing, $v_L = L\\,di/dt = 0$. No voltage with current flowing: the inductor is a plain wire, and it shorts whatever sits beside it.',
+    alt: 'Imagine the coil has finished "spinning up": nothing is changing any more, so it does nothing to the circuit. Replace it by a wire and solve the resistor circuit.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs, Req = par(c.Ra, c.Rb); return { fig: fig2({ ...c, open: false }), q: 'Closed for a long time. The current in L is…', num: { v: i0, u: 'A', miss: [[c.V / (c.Rs + Req), 'dc', 'You left the two resistors in: L shorts them.'], [c.V / (c.Rs + c.Ra + c.Rb), 'dc', 'You put them in series: L shorts them.'], [0, 'dc', 'L is a wire, so current flows through it.']] }, w: `L is a wire, so the ${c.Ra} Ω and ${c.Rb} Ω are shorted: ${c.V}/${c.Rs}.` }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'Long after the switch closed, $v_L$ =', num: { v: 0, u: 'V', miss: [[c.V, 'dc', 'That is right after the switch. Long after, nothing changes, so $v_L = 0$.']] }, w: 'Steady current, so $di/dt = 0$ and $v_L = 0$. All of the source is on R.' }; },
+      () => { const c = dcase(); return { fig: fig2({ ...c, open: false }), q: `Closed for a long time. Current in the ${c.Ra} Ω?`, num: { v: 0, u: 'A', miss: [[(c.V / c.Rs) * c.Rb / (c.Ra + c.Rb), 'dc', 'That is after the switch opens. Now L is a wire across it.'], [c.V / (c.Rs + c.Ra), 'dc', 'L is a wire straight across it.']] }, w: 'L is a wire straight across it: no voltage, so no current.' }; },
+    ])() },
+  cont: { name: 'Inductor current cannot jump', see: { plate: 'decay', from: Dpre - 0.5, to: Dpre + 0.9 },
+    why: 'The current in an inductor is continuous: $i_L(0^+) = i_L(0^-)$. A jump would need $di/dt$ infinite, so an infinite voltage. Find it before the switch, carry it across.',
+    alt: 'Think of a heavy flywheel: it cannot stop or start in no time. Everything else in the circuit may change at once (currents in resistors, $v_L$); the inductor current may not.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs; return { fig: fig2({ ...c, open: true }), q: `$i_L(0^-) = ${f3(i0)}$ A. The switch opens. $i_L(0^+)$ =`, num: { v: i0, u: 'A', miss: [[0, 'cont', 'It cannot drop to 0 at once.'], [i0 / 2, 'cont', 'It does not change at all at the switch.']] }, w: 'Same current, new path: it now goes up through the resistors.' }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'The inductor was empty. Just after the switch closes, $i_L$ =', num: { v: 0, u: 'A', miss: [[c.V / c.R, 'cont', 'That is where it ends, not where it starts.']] }, w: 'It was 0 just before, so it is 0 just after. It grows from there.' }; },
+      () => { const a = pick([2, 3, 4, 5, 6]), b = a + pick([2, 3, 4]); return { q: `Before the switch, $i_L = ${a}$ A. After it, the circuit would settle at ${b} A. Right after the switch, $i_L$ =`, num: { v: a, u: 'A', miss: [[b, 'cont', 'That is where it heads, not where it starts.'], [0, 'cont', 'It cannot drop to 0 at once.']] }, w: `It starts where it was, ${a} A, and heads for ${b} A.` }; },
+    ])() },
+  jump: { name: 'Inductor voltage jumps, and its sign', see: { plate: 'decay', from: Dpre - 0.2, to: Dpre + 1.2 },
+    why: 'The voltage across L is not continuous. At $0^+$, treat L as a current source of $i_L(0^+)$ and find its voltage from the rest of the circuit. If the current comes back up through the resistors, $v_L$ is negative: L is delivering.',
+    alt: 'Draw the arrow of $i_L$ going down through L. Follow it round: it climbs up through the resistor, so the top of the resistor (and of L) sits below the bottom. $v_L = -R\\,i_L$.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs, Req = par(c.Ra, c.Rb), v0 = -Req * i0; return { fig: fig2({ ...c, open: true }), q: `$i_L(0^+) = ${f3(i0)}$ A goes up through ${c.Ra} Ω ∥ ${c.Rb} Ω. $v_L(0^+)$ =`, num: { v: v0, u: 'V', miss: [[-v0, 'jump', 'Sign: the current comes back up through the resistors.'], [0, 'jump', '$v_L$ jumps at the switch; only $i_L$ cannot.']] }, w: `$-${f3(Req)}\\times${f3(i0)}$: negative, and it jumped from 0.` }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'Empty inductor, switch closes. $v_L(0^+)$ =', num: { v: c.V, u: 'V', miss: [[0, 'jump', 'That is long after. Right after, R has no current, so all of V is on L.']] }, w: 'No current yet, so nothing on R: the whole source is on L.' }; },
+    ])() },
+  rth: { name: 'R seen by L after the switch', fig: () => svg(thevCirc({ V: 24, R1: 6, R2: 3, R3: 2, L: 20, closed: true }), 360, 132),
+    why: 'For $\\tau$, use the resistance L sees for $t > 0$: switch sources off (a voltage source becomes a wire, a current source a gap), stand at L’s terminals and combine what you meet. Anything a switch has cut off is not there.',
+    alt: 'Walk out from one terminal of L, back to the other. Resistors you must pass one after another add; two routes side by side go in parallel. A resistor with a wire (a dead source) straight across it carries nothing.',
+    drill: () => pick([
+      () => { const [R1, R2] = pick([[6, 3], [4, 4], [12, 6], [10, 10], [3, 6], [20, 5]]), R3 = pick([1, 2, 3, 4, 5, 6]), Rt = R3 + par(R1, R2); return { fig: svg(thevCirc({ V: 12, R1, R2, R3, L: 20, closed: true }), 360, 132), q: '$R_{Th}$ seen by the inductor:', num: { v: Rt, u: 'Ω', miss: [[R1 + R2 + R3, 'rth', 'With the source a wire, $R_1$ and $R_2$ are side by side, not in series.'], [R3, 'rth', '$R_1 \\parallel R_2$ is still in the path.'], [par(R1, R2), 'rth', '$R_3$ is in series too.'], [R1 + R3, 'rth', '$R_2$ sits across: $R_1 \\parallel R_2$.']] }, w: `$${R1} \\parallel ${R2} + ${R3}$.` }; },
+      () => { const c = dcase(), Req = par(c.Ra, c.Rb); return { fig: fig2({ ...c, open: true }), q: 'Switch open. Resistance L sees:', num: { v: Req, u: 'Ω', miss: [[c.Ra + c.Rb, 'rth', 'They are side by side across L, not in series.'], [c.Rs + Req, 'rth', 'The source branch is cut off by the switch.'], [c.Rs + c.Ra + c.Rb, 'rth', 'The source branch is cut off, and the two are in parallel.']] }, w: `The source branch is cut off; ${c.Ra} Ω and ${c.Rb} Ω are side by side.` }; },
+    ])() },
+  tau: { name: 'τ = L/R and the e⁻ⁿ numbers', see: { plate: 'tau', from: 0, to: Tdur },
+    why: '$\\tau = L/R$: L on top (more inductance, slower), R underneath (more resistance, faster). mH over Ω gives ms. After $\\tau$ a response has gone 63% of the way, after $2\\tau$ 86%, $3\\tau$ 95%, $5\\tau$ done.',
+    alt: 'Units check: $L$ in henries is V·s/A, $R$ is V/A, so $L/R$ is seconds. $RL$ or $R/L$ would not be a time. And $e^{-t/\\tau}$ written with t in seconds becomes $e^{-(1/\\tau)t}$: 5 ms gives $e^{-200t}$.',
+    drill: () => pick([
+      () => { const c = rcase(), tau = c.L / c.R; return { fig: fig1({ ...c, closed: true }), q: '$\\tau$ =', num: { v: tau, u: 'ms', miss: [[c.R * c.L, 'tau', 'That is $L \\times R$. It is $L/R$.'], [(1000 * c.R) / c.L, 'tau', 'That is $R/L$, the rate, not $\\tau$.']] }, w: `${c.L} mH / ${c.R} Ω.` }; },
+      () => { const n = pick([1, 2, 3, 5]); return { q: `After ${n === 1 ? '' : n}$\\tau$, a rising $i_L$ has gone what percentage of the way?`, num: { v: 100 * (1 - Math.exp(-n)), u: '%', miss: [[100 * Math.exp(-n), 'tau', 'That is what is left, not how far it has gone.'], [50 * n, 'tau', 'It is not linear: $1 - e^{-n}$.']] }, w: `$1 - e^{-${n}}$.` }; },
+      () => { const tau = pick([2, 4, 5, 8, 10, 20, 25]); return { q: `$\\tau = ${tau}$ ms. With t in seconds, $e^{-t/\\tau} = e^{-kt}$. k =`, num: { v: 1000 / tau, u: 's⁻¹', miss: [[tau, 'tau', 'That is $\\tau$ itself. The number in front of t is $1/\\tau$, in s⁻¹.'], [tau / 1000, 'tau', 'That is $\\tau$ in seconds. You need $1/\\tau$.']] }, w: `$1/\\tau = ${f3(1000 / tau)}\\text{ s}^{-1}$.`}; },
+    ])() },
+  form: { name: 'Writing x(t): start, end, τ', see: { plate: 'rise', from: R1pre, to: R1dur },
+    why: '$x(t) = x_f + [x(0^+) - x_f]\\,e^{-t/\\tau}$. Three numbers and you are done: where it starts, where it ends, how fast.',
+    alt: 'Check any answer by its two ends: put $t = 0$ and you must get the start; let $t \\to \\infty$ and you must get the end. $6e^{-200t}$ starts at 6 and ends at 0; $6(1 - e^{-200t})$ starts at 0 and ends at 6.',
+    drill: () => { const x0 = pick([0, 2, 3, 4, 6]), xf = pick([0, 1, 5, 8, 10].filter((v) => v !== x0)), tau = pick([2, 4, 5, 10]);
+      return { q: `$i_L(0^+) = ${x0}$ A, $i_L(\\infty) = ${xf}$ A, $\\tau = ${tau}$ ms. Drag the curve into place.`, curve: { T: 5 * tau, lo: 0, hi: Math.max(x0, xf) * 1.2, x0, xf, tau, u: 'A', lab: sb('i', 'L', ' (A)'), gaps: { x0: 'cont', xf: 'form', tau: 'tau' } }, w: `$i_L = ${xf} + (${x0} - ${xf})e^{-t/${tau}\\text{ ms}}$ A.` }; } },
+  energy: { name: 'Energy ½Li² and how it is shared', see: { plate: 'decay', from: Dpre, to: Ddur },
+    why: 'The inductor stores $w = \\tfrac12Li^2$. In a natural response all of it ends as heat in the resistors: in series they share in the ratio of R (same current), in parallel in the ratio of 1/R (same voltage).',
+    alt: 'Series: same $i$, so $i^2R$ is biggest for the biggest R. Parallel: same $v$, so $v^2/R$ is biggest for the smallest R.',
+    drill: () => pick([
+      () => { const L = pick([20, 40, 50, 80, 100]), i = pick([2, 3, 4, 5, 6]), w = 0.5 * (L / 1000) * i * i; return { q: `${L} mH carrying ${i} A stores…`, num: { v: w, u: 'J', miss: [[2 * w, 'energy', 'You left out the ½.'], [(L / 1000) * i, 'energy', 'The current is squared.'], [0.5 * L * i * i, 'energy', 'L in henries: mH ÷ 1000.']] }, w: `$\\tfrac12(${L / 1000})(${i})^2$.` }; },
+      () => { const a = pick([2, 3, 4, 6]), b = a * pick([2, 3]), W = pick([0.6, 1.2, 1.8, 2.4]); return { q: `${W} J ends in ${a} Ω and ${b} Ω in series. The ${b} Ω takes…`, num: { v: (W * b) / (a + b), u: 'J', miss: [[(W * a) / (a + b), 'energy', 'Reversed: in series the bigger R takes more.'], [W / 2, 'energy', 'Not half each: the same current, so by R.']] }, w: `Same current: share by R, ${b}/${a + b} of it.` }; },
+      () => { const a = pick([3, 4, 6]), b = a * 2, W = pick([0.6, 0.9, 1.2, 1.8]); return { q: `${W} J ends in ${a} Ω and ${b} Ω in parallel. The ${a} Ω takes…`, num: { v: (W * b) / (a + b), u: 'J', miss: [[(W * a) / (a + b), 'energy', 'Reversed: in parallel the smaller R takes more.'], [W / 2, 'energy', 'Not half each: the same voltage, so by 1/R.']] }, w: `Same voltage: share by 1/R, so the smaller one takes more, ${b}/${a + b}.` }; },
+    ])() },
+  twice: { name: 'A second switching starts a new problem', see: { plate: 'twice', from: Spre, to: Sdur },
+    why: 'At each switching time, take the value reached as the new start, find the new final value and the new $\\tau$ from the circuit after it, and shift the clock: $e^{-(t - t_1)/\\tau_2}$.',
+    alt: 'Cut the time line at $t_1$ into two ordinary problems. The only link between them is $i_L(t_1)$, carried across like $i_L(0)$.',
+    drill: () => pick([
+      () => { const a = pick([2, 3]), b = pick([6, 8]), m = pick([1, 2]), i1 = b + (a - b) * Math.exp(-m); return { q: `$i_L = ${b} + (${a} - ${b})e^{-t/\\tau_1}$ until $t_1 = ${m}\\tau_1$, when the switch moves. $i_L(t_1^+)$ =`, num: { v: i1, u: 'A', miss: [[b, 'twice', 'It has not reached the end yet.'], [a, 'twice', 'That is where it started.'], [b * (1 - Math.exp(-m)), 'twice', 'That forgets it started at ' + a + ' A.']] }, w: `Evaluate the first piece at $t_1$: $e^{-${m}}$.` }; },
+      () => { const L = pick([20, 30, 40, 60]), R1 = pick([2, 3, 4]), R2 = pick([2, 4, 6, 8]); return { fig: svg(twoCirc({ V: 12, R1, R2, L, shut: false }), 360, 150), q: `S shorted the ${R2} Ω until $t_1$, then opens. $\\tau_2$ after $t_1$ =`, num: { v: L / (R1 + R2), u: 'ms', miss: [[L / R1, 'twice', 'That was $\\tau_1$. After $t_1$ the circuit is different: both resistors.'], [L / R2, 'rth', 'Both resistors are in series now.']] }, w: 'New circuit, new τ: both resistors in series.' }; },
+    ])() },
+};
+/* tag each question with the gap a wrong answer shows (index = step; g = per wrong option) */
+const tag = (f, gs, gm = {}) => (...a) => { const P = f(...a); P.steps.forEach((s, i) => { if (gs[i]) s.gap = gs[i]; if (gm[i]) s.g = gm[i]; }); return P; };
+const TAGS = {
+  rise: [['cont', 'tau', 'dc', 'energy'], { 0: { 1: 'cont', 2: 'jump', 3: 'cont' } }, ['cont', 'dc', 'tau', 'form', 'form', 'jump', 'tau']],
+  decay: [['dc', 'cont', 'rth', 'energy'], { 1: { 1: 'cont', 2: 'jump', 3: 'cont' } }, ['dc', 'cont', 'rth', 'tau', 'jump', null, 'energy']],
+  tau: [['tau', 'dc', 'tau', 'tau', 'tau'], {}, ['rth', 'rth', 'tau', 'dc', 'tau']],
+  twice: [['dc', 'cont', 'twice', 'twice', 'twice'], {}, ['dc', 'dc', 'tau', 'twice', 'twice', 'twice']],
+};
+LAB.plates.forEach((p) => { const [pg, pm, tg] = TAGS[p.id]; p.predict = tag(p.predict, pg, pm); p.turn = tag(p.turn, tg); });
+LAB.exams[0].make = p2; // its steps carry their own gaps
 
 /* PHYS-150 lab engine: a lab is a list of plates, each with three tabs.
    Watch: the scene plays (pause, replay, scrub), live numbers underneath.
@@ -736,6 +840,24 @@ const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 LAB.exams = LAB.exams || [];
 LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
   .concat(LAB.exams.map((e) => ['x-' + e.id, e.title + ' · Exam', () => e.make(true)]));
+/* ---- gaps: every wrong answer names the misunderstanding it shows (step.gap, or step.g[index of the wrong option]).
+   LAB.gaps = {id: {name, see?: {plate, from, to}, why, alt, drill: () => {q, o, w, fig?}}}. A gap stays open until two
+   first-try right answers in a row in its fix loop; then it comes back about a day later for one check. ---- */
+LAB.gaps = LAB.gaps || {};
+const GK = LAB.key + ':gaps';
+let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
+const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
+const gapOf = (st, j) => { const g = (st.g && st.g[j]) || st.gap; return g && LAB.gaps[g] ? g : null; };
+function note(g) { if (!g || !LAB.gaps[g]) return null; const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave(); return g; }
+const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${LAB.gaps[g].name}</span><button type="button" data-g="${g}">Fix it ›</button></div>`).join('')}</div>` : '');
+const wireBroke = () => app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start('g-' + b.dataset.g)));
+const due = (r) => r.state === 'closed' && r.due && Date.now() >= r.due;
+function gapMenu() {
+  const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || due(gaps[g])));
+  if (!rows.length) return '';
+  return `<div class="gaps"><h2 class="exh">Gaps to fill</h2>${rows.map((g) => `<div class="brow"><span>${LAB.gaps[g].name}<small>${gaps[g].state === 'open' ? 'missed ' + gaps[g].miss + '×' : 'check it stuck'}</small></span><button type="button" data-k="g-${g}">${gaps[g].state === 'open' ? 'Fix it' : 'Check'} ›</button></div>`).join('')}</div>`;
+}
+LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ steps: [0, 1, 2].map(() => LAB.gaps[g].drill()) })]));
 const TABS = [['', 'Watch'], ['-p', 'Predict'], ['-t', 'Your turn']];
 
 /* ---- the scene player ---- */
@@ -782,14 +904,15 @@ function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onE
 /* ---- menu: one row per plate, three ways in ---- */
 function menu() {
   stopAll();
-  app.innerHTML = `<h1>${LAB.title}</h1><div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+  app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
   if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb"><button type="button" data-k="x-${e.id}">${X.marks} marks${done['x-' + e.id] ? `<b> ✓ ${done['x-' + e.id]}</b>` : ''}</button></div></div>`; }).join('')}</div>`;
-  app.querySelectorAll('.pmenu button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  app.querySelectorAll('.pmenu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
   history.replaceState(null, '', location.pathname + location.search);
 }
 const head = (p, s, extra = '') => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra || `<span class="ptitle">${p.title}</span>`}</div><div class="tabs" role="tablist">${TABS.map(([x, t]) => `<button type="button" role="tab" data-k="${p.id + x}" aria-selected="${x === s}">${t}</button>`).join('')}</div>`;
 const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
 function start(k, fresh = false) {
+  if (k.startsWith('g-')) { const g = k.slice(2); if (!LAB.gaps[g]) return menu(); history.replaceState(null, '', '#' + k); return fix(g); }
   if (k.startsWith('x-')) { const e = LAB.exams.find((x) => 'x-' + x.id === k); if (!e) return menu(); history.replaceState(null, '', '#' + k); return exam(e, e.make(fresh)); }
   const m = k.match(/^(.*?)(-p|-t)?$/); const p = LAB.plates.find((x) => x.id === m[1]);
   if (!p) return menu();
@@ -806,7 +929,7 @@ function watch(p) {
 }
 function run(p, s, P) {
   const id = p.id + s;
-  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length;
+  let i = 0, slips = 0, slipped = false; const lines = [], hit = new Set(); const N = P.steps.length;
   const bar = () => `<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`;
   const sheet = () => (lines.length ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
   const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
@@ -820,92 +943,223 @@ function run(p, s, P) {
     if (i === N) {
       const sc = Math.max(0, N - slips);
       done[id] = sc + '/' + N; save();
-      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p><button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${broke(hit)}<button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       wire();
       const last = P.steps[N - 1]; figure(N, last && last.to !== undefined ? { ...last, at: last.to } : last);
-      document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu());
+      document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu()); wireBroke();
       document.getElementById('nx').focus();
       return;
     }
     const st = P.steps[i]; slipped = false;
-    const opts = shuf(st.o.map((o, j) => [o, j === 0]));
-    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
-    app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div>${ansHTML(st)}</div>`;
     wire();
     const pl = figure(i, st);
-    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
-      const fb = document.getElementById('fb');
-      if (b.dataset.c === '1') {
-        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + st.w;
-        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
-        if (st.line) lines.push(st.line);
-        const nxt = () => { i++; show(); };
-        if (window.LAB_FAST) return setTimeout(nxt, 40);
-        if (st.to !== undefined && (st.scene || P.scene)) { // play it out, then wait for a tap
-          const sc = st.scene || P.scene;
-          player(document.getElementById('fig'), sc, { controls: false, from: st.at || 0, to: st.to, auto: true, onEnd: () => {
-            if (document.getElementById('nq')) return;
-            const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
-            btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
-          } });
-          return;
-        }
-        if (typeof P.fig === 'function' && !P.scene) document.getElementById('fig').innerHTML = P.fig(i + 1);
-        setTimeout(nxt, 1250);
-      } else {
-        b.classList.add('wrong', 'shake'); b.disabled = true;
-        if (!slipped) { slips++; slipped = true; }
-        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + st.w;
+    if (st.tap) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
+    ansBind(st, (g) => { const gp = !slipped && note(g); if (gp) hit.add(gp); if (!slipped) { slips++; slipped = true; } }, () => {
+      if (st.line) lines.push(st.line);
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      if (st.to !== undefined && (st.scene || P.scene)) { // play it out, then wait for a tap
+        const sc = st.scene || P.scene;
+        player(document.getElementById('fig'), sc, { controls: false, from: st.at || 0, to: st.to, auto: true, onEnd: () => {
+          if (document.getElementById('nq')) return;
+          const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+          btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+        } });
+        return;
       }
-    }));
+      if (typeof P.fig === 'function' && !P.scene) document.getElementById('fig').innerHTML = P.fig(i + 1);
+      if (!st.o) { const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›'; btn.onclick = nxt; document.querySelector('.card').appendChild(btn); return; }
+      setTimeout(nxt, 1250);
+    });
     void pl;
   };
   show();
 }
+/* ---- answering by doing: a step is answered in one of four ways ----
+   o: [right, ...wrong]                      pick one (kept for quick concept checks)
+   num: {v, u, miss: [[value, gap, note]]}   type the number; a typed wrong value that matches a known slip names it
+   tap: {zones: [[id, x, y, w, h]], right, miss: {id: [gap, note]}}   tap the part on the figure
+   curve: {T, lo, hi, x0, xf, tau, u, lab, gaps: {x0, xf, tau}}      drag the start, the end and the τ point
+   ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
+   dragged answer show the worked answer and let you go on. */
+const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
+const hot = (svgStr, st) => (st && st.tap ? svgStr.replace(/<\/svg>\s*$/, st.tap.zones.map(([id, x, y, w, h]) => `<rect class="hotz" data-hot="${id}" data-c="${id === st.tap.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('') + '</svg>') : svgStr);
+function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts are not drawn yet
+  const W = 360, H = 210, x = 40, y = 16, w = 300, h = 160, X = (t) => x + (t / C.T) * w, Y = (v) => y + h - ((v - C.lo) / (C.hi - C.lo)) * h;
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, Y(Math.max(C.lo, Math.min(C.hi, 0))), x + w, Y(Math.max(C.lo, Math.min(C.hi, 0))), { w: 1 });
+  s += txt(x + 4, y + 2, C.lab, { a: 'start', size: 12, it: true }) + txt(x + w, y + h - 6, 't (ms)', { a: 'end', size: 11, c: '#777', it: true });
+  for (let k = 1; k <= 4; k++) { const t = (C.T * k) / 4; s += line(X(t), y + h, X(t), y + h + 4, { w: 1 }) + txt(X(t), y + h + 16, f3(t), { size: 10, c: '#777' }); }
+  const path = (a, b, tau, c, dash) => { let d = ''; for (let k = 0; k <= 90; k++) { const t = (C.T * k) / 90; d += (k ? 'L' : 'M') + N1(X(t)) + ' ' + N1(Y(b + (a - b) * Math.exp(-t / tau))); } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${dash ? 2.4 : 2.6}"${dash ? ' stroke-dasharray="6 4"' : ''}/>`; };
+  s += path(u.x0, u.xf, u.tau, '#111', false);
+  if (u.show) s += path(C.x0, C.xf, C.tau, '#1F4FE0', true);
+  const yt = Y(u.xf + (u.x0 - u.xf) * Math.exp(-1));
+  s += line(x, Y(u.xf), x + w, Y(u.xf), { c: '#9A9A9A', dash: '3 3' }) + line(X(u.tau), y, X(u.tau), y + h, { c: '#9A9A9A', dash: '3 3' });
+  s += `<circle class="hdl" data-h="x0" cx="${N1(x)}" cy="${N1(Y(u.x0))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + 16, Y(u.x0) - 8, 'start ' + f3(u.x0), { a: 'start', size: 11, c: '#1F4FE0' });
+  s += `<rect class="hdl" data-h="xf" x="${N1(x + w - 26)}" y="${N1(Y(u.xf) - 12)}" width="26" height="24" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + w - 26, Y(u.xf) + (u.xf > u.x0 ? -12 : 20), 'end ' + f3(u.xf), { a: 'end', size: 11, c: '#1F4FE0' });
+  s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
+  return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
+}
+function ansHTML(st) {
+  if (st.num) return `<form class="num" autocomplete="off"><input type="text" inputmode="decimal" enterkeyhint="done" aria-label="Your answer" data-v="${st.num.v}" placeholder="your answer"><span class="u">${st.num.u || ''}</span><button type="submit">Check</button></form><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.curve) return `<div class="cwrap"></div><p class="hint">Drag the start, the end, and τ (the point 63% of the way).</p><button type="button" class="chkc">Check my curve</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  const opts = shuf(st.o.map((o, j) => [o, j === 0, j]));
+  const long = opts.some(([o]) => o.replace(/<[^>]+>/g, '').replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+  return `<div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c, j]) => `<button type="button" data-c="${c ? 1 : 0}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+}
+function ansBind(st, onMiss, onRight) {
+  const fb = () => document.getElementById('fb');
+  let tries = 0, over = false;
+  const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
+  const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  if (st.num) {
+    const f = app.querySelector('form.num'), inp = f.querySelector('input');
+    const check = () => {
+      const raw = inp.value.trim().replace(',', '.').replace(/[−–]/g, '-'); const x = parseFloat(raw);
+      if (raw === '' || !isFinite(x)) { fb().className = 'fb no'; fb().innerHTML = 'Type a number.'; return; }
+      if (close(x, st.num.v)) { inp.disabled = true; f.querySelector('button').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (st.num.miss || []).find(([v]) => isFinite(v) && close(x, v));
+      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${f3(st.num.v)} ${st.num.u || ''}.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    window.LAB_SOLVE = () => { inp.value = String(st.num.v); check(); };
+    window.LAB_WRONG = () => { inp.value = String(st.num.v * 3 + 7); check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.tap) {
+    const zs = app.querySelectorAll('[data-hot]');
+    zs.forEach((z) => (z.onclick = () => {
+      if (over) return;
+      if (z.dataset.c === '1') { z.classList.add('right'); zs.forEach((q) => (q.onclick = null)); return ok('✓ Right.'); }
+      z.classList.add('wrong'); const m = (st.tap.miss || {})[z.dataset.hot] || [st.gap, 'Not that one.']; no(m[0], m[1]);
+    }));
+    window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.curve) {
+    const C = st.curve, wrap = app.querySelector('.cwrap');
+    const u = { x0: (C.lo + C.hi) / 2, xf: (C.lo + C.hi) / 2, tau: C.T / 2, show: false };
+    let G = null, drag = null;
+    const draw = () => { G = curveSVG(C, u); wrap.innerHTML = G.s; };
+    draw();
+    const pt = (e) => { const svgEl = wrap.querySelector('svg'), r = svgEl.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * G.W, ((e.clientY - r.top) / r.height) * (G.H + 18)]; };
+    const snap = (v, step) => Math.round(v / step) * step;
+    const vstep = (C.hi - C.lo) / 80, tstep = C.T / 120;
+    wrap.addEventListener('pointerdown', (e) => { const h = e.target.closest('[data-h]'); if (!h || u.show) return; drag = h.dataset.h; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!drag) return; const [px, py] = pt(e);
+      if (drag === 'tau') u.tau = clamp(snap(((px - G.x) / G.w) * C.T, tstep), C.T / 60, C.T * 0.95);
+      else u[drag] = clamp(snap(C.lo + ((G.y + G.h - py) / G.h) * (C.hi - C.lo), vstep), C.lo, C.hi);
+      draw();
+    });
+    const up = () => (drag = null); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      const R = C.hi - C.lo, bad = [];
+      if (Math.abs(u.x0 - C.x0) > 0.06 * R) bad.push(['x0', `The start should be ${f3(C.x0)} ${C.u}.`]);
+      if (Math.abs(u.xf - C.xf) > 0.06 * R) bad.push(['xf', `The end should be ${f3(C.xf)} ${C.u}.`]);
+      if (Math.abs(u.tau - C.tau) > 0.15 * C.tau) bad.push(['tau', `τ should be ${f3(C.tau)} ms.`]);
+      if (!bad.length) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed blue curve is the true one.'); }
+      bad.forEach(([k, note], n) => { if (n === 0) no((C.gaps || {})[k] || st.gap, bad.map((b) => b[1]).join(' ')); else onMiss((C.gaps || {})[k]); });
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed blue curve is the true one. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { Object.assign(u, { x0: C.x0, xf: C.xf, tau: C.tau }); check(); };
+    window.LAB_WRONG = () => { u.x0 = C.lo; u.xf = C.lo; check(); };
+    return;
+  }
+  app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.c === '1') { b.classList.add('right'); app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true)); return ok('✓ Right.'); }
+    b.classList.add('wrong', 'shake'); b.disabled = true;
+    const j = +b.dataset.j, g = (st.g && st.g[j]) || st.gap; no(g, 'Not that. ' + st.w);
+  }));
+  window.LAB_SOLVE = null; window.LAB_WRONG = null;
+}
 /* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
 function exam(e, X) {
   stopAll();
-  const id = 'x-' + e.id, N = X.steps.length, lost = {};
+  const id = 'x-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
   let i = 0, slipped = false, open = true; const lines = [];
   const pm = (P) => Math.max(0, P[1] - (lost[P[0]] || 0));
   const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const st = X.steps.findIndex((s) => s.part === P[0]); const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
   const sheet = () => { if (!lines.length) return ''; let h = '', lp = ''; for (const [pt, l] of lines) { if (pt !== lp) { h += `<h4>(${pt})</h4>`; lp = pt; } h += `<p>${l}</p>`; } return `<div class="sheet">${h}</div>`; };
-  const fig = (state) => `<div class="xfig">${state && X.states && X.states[state] ? `<span class="chip">${X.states[state]}</span>` : ''}${X.fig(state)}</div>`;
+  const fig = (state, st) => `<div class="xfig">${state && X.states && X.states[state] ? `<span class="chip">${X.states[state]}</span>` : ''}${hot(X.fig(state), st)}</div>`;
   const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
   const keep = () => { const d = app.querySelector('details.paper'); if (d) d.ontoggle = () => (open = d.open); };
   const show = () => {
     if (i === N) {
       const got = X.parts.reduce((a, P) => a + pm(P), 0);
       done[id] = got + '/' + X.marks; save();
-      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
+      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
       document.getElementById('back').onclick = menu; document.getElementById('mn').onclick = menu; keep();
-      document.getElementById('nx').onclick = () => start(id, true);
+      document.getElementById('nx').onclick = () => start(id, true); wireBroke();
       return;
     }
     const st = X.steps[i]; slipped = false;
-    const opts = shuf(st.o.map((o, j) => [o, j === 0]));
-    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
-    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div><div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c]) => `<button type="button" data-c="${c ? 1 : 0}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
     document.getElementById('back').onclick = menu; keep();
-    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
-      const fb = document.getElementById('fb');
-      if (b.dataset.c === '1') {
-        b.classList.add('right'); fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + st.w;
-        app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true));
-        if (st.line) lines.push([st.part, st.line]);
-        if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
-        const nxt = () => { i++; show(); };
-        if (window.LAB_FAST) return setTimeout(nxt, 40);
-        const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
-        btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
-      } else {
-        b.classList.add('wrong', 'shake'); b.disabled = true;
-        if (!slipped) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; }
-        fb.className = 'fb no'; fb.innerHTML = '✗ Not that. ' + st.w;
-      }
-    }));
+    ansBind(st, (g) => { const gp = !slipped && note(g); if (gp) hit.add(gp); if (!slipped) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
+      if (st.line) lines.push([st.part, st.line]);
+      if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+      btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
   };
   show();
+}
+/* ---- the fix loop: see it (a scene or a figure, and the idea in a sentence), then fresh questions on just that idea.
+   Two first-try right in a row closes it (a check of a closed gap needs one). A miss shows the idea another way. ---- */
+function fix(g) {
+  stopAll();
+  const G = LAB.gaps[g], r = gaps[g] || { miss: 0, state: 'open' };
+  let need = r.state === 'closed' ? 1 : 2;
+  let streak = 0, n = 0, slipped = false, other = false;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const pips = () => `<span class="pips">${Array.from({ length: need }, (_, k) => `<i class="${k < streak ? 'on' : ''}"></i>`).join('')}</span>`;
+  const see = () => {
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><span class="chip fixc">${need === 1 ? 'Check it stuck' : 'Fix the gap'}</span><div class="fig" id="fig"></div><p class="why">${G.why}</p><button class="next" id="go" type="button">Try it ›</button></div>`;
+    document.getElementById('back').onclick = menu;
+    const pl = G.see && LAB.plates.find((p) => p.id === G.see.plate);
+    if (pl) player(document.getElementById('fig'), pl.watch(), { from: G.see.from || 0, to: G.see.to === undefined ? undefined : G.see.to });
+    else document.getElementById('fig').innerHTML = G.fig ? G.fig() : '';
+    document.getElementById('go').onclick = ask;
+    if (window.LAB_FAST) ask();
+  };
+  const finish = (ok) => {
+    stopAll();
+    if (ok) { gaps[g] = { ...r, state: 'closed', closed: Date.now(), due: need === 2 ? Date.now() + 20 * 3600e3 : undefined }; if (need === 1) delete gaps[g].due; gsave(); }
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><div class="score">${ok ? '✓' : '…'}</div><p class="why">${ok ? (need === 2 ? 'Gap closed. It comes back tomorrow for one quick check, to see it stuck.' : 'It stuck. Gap closed for good.') : 'Still open. Watch the scene once more, then try again later: it stays at the top of the menu.'}</p><button class="next" id="nx" type="button">Back to menu</button>${ok ? '' : '<button class="next ghost" id="again" type="button">See it again</button>'}</div>`;
+    document.getElementById('back').onclick = menu; document.getElementById('nx').onclick = menu;
+    if (!ok) document.getElementById('again').onclick = () => { n = 0; streak = 0; see(); };
+  };
+  const ask = () => {
+    if (streak >= need) return finish(true);
+    if (n >= 8) return finish(false);
+    stopAll(); n++; slipped = false;
+    const D = G.drill();
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>${pips()}`) + `<div class="card">${D.fig ? `<div class="fig">${hot(D.fig, D)}</div>` : ''}${other ? `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>` : ''}<div class="q">${D.q}</div>${ansHTML(D)}</div>`;
+    document.getElementById('back').onclick = menu;
+    ansBind(D, () => {
+      if (slipped) return; slipped = true; streak = 0; other = true; r.miss = (r.miss || 0) + 1; r.state = 'open'; delete r.due; need = 2; gaps[g] = { ...r }; gsave();
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (!app.querySelector('.card .trap')) app.querySelector('.card .q').insertAdjacentHTML('beforebegin', `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>`);
+    }, () => {
+      if (!slipped) streak++;
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (window.LAB_FAST) return setTimeout(ask, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = streak >= need ? 'Done ›' : 'Next ›';
+      btn.onclick = ask; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
+  };
+  see();
 }
 window.LAB_RUN = { start, menu };
 const h = location.hash.slice(1);

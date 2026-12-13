@@ -248,13 +248,13 @@ const LAB = { key: 'e100rl', title: 'RL circuits', plates: [
 /* ---- Exam problems: the paper's own wording and numbers first, then new numbers ---- */
 /* Problem 2 · An inductor and an opening switch (exam-first-order, Nilsson 7.1) · 13 marks */
 function p2fig(st, { I, R1, R2, R3, L, v, iL, i1, i3, Req, va, vb }) {
-  const dc = st === 'dc', on = st === 'given' || dc, after = st === 'off' || st === 'zero' || st === 'energy';
+  const dc = st === 'dc', on = st === 'given' || dc, after = st === 'off' || st === 'zero' || st === 'energy' || st === 'open';
   const yT = 40, yB = 140;
   let s = wire([[24, 54], [24, yT], [96, yT]]) + wire([[150, yT], [184, yT]]) + wire([[250, yT], [300, yT], [300, 58]]) + wire([[300, 122], [300, yB], [24, yB], [24, 126]]);
   s += wire([[80, yT], [80, 58]]) + wire([[80, 122], [80, yB]]) + wire([[170, yT], [170, 58]]) + wire([[170, 122], [170, yB]]);
   s += isrc(24, 54, 126, I + ' A', { side: 1 });
   s += res(80, 58, 80, 122, sb('R', '1', ' ' + R1 + ' Ω'), { side: 1 });
-  s += sw(96, yT, 150, yT, on, after ? 'open' : dc ? '' : 'opens at t = 0', { hot: st === 'off' || st === 'zero' });
+  s += sw(96, yT, 150, yT, on, after ? 'open' : dc ? '' : 'opens at t = 0', { hot: st === 'off' || st === 'zero' || st === 'open' });
   s += txt(98, 22, '+', { size: 12, c: '#777' }) + txt(123, 22, sb('v', 'sw'), { size: 12, c: '#777', it: true }) + txt(148, 22, '−', { size: 13, c: '#777' });
   s += res(170, 58, 170, 122, sb('R', '3', ' ' + R3 + ' Ω'), { side: 1 });
   s += res(184, yT, 250, yT, sb('R', '2', ' ' + R2 + ' Ω'));
@@ -279,25 +279,103 @@ function p2(fresh) {
   const Req = R2 + R3, tau = L / Req, k = 1000 / tau, va = I * R1, vb = -R3 * iL, w0 = 0.5 * (L / 1000) * iL * iL, W2 = (w0 * R2) / Req, W3 = (w0 * R3) / Req;
   const F = { ...P, v, iL, i1, i3, Req, va, vb };
   const ks = f3(k), e = `e^{-${ks}t}`;
+  const Z = { I: ['I', 4, 50, 40, 80], R1: ['R1', 62, 54, 50, 72], R3: ['R3', 152, 54, 56, 72], R2: ['R2', 180, 22, 76, 32], L: ['L', 280, 54, 42, 72] };
+  const zones = Object.values(Z);
   const steps = [
-    { part: 'a', q: 'Closed a long time. Draw the circuit at $t < 0$ first, with the inductor as…', o: ['a wire: dc', 'an open circuit', `a ${f3(iL)} A source`], w: 'At dc, $v_L = L\\,di/dt = 0$: the inductor is a short.', state: 'given', after: 'dc' },
-    { part: 'a', q: `Node voltage $v$: ${I} A into $R_1$, $R_3$ and $R_2$ side by side.`, o: nopts(v, [I * R1, I * R2, I / (1 / R1 + 1 / R3), I * Req], 'V'), w: 'One node equation, all three branches to ground.', line: `$v\\left(\\tfrac1{${R1}} + \\tfrac1{${R3}} + \\tfrac1{${R2}}\\right) = ${I} \\Rightarrow v = ${f3(v)}$ V`, state: 'dc' },
-    { part: 'a', q: '$i_L(0^-)$, $i_{R1}$ and $i_{R3}$:', o: [`${f3(iL)} A, ${f3(i1)} A, ${f3(i3)} A`, `${f3(i1)} A, ${f3(iL)} A, ${f3(i3)} A`, `${f3(I)} A, 0, 0`, `${f3(I / 3)} A each`], w: `Each is $v$ over its resistor. Check: they add to ${I} A.`, line: `$i_L(0^-) = ${m3(v)}/${R2} = ${f3(iL)}$ A, $i_{R1} = ${f3(i1)}$ A, $i_{R3} = ${f3(i3)}$ A`, state: 'dc' },
-    { part: 'b', q: 'For $t > 0$ the inductor sees…', o: [`$R_2 + R_3 = ${f3(Req)}\\,\\Omega$`, `$R_1 + R_2 + R_3 = ${f3(R1 + Req)}\\,\\Omega$`, `$R_2 + R_1 \\parallel R_3 = ${f3(R2 + par(R1, R3))}\\,\\Omega$`], w: 'The open switch cuts off the source and $R_1$. The loop is L, $R_2$, $R_3$ in series.', line: `$R = R_2 + R_3 = ${f3(Req)}\\,\\Omega$ ($R_1$ is cut off)`, state: 'off' },
-    { part: 'b', q: '$\\tau$ =', o: nopts(tau, [L / (R1 + Req), L / (R2 + par(R1, R3)), L * Req], 'ms'), w: '$L/R$.', line: `$\\tau = ${L}\\text{ mH}/${f3(Req)}\\,\\Omega = ${f3(tau)}$ ms, $1/\\tau = ${ks}\\text{ s}^{-1}$`, state: 'off' },
-    { part: 'c', q: '$i_L(0^+)$ and $i_L(\\infty)$:', o: [`${f3(iL)} A and 0`, `0 and ${f3(iL)} A`, `${f3(iL)} A and ${f3(iL)} A`], w: 'Continuity at $0^+$; no source in its loop afterwards, so it dies away.', state: 'given', after: 'zero' },
-    { part: 'c', q: 'So $i_L(t)$ =', o: [`$${f3(iL)}${e}$ A`, `$${f3(iL)}(1 - ${e})$ A`, `$${f3(iL)}e^{-${f3(tau)}t}$ A`], w: 'Natural response: $i_L(0^+)e^{-t/\\tau}$. With t in seconds the rate is $1/\\tau$.', line: `$i_L(t) = ${f3(iL)}${e}$ A, $t \\ge 0$`, state: 'zero' },
-    { part: 'd', q: '$v_{sw}(0^-)$ =', o: ['0: the switch is closed', `${f3(v)} V`, `${f3(va)} V`], w: 'A closed switch is a wire: no voltage across it.', line: '$v_{sw}(0^-) = 0$', state: 'given' },
-    { part: 'd', q: 'For $t > 0$, $v_a$ =', o: nopts(va, [v, 0, I * (R1 + Req)], 'V'), w: `The source now drives $R_1$ alone: ${I} × ${R1}.`, line: `$v_a = ${I}(${R1}) = ${f3(va)}$ V`, state: 'zero' },
-    { part: 'd', q: 'and $v_b$ =', o: [`$-${R3}\\,i_L = ${m3(vb)}${e}$ V`, `$+${R3}\\,i_L = ${m3(-vb)}${e}$ V`, `$-${R2}\\,i_L = ${m3(-R2 * iL)}${e}$ V`], w: '$i_L$ goes down through L and comes back up through $R_3$, so b sits below ground.', line: `$v_b = -${R3}\\,i_L = ${m3(vb)}${e}$ V`, state: 'zero' },
-    { part: 'd', q: 'So $v_{sw} = v_a - v_b$ starts at… and settles to…', o: [`${f3(va - vb)} V, settling to ${f3(va)} V`, `${f3(va)} V, settling to 0`, `0, rising to ${f3(va)} V`, `${f3(va + vb)} V, settling to ${f3(va)} V`], w: 'At $0^+$ the two add; then $v_b$ dies away. The largest value is at $0^+$.', line: `$v_{sw} = ${f3(va)} + ${f3(-vb)}${e}$ V: ${f3(va - vb)} V at $0^+$, ${f3(va)} V final`, state: 'zero' },
-    { part: 'e', q: 'Energy in L at $t = 0$:', o: nopts(w0, [2 * w0, w0 / 2, (L / 1000) * iL], 'J'), w: '$\\tfrac12Li^2$.', line: `$w(0) = \\tfrac12(${L / 1000})(${m3(iL)})^2 = ${f3(w0)}$ J`, state: 'energy' },
-    { part: 'e', q: 'How do $R_2$ and $R_3$ share it?', o: [`${f3(W2)} J and ${f3(W3)} J`, `${f3(W3)} J and ${f3(W2)} J`, `${f3(w0 / 2)} J each`], w: `Same current in both (series), so in the ratio of R: ${R2} : ${R3}.`, line: `<b>$W_{R2} = ${f3(W2)}$ J, $W_{R3} = ${f3(W3)}$ J, total ${f3(W2 + W3)} J = $w(0)$</b>`, state: 'energy' },
+    { part: 'a', q: 'Closed a long time, so dc. One part acts as a plain wire now. Tap it.', tap: { zones, right: 'L', miss: { R1: ['dc', 'A resistor stays a resistor at dc.'], R2: ['dc', 'A resistor stays a resistor at dc.'], R3: ['dc', 'A resistor stays a resistor at dc.'], I: ['dc', 'The source keeps pushing its current.'] } }, w: 'At dc, $v_L = L\\,di/dt = 0$: the inductor is a wire.', gap: 'dc', state: 'given', after: 'dc' },
+    { part: 'a', q: `Node voltage $v$ (top of $R_1$, $R_3$ and $R_2$):`, num: { v, u: 'V', miss: [[I * R1, null, `That is all ${I} A through $R_1$ alone. It splits three ways.`], [I / (1 / R1 + 1 / R3), 'dc', 'You left out the inductor branch: at dc L is a wire, so $R_2$ goes to ground and takes current too.'], [I * R2, null, `That is all ${I} A through $R_2$.`], [I * (R1 + R2 + R3), null, 'The three branches are side by side, not in series.']] }, w: 'One node equation, all three branches to ground.', line: `$v\\left(\\tfrac1{${R1}} + \\tfrac1{${R3}} + \\tfrac1{${R2}}\\right) = ${I} \\Rightarrow v = ${f3(v)}$ V`, gap: 'dc', state: 'dc' },
+    { part: 'a', q: '$i_L(0^-)$ =', num: { v: iL, u: 'A', miss: [[i1, null, 'That is the current in $R_1$.'], [i3, null, 'That is the current in $R_3$.'], [I, 'dc', `Not all ${I} A: $R_1$ and $R_3$ take their share.`], [0, 'dc', 'At dc L is a wire: it carries current.']] }, w: '$v/R_2$, since L is a wire in series with $R_2$.', line: `$i_L(0^-) = ${m3(v)}/${R2} = ${f3(iL)}$ A, $i_{R1} = ${f3(i1)}$ A, $i_{R3} = ${f3(i3)}$ A`, gap: 'dc', state: 'dc' },
+    { part: 'b', q: 'The switch opens. Tap the resistor the inductor no longer sees.', tap: { zones, right: 'R1', miss: { R2: ['rth', '$R_2$ is still in the loop with L.'], R3: ['rth', '$R_3$ is still in the loop with L.'], I: ['rth', 'Tap a resistor.'], L: ['rth', 'Tap a resistor.'] } }, w: 'The open switch cuts off the source and $R_1$. L, $R_2$ and $R_3$ form one loop, in series.', line: `$R = R_2 + R_3 = ${f3(Req)}\\,\\Omega$ ($R_1$ is cut off)`, gap: 'rth', state: 'open', after: 'off' },
+    { part: 'b', q: '$\\tau$ =', num: { v: tau, u: 'ms', miss: [[L / (R1 + Req), 'rth', 'You kept $R_1$: the open switch cuts it off.'], [L / (R2 + par(R1, R3)), 'rth', '$R_2$ and $R_3$ are in series; $R_1$ is gone.'], [L * Req, 'tau', 'That is $L \\times R$. It is $L/R$.'], [(1000 * Req) / L, 'tau', 'That is $R/L$, the rate $1/\\tau$ in s⁻¹, not $\\tau$.'], [L / R2, 'rth', '$R_3$ is in the loop too.'], [L / R3, 'rth', '$R_2$ is in the loop too.']] }, w: '$L/R$ with $R = R_2 + R_3$.', line: `$\\tau = ${L}\\text{ mH}/${f3(Req)}\\,\\Omega = ${f3(tau)}$ ms, $1/\\tau = ${ks}\\text{ s}^{-1}$`, gap: 'tau', state: 'off' },
+    { part: 'c', q: '$i_L(0^+)$ =', num: { v: iL, u: 'A', miss: [[0, 'cont', 'It cannot drop to 0 at once: $i_L$ is continuous.'], [iL / 2, 'cont', 'It does not jump at all.']] }, w: 'Continuity: $i_L(0^+) = i_L(0^-)$. For this instant L is a current source.', gap: 'cont', state: 'open', after: 'zero' },
+    { part: 'c', q: 'Sketch $i_L(t)$: drag its start, its end, and τ.', curve: { T: 5 * tau, lo: 0, hi: iL * 1.2, x0: iL, xf: 0, tau, u: 'A', lab: sb('i', 'L', ' (A)'), gaps: { x0: 'cont', xf: 'form', tau: 'tau' } }, w: 'Natural response: starts at $i_L(0^+)$, dies to 0, 63% of the way down at $\\tau$.', line: `$i_L(t) = ${f3(iL)}${e}$ A, $t \\ge 0$`, gap: 'form', state: 'zero' },
+    { part: 'd', q: '$v_{sw}(0^-)$ =', num: { v: 0, u: 'V', miss: [[v, null, 'That is the node voltage. A closed switch joins a and b: no voltage across it.']] }, w: 'A closed switch is a wire.', line: '$v_{sw}(0^-) = 0$', state: 'given' },
+    { part: 'd', q: 'For $t > 0$, $v_a$ =', num: { v: va, u: 'V', miss: [[v, null, 'That was before. Now the source drives $R_1$ alone.'], [0, null, 'The source still pushes its current, through $R_1$.']] }, w: `${I} A through $R_1$ alone.`, line: `$v_a = ${I}(${R1}) = ${f3(va)}$ V`, state: 'zero' },
+    { part: 'd', q: '$v_b(0^+)$ =', num: { v: vb, u: 'V', miss: [[-vb, 'jump', 'Sign: $i_L$ comes back up through $R_3$, so b sits below ground.'], [-R2 * iL, 'rth', '$v_b$ is across $R_3$, not $R_2$.'], [0, 'jump', '$v_b$ jumps at $0^+$: $R_3$ now carries $i_L$.'], [R2 * iL, 'jump', 'Across $R_3$, and with a minus.']] }, w: `$v_b = -R_3\\,i_L$.`, line: `$v_b = -${R3}\\,i_L = ${m3(vb)}${e}$ V`, gap: 'jump', state: 'zero' },
+    { part: 'd', q: '$v_{sw}(0^+) = v_a - v_b$ =', num: { v: va - vb, u: 'V', miss: [[va + vb, 'jump', '$v_b$ is negative: minus a negative adds.'], [va, null, 'Add the part from $v_b$.'], [-vb, null, 'Add $v_a$ too.']] }, w: `It is largest here; then $v_b$ dies away and $v_{sw}$ settles to ${f3(va)} V.`, line: `$v_{sw} = ${f3(va)} + ${f3(-vb)}${e}$ V: ${f3(va - vb)} V at $0^+$ (largest), ${f3(va)} V final`, gap: 'jump', state: 'zero' },
+    { part: 'e', q: 'Energy in L at $t = 0$:', num: { v: w0, u: 'J', miss: [[2 * w0, 'energy', 'You left out the ½.'], [(L / 1000) * iL, 'energy', 'The current is squared: $\\tfrac12Li^2$.'], [0.5 * L * iL * iL, 'energy', 'L in henries: mH ÷ 1000.'], [(L / 1000) * iL * iL, 'energy', 'You left out the ½.']] }, w: '$\\tfrac12Li^2$.', line: `$w(0) = \\tfrac12(${L / 1000})(${m3(iL)})^2 = ${f3(w0)}$ J`, gap: 'energy', state: 'energy' },
+    { part: 'e', q: `Energy that ends in $R_3$ (${R3} Ω):`, num: { v: W3, u: 'J', miss: [[W2, 'energy', 'That is $R_2$’s share. In series the bigger R takes more.'], [w0 / 2, 'energy', 'Not half each: the same current, so shared by R.'], [w0, 'energy', '$R_2$ takes some too.']] }, w: `Series: share by R, ${R3}/${Req} of it.`, line: `<b>$W_{R2} = ${f3(W2)}$ J, $W_{R3} = ${f3(W3)}$ J, total ${f3(W2 + W3)} J = $w(0)$</b>`, gap: 'energy', state: 'energy' },
   ];
   return { marks: 13, fig: (st) => p2fig(st, F), steps,
-    states: { given: 'As drawn', dc: 't < 0 · dc: L is a wire', off: 't > 0 · look in from L', zero: 't = 0⁺ · L holds its current', energy: 'Where the energy goes' },
+    states: { given: 'As drawn', open: 't > 0 · the switch is open', dc: 't < 0 · dc: L is a wire', off: 't > 0 · look in from L', zero: 't = 0⁺ · L holds its current', energy: 'Where the energy goes' },
     text: `The switch between nodes $a$ and $b$ has been closed for a long time and opens at $t = 0$. $v_{sw}$ is the voltage across the switch, $+$ on the $a$ side. ${I} A, $R_1 = ${R1}\\,\\Omega$, $R_2 = ${R2}\\,\\Omega$, $R_3 = ${R3}\\,\\Omega$, $L = ${L}$ mH.`,
     parts: [['a', 3, 'Find $i_L(0^-)$ and the currents in $R_1$ and $R_3$ at $t = 0^-$.'], ['b', 2, 'Find the time constant for $t > 0$.'], ['c', 2, 'Find $i_L(t)$ for $t \\ge 0$.'], ['d', 3, 'Find $v_{sw}(0^-)$, $v_{sw}(0^+)$ and $v_{sw}(t)$. When is it largest, and what does it settle to?'], ['e', 3, 'Energy dissipated in $R_2$ and in $R_3$ for $t > 0$. Check the total.']],
     trap: "$R_1$ is not in $\\tau$: once the switch opens, the inductor's loop no longer reaches it, yet the source still sets $v_a$ on the other side of the switch. That is why $v_{sw}$ is largest at $0^+$." };
 }
 LAB.exams = [{ id: 'p2', src: 'P2', title: 'An inductor and an opening switch', make: p2 }];
+
+/* ---- Gaps: the misunderstandings a wrong answer shows, and how to fill each one ---- */
+const fig1 = (o) => svg(riseCirc({ ...o, vL: '' }), 360, 132);
+const fig2 = (o) => svg(decayCirc(o), 360, 132);
+const dcase = () => { const [Ra, Rb] = pick([[12, 6], [6, 3], [20, 5], [10, 10], [12, 4], [6, 6], [24, 8], [15, 10]]); return { V: pick([12, 18, 24, 30, 36, 48]), Rs: pick([2, 3, 4, 6, 8]), L: pick([10, 20, 40, 50, 80]), Ra, Rb }; };
+const rcase = () => ({ V: pick([6, 9, 12, 18, 24, 36]), R: pick([2, 3, 4, 5, 6, 8, 10]), L: pick([10, 20, 30, 40, 60, 80]) });
+LAB.gaps = {
+  dc: { name: 'At dc, L is a wire', see: { plate: 'rise', from: R1dur - 1.2, to: R1dur },
+    why: 'When the current has stopped changing, $v_L = L\\,di/dt = 0$. No voltage with current flowing: the inductor is a plain wire, and it shorts whatever sits beside it.',
+    alt: 'Imagine the coil has finished "spinning up": nothing is changing any more, so it does nothing to the circuit. Replace it by a wire and solve the resistor circuit.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs, Req = par(c.Ra, c.Rb); return { fig: fig2({ ...c, open: false }), q: 'Closed for a long time. The current in L is…', num: { v: i0, u: 'A', miss: [[c.V / (c.Rs + Req), 'dc', 'You left the two resistors in: L shorts them.'], [c.V / (c.Rs + c.Ra + c.Rb), 'dc', 'You put them in series: L shorts them.'], [0, 'dc', 'L is a wire, so current flows through it.']] }, w: `L is a wire, so the ${c.Ra} Ω and ${c.Rb} Ω are shorted: ${c.V}/${c.Rs}.` }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'Long after the switch closed, $v_L$ =', num: { v: 0, u: 'V', miss: [[c.V, 'dc', 'That is right after the switch. Long after, nothing changes, so $v_L = 0$.']] }, w: 'Steady current, so $di/dt = 0$ and $v_L = 0$. All of the source is on R.' }; },
+      () => { const c = dcase(); return { fig: fig2({ ...c, open: false }), q: `Closed for a long time. Current in the ${c.Ra} Ω?`, num: { v: 0, u: 'A', miss: [[(c.V / c.Rs) * c.Rb / (c.Ra + c.Rb), 'dc', 'That is after the switch opens. Now L is a wire across it.'], [c.V / (c.Rs + c.Ra), 'dc', 'L is a wire straight across it.']] }, w: 'L is a wire straight across it: no voltage, so no current.' }; },
+    ])() },
+  cont: { name: 'Inductor current cannot jump', see: { plate: 'decay', from: Dpre - 0.5, to: Dpre + 0.9 },
+    why: 'The current in an inductor is continuous: $i_L(0^+) = i_L(0^-)$. A jump would need $di/dt$ infinite, so an infinite voltage. Find it before the switch, carry it across.',
+    alt: 'Think of a heavy flywheel: it cannot stop or start in no time. Everything else in the circuit may change at once (currents in resistors, $v_L$); the inductor current may not.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs; return { fig: fig2({ ...c, open: true }), q: `$i_L(0^-) = ${f3(i0)}$ A. The switch opens. $i_L(0^+)$ =`, num: { v: i0, u: 'A', miss: [[0, 'cont', 'It cannot drop to 0 at once.'], [i0 / 2, 'cont', 'It does not change at all at the switch.']] }, w: 'Same current, new path: it now goes up through the resistors.' }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'The inductor was empty. Just after the switch closes, $i_L$ =', num: { v: 0, u: 'A', miss: [[c.V / c.R, 'cont', 'That is where it ends, not where it starts.']] }, w: 'It was 0 just before, so it is 0 just after. It grows from there.' }; },
+      () => { const a = pick([2, 3, 4, 5, 6]), b = a + pick([2, 3, 4]); return { q: `Before the switch, $i_L = ${a}$ A. After it, the circuit would settle at ${b} A. Right after the switch, $i_L$ =`, num: { v: a, u: 'A', miss: [[b, 'cont', 'That is where it heads, not where it starts.'], [0, 'cont', 'It cannot drop to 0 at once.']] }, w: `It starts where it was, ${a} A, and heads for ${b} A.` }; },
+    ])() },
+  jump: { name: 'Inductor voltage jumps, and its sign', see: { plate: 'decay', from: Dpre - 0.2, to: Dpre + 1.2 },
+    why: 'The voltage across L is not continuous. At $0^+$, treat L as a current source of $i_L(0^+)$ and find its voltage from the rest of the circuit. If the current comes back up through the resistors, $v_L$ is negative: L is delivering.',
+    alt: 'Draw the arrow of $i_L$ going down through L. Follow it round: it climbs up through the resistor, so the top of the resistor (and of L) sits below the bottom. $v_L = -R\\,i_L$.',
+    drill: () => pick([
+      () => { const c = dcase(), i0 = c.V / c.Rs, Req = par(c.Ra, c.Rb), v0 = -Req * i0; return { fig: fig2({ ...c, open: true }), q: `$i_L(0^+) = ${f3(i0)}$ A goes up through ${c.Ra} Ω ∥ ${c.Rb} Ω. $v_L(0^+)$ =`, num: { v: v0, u: 'V', miss: [[-v0, 'jump', 'Sign: the current comes back up through the resistors.'], [0, 'jump', '$v_L$ jumps at the switch; only $i_L$ cannot.']] }, w: `$-${f3(Req)}\\times${f3(i0)}$: negative, and it jumped from 0.` }; },
+      () => { const c = rcase(); return { fig: fig1({ ...c, closed: true }), q: 'Empty inductor, switch closes. $v_L(0^+)$ =', num: { v: c.V, u: 'V', miss: [[0, 'jump', 'That is long after. Right after, R has no current, so all of V is on L.']] }, w: 'No current yet, so nothing on R: the whole source is on L.' }; },
+    ])() },
+  rth: { name: 'R seen by L after the switch', fig: () => svg(thevCirc({ V: 24, R1: 6, R2: 3, R3: 2, L: 20, closed: true }), 360, 132),
+    why: 'For $\\tau$, use the resistance L sees for $t > 0$: switch sources off (a voltage source becomes a wire, a current source a gap), stand at L’s terminals and combine what you meet. Anything a switch has cut off is not there.',
+    alt: 'Walk out from one terminal of L, back to the other. Resistors you must pass one after another add; two routes side by side go in parallel. A resistor with a wire (a dead source) straight across it carries nothing.',
+    drill: () => pick([
+      () => { const [R1, R2] = pick([[6, 3], [4, 4], [12, 6], [10, 10], [3, 6], [20, 5]]), R3 = pick([1, 2, 3, 4, 5, 6]), Rt = R3 + par(R1, R2); return { fig: svg(thevCirc({ V: 12, R1, R2, R3, L: 20, closed: true }), 360, 132), q: '$R_{Th}$ seen by the inductor:', num: { v: Rt, u: 'Ω', miss: [[R1 + R2 + R3, 'rth', 'With the source a wire, $R_1$ and $R_2$ are side by side, not in series.'], [R3, 'rth', '$R_1 \\parallel R_2$ is still in the path.'], [par(R1, R2), 'rth', '$R_3$ is in series too.'], [R1 + R3, 'rth', '$R_2$ sits across: $R_1 \\parallel R_2$.']] }, w: `$${R1} \\parallel ${R2} + ${R3}$.` }; },
+      () => { const c = dcase(), Req = par(c.Ra, c.Rb); return { fig: fig2({ ...c, open: true }), q: 'Switch open. Resistance L sees:', num: { v: Req, u: 'Ω', miss: [[c.Ra + c.Rb, 'rth', 'They are side by side across L, not in series.'], [c.Rs + Req, 'rth', 'The source branch is cut off by the switch.'], [c.Rs + c.Ra + c.Rb, 'rth', 'The source branch is cut off, and the two are in parallel.']] }, w: `The source branch is cut off; ${c.Ra} Ω and ${c.Rb} Ω are side by side.` }; },
+    ])() },
+  tau: { name: 'τ = L/R and the e⁻ⁿ numbers', see: { plate: 'tau', from: 0, to: Tdur },
+    why: '$\\tau = L/R$: L on top (more inductance, slower), R underneath (more resistance, faster). mH over Ω gives ms. After $\\tau$ a response has gone 63% of the way, after $2\\tau$ 86%, $3\\tau$ 95%, $5\\tau$ done.',
+    alt: 'Units check: $L$ in henries is V·s/A, $R$ is V/A, so $L/R$ is seconds. $RL$ or $R/L$ would not be a time. And $e^{-t/\\tau}$ written with t in seconds becomes $e^{-(1/\\tau)t}$: 5 ms gives $e^{-200t}$.',
+    drill: () => pick([
+      () => { const c = rcase(), tau = c.L / c.R; return { fig: fig1({ ...c, closed: true }), q: '$\\tau$ =', num: { v: tau, u: 'ms', miss: [[c.R * c.L, 'tau', 'That is $L \\times R$. It is $L/R$.'], [(1000 * c.R) / c.L, 'tau', 'That is $R/L$, the rate, not $\\tau$.']] }, w: `${c.L} mH / ${c.R} Ω.` }; },
+      () => { const n = pick([1, 2, 3, 5]); return { q: `After ${n === 1 ? '' : n}$\\tau$, a rising $i_L$ has gone what percentage of the way?`, num: { v: 100 * (1 - Math.exp(-n)), u: '%', miss: [[100 * Math.exp(-n), 'tau', 'That is what is left, not how far it has gone.'], [50 * n, 'tau', 'It is not linear: $1 - e^{-n}$.']] }, w: `$1 - e^{-${n}}$.` }; },
+      () => { const tau = pick([2, 4, 5, 8, 10, 20, 25]); return { q: `$\\tau = ${tau}$ ms. With t in seconds, $e^{-t/\\tau} = e^{-kt}$. k =`, num: { v: 1000 / tau, u: 's⁻¹', miss: [[tau, 'tau', 'That is $\\tau$ itself. The number in front of t is $1/\\tau$, in s⁻¹.'], [tau / 1000, 'tau', 'That is $\\tau$ in seconds. You need $1/\\tau$.']] }, w: `$1/\\tau = ${f3(1000 / tau)}\\text{ s}^{-1}$.`}; },
+    ])() },
+  form: { name: 'Writing x(t): start, end, τ', see: { plate: 'rise', from: R1pre, to: R1dur },
+    why: '$x(t) = x_f + [x(0^+) - x_f]\\,e^{-t/\\tau}$. Three numbers and you are done: where it starts, where it ends, how fast.',
+    alt: 'Check any answer by its two ends: put $t = 0$ and you must get the start; let $t \\to \\infty$ and you must get the end. $6e^{-200t}$ starts at 6 and ends at 0; $6(1 - e^{-200t})$ starts at 0 and ends at 6.',
+    drill: () => { const x0 = pick([0, 2, 3, 4, 6]), xf = pick([0, 1, 5, 8, 10].filter((v) => v !== x0)), tau = pick([2, 4, 5, 10]);
+      return { q: `$i_L(0^+) = ${x0}$ A, $i_L(\\infty) = ${xf}$ A, $\\tau = ${tau}$ ms. Drag the curve into place.`, curve: { T: 5 * tau, lo: 0, hi: Math.max(x0, xf) * 1.2, x0, xf, tau, u: 'A', lab: sb('i', 'L', ' (A)'), gaps: { x0: 'cont', xf: 'form', tau: 'tau' } }, w: `$i_L = ${xf} + (${x0} - ${xf})e^{-t/${tau}\\text{ ms}}$ A.` }; } },
+  energy: { name: 'Energy ½Li² and how it is shared', see: { plate: 'decay', from: Dpre, to: Ddur },
+    why: 'The inductor stores $w = \\tfrac12Li^2$. In a natural response all of it ends as heat in the resistors: in series they share in the ratio of R (same current), in parallel in the ratio of 1/R (same voltage).',
+    alt: 'Series: same $i$, so $i^2R$ is biggest for the biggest R. Parallel: same $v$, so $v^2/R$ is biggest for the smallest R.',
+    drill: () => pick([
+      () => { const L = pick([20, 40, 50, 80, 100]), i = pick([2, 3, 4, 5, 6]), w = 0.5 * (L / 1000) * i * i; return { q: `${L} mH carrying ${i} A stores…`, num: { v: w, u: 'J', miss: [[2 * w, 'energy', 'You left out the ½.'], [(L / 1000) * i, 'energy', 'The current is squared.'], [0.5 * L * i * i, 'energy', 'L in henries: mH ÷ 1000.']] }, w: `$\\tfrac12(${L / 1000})(${i})^2$.` }; },
+      () => { const a = pick([2, 3, 4, 6]), b = a * pick([2, 3]), W = pick([0.6, 1.2, 1.8, 2.4]); return { q: `${W} J ends in ${a} Ω and ${b} Ω in series. The ${b} Ω takes…`, num: { v: (W * b) / (a + b), u: 'J', miss: [[(W * a) / (a + b), 'energy', 'Reversed: in series the bigger R takes more.'], [W / 2, 'energy', 'Not half each: the same current, so by R.']] }, w: `Same current: share by R, ${b}/${a + b} of it.` }; },
+      () => { const a = pick([3, 4, 6]), b = a * 2, W = pick([0.6, 0.9, 1.2, 1.8]); return { q: `${W} J ends in ${a} Ω and ${b} Ω in parallel. The ${a} Ω takes…`, num: { v: (W * b) / (a + b), u: 'J', miss: [[(W * a) / (a + b), 'energy', 'Reversed: in parallel the smaller R takes more.'], [W / 2, 'energy', 'Not half each: the same voltage, so by 1/R.']] }, w: `Same voltage: share by 1/R, so the smaller one takes more, ${b}/${a + b}.` }; },
+    ])() },
+  twice: { name: 'A second switching starts a new problem', see: { plate: 'twice', from: Spre, to: Sdur },
+    why: 'At each switching time, take the value reached as the new start, find the new final value and the new $\\tau$ from the circuit after it, and shift the clock: $e^{-(t - t_1)/\\tau_2}$.',
+    alt: 'Cut the time line at $t_1$ into two ordinary problems. The only link between them is $i_L(t_1)$, carried across like $i_L(0)$.',
+    drill: () => pick([
+      () => { const a = pick([2, 3]), b = pick([6, 8]), m = pick([1, 2]), i1 = b + (a - b) * Math.exp(-m); return { q: `$i_L = ${b} + (${a} - ${b})e^{-t/\\tau_1}$ until $t_1 = ${m}\\tau_1$, when the switch moves. $i_L(t_1^+)$ =`, num: { v: i1, u: 'A', miss: [[b, 'twice', 'It has not reached the end yet.'], [a, 'twice', 'That is where it started.'], [b * (1 - Math.exp(-m)), 'twice', 'That forgets it started at ' + a + ' A.']] }, w: `Evaluate the first piece at $t_1$: $e^{-${m}}$.` }; },
+      () => { const L = pick([20, 30, 40, 60]), R1 = pick([2, 3, 4]), R2 = pick([2, 4, 6, 8]); return { fig: svg(twoCirc({ V: 12, R1, R2, L, shut: false }), 360, 150), q: `S shorted the ${R2} Ω until $t_1$, then opens. $\\tau_2$ after $t_1$ =`, num: { v: L / (R1 + R2), u: 'ms', miss: [[L / R1, 'twice', 'That was $\\tau_1$. After $t_1$ the circuit is different: both resistors.'], [L / R2, 'rth', 'Both resistors are in series now.']] }, w: 'New circuit, new τ: both resistors in series.' }; },
+    ])() },
+};
+/* tag each question with the gap a wrong answer shows (index = step; g = per wrong option) */
+const tag = (f, gs, gm = {}) => (...a) => { const P = f(...a); P.steps.forEach((s, i) => { if (gs[i]) s.gap = gs[i]; if (gm[i]) s.g = gm[i]; }); return P; };
+const TAGS = {
+  rise: [['cont', 'tau', 'dc', 'energy'], { 0: { 1: 'cont', 2: 'jump', 3: 'cont' } }, ['cont', 'dc', 'tau', 'form', 'form', 'jump', 'tau']],
+  decay: [['dc', 'cont', 'rth', 'energy'], { 1: { 1: 'cont', 2: 'jump', 3: 'cont' } }, ['dc', 'cont', 'rth', 'tau', 'jump', null, 'energy']],
+  tau: [['tau', 'dc', 'tau', 'tau', 'tau'], {}, ['rth', 'rth', 'tau', 'dc', 'tau']],
+  twice: [['dc', 'cont', 'twice', 'twice', 'twice'], {}, ['dc', 'dc', 'tau', 'twice', 'twice', 'twice']],
+};
+LAB.plates.forEach((p) => { const [pg, pm, tg] = TAGS[p.id]; p.predict = tag(p.predict, pg, pm); p.turn = tag(p.turn, tg); });
+LAB.exams[0].make = p2; // its steps carry their own gaps

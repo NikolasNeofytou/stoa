@@ -27,8 +27,9 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.o || s.o.length < 2) out.push(`${id} step ${k}: fewer than 2 options`);
-            if (new Set(s.o).size !== s.o.length) out.push(`${id} step ${k}: repeated option ${JSON.stringify(s.o)}`);
+            if (!s.num && !s.tap && !s.curve && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (s.num && !isFinite(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
+            if (s.o && new Set(s.o).size !== s.o.length) out.push(`${id} step ${k}: repeated option ${JSON.stringify(s.o)}`);
           }
           n++;
         }
@@ -57,10 +58,17 @@ const KX = process.env.KATEX_DIR;
         if (await page.$('#nx')) break;
         const raw = await page.evaluate(() => { const t = document.getElementById('app').innerText; return /\$/.test(t) ? t.slice(t.indexOf('$') - 30, t.indexOf('$') + 30) : ''; });
         if (raw) { console.log(f, id, 'RAW $ left:', JSON.stringify(raw)); bad++; break; }
+        const kind = await page.evaluate(() => (window.LAB_SOLVE ? 'do' : document.querySelector('.opts button[data-c="1"]') ? 'pick' : ''));
+        if (kind === 'do') { // typed, tapped or dragged answers: sometimes a wrong one first, then the right one
+          if (guard % 3 === 0) await page.evaluate(() => window.LAB_WRONG && window.LAB_WRONG());
+          await page.evaluate(() => window.LAB_SOLVE && window.LAB_SOLVE());
+          const nq = await page.$('#nq'); if (nq) await nq.click();
+          await page.waitForTimeout(80); continue;
+        }
         const wrong = await page.$('.opts button[data-c="0"]:not([disabled])');
         if (wrong && guard % 3 === 0) await wrong.click();
         const right = await page.$('.opts button[data-c="1"]');
-        if (!right) { console.log(f, id, 'no right option'); bad++; break; }
+        if (!right) { if (await page.$('#nq')) { await page.click('#nq'); continue; } console.log(f, id, 'no right option'); bad++; break; }
         await right.click();
         await page.waitForTimeout(80);
       }
