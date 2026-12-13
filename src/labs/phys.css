@@ -133,3 +133,13 @@
 .eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
 .degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
 .degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}
+/* typed maths (MATH-195): ∞ / DNE chips, maths keys for phones, the answer shown back as maths */
+.chips,.mkeys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips button,.mkeys button{min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button:hover,.mkeys button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button:disabled{opacity:.4}
+.mkeys button{border-color:#D6D6D6;font-weight:700}
+.expr .lhs{font:800 18px Inter,system-ui,sans-serif;flex:none;white-space:nowrap}
+.expr input{font-size:19px;font-variant-numeric:normal}
+.pv{min-height:30px;margin:6px 0 0;font-size:19px;color:var(--acc);overflow-x:auto;overflow-y:hidden}
+.pv.bad{font:600 14px Inter,system-ui,sans-serif;color:var(--mut)}
