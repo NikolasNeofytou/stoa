@@ -27,7 +27,8 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.num && !s.tap && !s.curve && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (!s.num && !s.tap && !s.curve && !s.pol && !s.swap && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (s.swap) for (const [pn] of s.swap.panels) { const d = s.swap.draw(pn, s.swap.right[pn]); if (/NaN|undefined/.test(d)) out.push(`${id} step ${k}: swap panel ${pn} NaN`); }
             if (s.num && !isFinite(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
             if (s.o && new Set(s.o).size !== s.o.length) out.push(`${id} step ${k}: repeated option ${JSON.stringify(s.o)}`);
           }
