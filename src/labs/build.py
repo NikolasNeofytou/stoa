@@ -59,4 +59,22 @@ for src, (course, out, title, search) in LABS.items():
     dest.mkdir(parents=True, exist_ok=True)
     (dest / out).write_text(page)
     print('built', course + '/labs/' + out)
+# Mock papers (14 Dec 2026): one page per course that gathers every lab's exam problems into a timed paper.
+# Each lab's source runs in its own function scope (so their names never clash) and hands back its LAB; the mock's
+# LAB merges their exams, gaps, method sheets and plates (the plates give the gap fixes their scenes).
+MOCKS = {  # course -> (output, title, search, lab sources, paper kinds)
+    'phys-150': ('mock-lab.html', 'Mock final · PHYS-150', 'A PHYS-150 mock final: whole exam problems from every lecture with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.',
+                 ['vectors.js', 'line.js', 'projectile.js', 'newton.js', 'apply.js', 'work.js', 'energy.js', 'momentum.js'],
+                 "{ full: { name: 'Full paper', n: 6, min: 120 }, quick: { name: 'Quick paper', n: 3, min: 55 } }"),
+}
+for course, (out, title, search, srcs, kinds) in MOCKS.items():
+    parts = ',\n'.join(f'(() => {{\n{(here / s).read_text()}\nreturn LAB;\n}})()' for s in srcs)
+    lab = (f'/* The mock paper: every lab of the course, each in its own scope. */\nconst LAB = (() => {{\nconst L = [\n{parts}\n];\n'
+           f"const sheet = []; L.forEach((l) => (l.sheet || []).forEach((r) => {{ if (!sheet.some((x) => x[0] === r[0])) sheet.push(r); }}));\n"
+           f"return {{ key: '{course.replace('-', '')}mock', title: 'Mock final', mock: {{ kinds: {kinds} }}, plates: L.flatMap((l) => l.plates), exams: L.flatMap((l) => l.exams || []), gaps: Object.assign({{}}, ...L.map((l) => l.gaps || {{}})), sheet }};\n}})();")
+    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '')
+    page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + '\n' + ph_css).replace('{{CHAP}}', '')
+            .replace('{{SRC}}', ' + '.join(srcs)).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', lab).replace('{{ENGINE}}', ph_engine))
+    (root / course / 'labs' / out).write_text(page)
+    print('built', course + '/labs/' + out)
 subprocess.run([sys.executable, str(root / 'tools' / 'stoa_shell.py')], check=True, stdout=subprocess.DEVNULL)
