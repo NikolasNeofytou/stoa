@@ -127,16 +127,16 @@ h1{font-size:clamp(44px,6.4vw,76px)}
 {
 /* [lecture, title, small, key, drill page in labs/ (or ''), glyph, [[button, page in labs/ with #plate]]] ; key 'soon:…' greys it out */
 const T=[
- ['1','Loops','while, for, do … while, break','soon:Jan','','loop',[]],
- ['2','Functions','value, reference, globals','soon:Jan','','fn',[]],
- ['3','1D arrays','min, max, totals, passing','soon:Jan','','row',[]],
+ ['1','Loops','while, for, do … while, break','loop','loops-lab','loop',[]],
+ ['2','Functions','value, reference, globals','fn','functions-lab','fn',[]],
+ ['3','1D arrays','min, max, totals, passing','ar1','arrays1d-lab','row',[]],
  ['4','2D arrays','rows, columns, diagonals, totals','arr','arrays2d-lab','grid',[]],
  ['5','C-strings','boxes to the \\0, strlen and sizeof','str','','str',[['Boxes to the zero','pointers-lab.html#plate-4'],['reverseCopy','pointers-lab.html#plate-9']]],
  ['6','Pointers','*p + 1, p++, swap, new and delete','ptr','pointers-lab','ptr',[['*p + 1 or *(p + 1)','pointers-lab.html#plate-2'],['Copy the arrow','pointers-lab.html#plate-3'],['swap','pointers-lab.html#plate-5'],['new, delete','pointers-lab.html#plate-6'],['Write it','pointers-lab.html#write']]],
  ['7','Structures','copy on =, dot or arrow, search','st','structs-lab','st',[['An arrow to a struct','pointers-lab.html#plate-7']]],
  ['8','Recursion','the stack down and back up','rec','recursion-lab','rec',[]],
  ['9','Files','ifstream, ofstream, reading to the end','soon:Jan','','file',[]]];
-const RING={arr:['c113arrlab',['rules','init','total','lines','pass','chars','bugs']],st:['c113stlab',['rules','copy','byref','dot','search','ptr','bugs']],rec:['c113reclab',['rules','stack','order','rev','fib','str','bugs']]};
+const RING={loop:['c113looplab',['rules','left','brk','dow','semi','nest','div','bugs','x1','x2']],fn:['c113fnlab',['rules','ref','swap','scope','nest','ret','def','bugs','x3']],ar1:['c113arr1lab',['rules','init','live','min','search','pass','avg','pairs','bugs','x4']],arr:['c113arrlab',['rules','init','total','lines','pass','chars','bugs']],st:['c113stlab',['rules','copy','byref','dot','search','ptr','bugs']],rec:['c113reclab',['rules','stack','order','rev','fib','str','bugs']]};
 const ring=k=>{const r=RING[k];if(!r)return'<span class="ring"></span>';let d={};try{d=JSON.parse(localStorage.getItem(r[0])||'{}')}catch(e){}
  const n=r[1].filter(x=>d[x]).length,f=n/r[1].length,C=113.1;
  return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${r[1].length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27" text-anchor="middle">${n?(f==1?'✓':n+'/'+r[1].length):''}</text></svg>`};

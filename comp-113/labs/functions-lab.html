@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functions · COMP-113</title>
+<meta name="claude:search" content="A C++ functions lab where you type what prints: pass by value against pass by reference, swap, local and global scope, default arguments, prototypes, what a function returns, finding the bug, and an exam problem from the mock midterm.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+/* Due today (13 Dec 2026): the end-of-activity link to the next item in the site's review queue */
+a.next{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;text-align:center;padding:8px 14px}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+
+/* COMP-113 additions (13 Dec 2026): code in the system monospace, the call stack and memory boxes as glass panes,
+   grids and char rows with glass cells. Same tokens as style.css: ink, cobalt, crimson for wrong, hairlines. */
+.cs-code,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.cs-code{margin:4px 0 10px;background:#F6F6F6;border-left:3px solid var(--ink);padding:10px 0;font-size:14px;font-weight:600;line-height:1.55;overflow-x:auto}
+.cs-code .ln{display:block;padding:0 14px 0 24px;white-space:pre;position:relative}
+.cs-code .ln.on{background:var(--cur);box-shadow:inset 3px 0 0 var(--acc);font-weight:800}
+.cs-code .ln.on::before{content:"▸";position:absolute;left:9px;color:var(--acc)}
+code{font-size:.92em;font-weight:700;background:#F2F2F2;padding:0 .28em}
+.opts button code,.cs-out code,.cs-frame code,.cs-struct code,.cs-chars code{background:none;padding:0}
+.q code{font-size:.85em}
+.cs-lbl{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0 5px;letter-spacing:.02em}
+.cs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+/* glass pane: white to pale cobalt, a hairline of cobalt, a soft cobalt shadow */
+.cs-frame,.cs-struct,.cs-grid td,.cs-chars .ch{background:linear-gradient(180deg,#fff 0,#E4EBFC 100%);border:1px solid rgba(31,79,224,.35);box-shadow:0 2px 5px rgba(31,79,224,.2),inset 0 1px 0 #fff}
+.cs-stack{display:flex;flex-direction:column-reverse;gap:6px}
+.cs-frame{display:flex;align-items:baseline;gap:10px;padding:8px 12px;font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-frame small{flex:1;color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-frame.top{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3),inset 0 1px 0 #fff}
+.cs-frame.done{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-frame .rv{color:var(--acc);font-weight:900}
+.cs-out{display:flex;gap:10px;align-items:baseline;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cs-out span{font:700 12px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-out code{font-size:16px;white-space:pre-wrap}
+.cs-struct{padding:0;min-width:0}
+.cs-struct .nm{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(31,79,224,.18);font-size:14px}
+.cs-struct .nm span{color:var(--mut);font-weight:600;font-size:12.5px}
+.cs-struct .fr{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;font-size:14px;border-top:1px solid rgba(31,79,224,.08)}
+.cs-struct .fr span{color:var(--mut);font-weight:600}
+.cs-struct .fr code{font-size:15px}
+.cs-struct .fr.ch code{color:var(--acc);font-weight:900}
+.cs-struct.hi{border:2px solid var(--acc)}
+.cs-grid{border-collapse:separate;border-spacing:5px;margin:4px auto;font-variant-numeric:tabular-nums}
+.cs-grid th{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);padding:0 4px}
+.cs-grid td{min-width:42px;height:40px;text-align:center;font:800 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.cs-grid td.hi{background:radial-gradient(circle at 35% 28%,#A9BEF8 0,#1F4FE0 55%,#14389F 100%);color:#fff;border-color:#14389F}
+.cs-grid td.dim{opacity:.35}
+.cs-grid td.cur{outline:3px solid var(--acc);outline-offset:1px}
+.cs-chars{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.cs-chars .ch{width:44px;text-align:center;padding:6px 0 2px}
+.cs-chars .ch code{display:block;font-size:15px}
+.cs-chars .ch small{display:block;font:700 11px Inter,system-ui,sans-serif;color:var(--mut)}
+.cs-chars .ch.at{border:2px solid var(--acc);box-shadow:0 4px 12px rgba(31,79,224,.3)}
+.cs-chars .ch.past{background:#fff;box-shadow:none;border-color:var(--line);color:var(--mut)}
+.cs-chars .ch.nul code{color:var(--mut)}
+.fig{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){
+ .cs-frame.top,.cs-struct .fr.ch code{animation:cspush .35s cubic-bezier(.2,.8,.2,1)}
+ .cs-frame .rv{animation:fbin .35s ease-out}
+}
+@keyframes cspush{from{opacity:0;transform:translateY(-6px)}}
+/* Typed answers, Find the bug and gaps (13 Dec 2026, from the COMP-113 research): you type what prints, you tap the
+   wrong line and type it fixed; a slip that matches a known mistake is named and goes on the list of gaps. */
+.type{display:flex;gap:8px;align-items:stretch;margin:12px 0 4px}
+.type input,.type textarea{flex:1;min-width:0;font:700 18px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px;border:2px solid var(--ink);border-radius:0;box-sizing:border-box;background:#F6F6F6;color:var(--ink);resize:vertical}
+.type input{height:56px}
+.type input:focus,.type textarea:focus{outline:3px solid var(--acc);outline-offset:1px;background:#fff}
+.type input.right,.type textarea.right{border-color:var(--acc);color:var(--acc);background:#fff}
+.type button{flex:none;min-height:56px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.type button:disabled{background:#BDBDBD}
+.type.short input{max-width:12em}
+.hint{font:700 14px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0}
+.fb code{font-size:.95em;white-space:pre-wrap}
+.reveal{margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:800 13px Inter,system-ui,sans-serif;padding:4px 10px;min-height:36px;cursor:pointer}
+.gtag{display:inline-block;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--bad);padding:1px 7px;margin-right:4px}
+.bugl{list-style:none;margin:10px 0 0;padding:0;background:#F6F6F6;border-left:3px solid var(--ink)}
+.bugl button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:6px 10px;min-height:40px;cursor:pointer}
+.bugl button code{background:none;padding:0;white-space:pre;font-size:14px;font-weight:600}
+.bugl .bn{font:700 12px Inter,system-ui,sans-serif;color:var(--mut);min-width:1.4em;text-align:right}
+.bugl button:hover:not(:disabled){background:var(--cur)}
+.bugl button.wrong{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--bad)}
+.bugl button.found{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad)}
+.bugl button:disabled{cursor:default}
+.bugl{overflow-x:auto}
+.fb.found{border-left-color:var(--bad)}
+.broke{margin:12px 0;border-top:1px solid var(--ink)}
+.broke h3{font:900 15px Inter,sans-serif;margin:10px 0 2px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:700 16px/1.3 Inter,system-ui,sans-serif}
+.brow small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.brow button{flex:none;font:800 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gaps{margin-bottom:22px}.gaps .exh{margin-top:6px;color:var(--bad)}
+.exh{font:900 20px Inter,sans-serif;margin:18px 0 6px}
+.bugl li{margin:0;padding:0;line-height:1.3}
+.bugl button{min-height:36px;padding:4px 10px;font-size:14px;line-height:1.35}
+.bugl button code{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.35}
+/* exam problems: the question stays on the page */
+.exq{border:1px solid var(--ink);padding:12px 14px 4px;margin:0 0 12px;font:500 15.5px/1.5 Inter,system-ui,sans-serif}
+.exq .exsrc{display:block;font:800 12px Inter,system-ui,sans-serif;color:var(--acc);margin-bottom:4px}
+.exq .cs-code{font-size:13px}
+.exq p{margin:0 0 8px}
+
+:root{  }
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/cfuncs.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* Due today: one review queue across every lab on the site (spacing + interleaving).
+   Each finished activity is stored in localStorage 'stoa:due' under its page path + '#' + activity id, with a box:
+   a clean run moves it up a box (back in 1, 3, 7, 16, 35 days), a run with slips puts it back to box 0 (tomorrow).
+   An open gap is due now; a closed gap comes back when its check is due. The home page and course hubs list what
+   is due (assets/due.js); opening an item with ?due=1 shows "Next due" at the end, so the queue runs lab to lab. */
+const DUE = (() => {
+  const K = 'stoa:due', DAY = 864e5, BOX = [1, 3, 7, 16, 35];
+  const load = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
+  const put = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} };
+  const here = () => location.pathname;
+  const lab = () => (document.title || '').replace(/\s*·.*$/, '');
+  const course = () => (here().match(/\/([a-z]+-\d+)\//) || [])[1] || '';
+  const set = (act, fn) => { const d = load(), k = here() + '#' + act; const r = d[k] || { box: -1 }; fn(r); r.t = r.t || act; r.lab = lab(); r.c = course(); d[k] = r; put(d); };
+  return {
+    /* an activity finished: clean = no slips (or 90% of the marks) */
+    done(act, title, clean) { set(act, (r) => { r.t = title; r.box = clean ? Math.min(BOX.length - 1, r.box + 1) : 0; r.due = Date.now() + BOX[r.box] * DAY; r.last = Date.now(); }); },
+    /* a gap opened (due now) or was closed (due at its check, or never again) */
+    gap(act, title, due) { set(act, (r) => { r.t = title; r.gap = 1; r.box = 0; if (due === null) r.off = 1; else { delete r.off; r.due = due; } }); },
+    list(prefix = '') { const d = load(), now = Date.now(); return Object.entries(d).filter(([k, r]) => !r.off && r.due <= now && k.includes(prefix)).map(([k, r]) => ({ k, ...r })); },
+    /* the next due item after this one, preferring another lab (interleaving) */
+    next() {
+      const me = here() + location.hash, all = DUE.list().filter((r) => r.k !== me).sort((a, b) => (b.gap || 0) - (a.gap || 0) || a.due - b.due);
+      const other = all.find((r) => !r.k.startsWith(here() + '#'));
+      return other || all[0] || null;
+    },
+    /* the end-of-activity button: only when the learner came in from the queue */
+    btn() {
+      if (!/[?&]due=1/.test(location.search)) return '';
+      const n = DUE.next();
+      return n ? `<a class="next" href="${n.k.replace('#', '?due=1#')}">Next due · ${n.t.replace(/\$[^$]*\$/g, '').slice(0, 40)} ›</a>` : '<p class="hint">Nothing else is due. Well done.</p>';
+    },
+  };
+})();
+window.STOA_DUE = DUE;
+
+/* COMP-113 helpers: code listings, the call stack, memory boxes, grids and char rows, all as glass.
+   Everything here returns HTML. Code is escaped (C++ is full of < and &). No $ anywhere: the engine reads $ as maths. */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const c = (s) => `<code>${esc(s)}</code>`;
+/* a listing; cur = the line about to run (or -1) */
+const code = (lines, cur = -1) => `<pre class="cs-code">${lines.map((l, i) => `<span class="ln${i === cur ? ' on' : ''}">${esc(l) || ' '}</span>`).join('')}</pre>`;
+/* the call stack, oldest at the bottom. frame: {call, note?, ret?} ; ret !== undefined means it has returned */
+const stack = (frames, label = 'The stack') => {
+  if (!frames.length) return '';
+  let top = frames.length - 1; while (top >= 0 && frames[top].ret !== undefined) top--;
+  return `<div><div class="cs-lbl">${label}</div><div class="cs-stack">${frames.map((f, i) => {
+    const done = f.ret !== undefined;
+    return `<div class="cs-frame${i === top && !done ? ' top' : ''}${done ? ' done' : ''}"><b>${esc(f.call)}</b><small>${f.note ? esc(f.note) : ''}</small>${done ? `<span class="rv">→ ${esc(f.ret)}</span>` : ''}</div>`;
+  }).join('')}</div></div>`;
+};
+const out = (txt, label = 'Output') => `<div class="cs-out"><span>${label}</span><code>${txt === '' ? '&nbsp;' : esc(txt)}</code></div>`;
+/* a struct as a glass card. fields: [[member, value, changed?]] */
+const sbox = (name, type, fields, { ptr = false, hi = false } = {}) => `<div class="cs-struct${hi ? ' hi' : ''}"><div class="nm"><b>${esc(name)}</b><span>${esc(type)}</span></div>${fields.map(([m, v, ch]) => `<div class="fr${ch ? ' ch' : ''}"><span>${esc(m)}</span><code>${esc(v)}</code></div>`).join('')}</div>`;
+/* a 2D grid. hi / dim: arrays of "i,j"; lab: row and column numbers */
+const grid = (a, { hi = [], dim = [], cur = null, lab = true, name = '' } = {}) => {
+  const H = new Set(hi), D = new Set(dim);
+  let s = `<table class="cs-grid" aria-label="${esc(name || 'grid')}">`;
+  if (lab) s += `<tr><th>${esc(name)}</th>${a[0].map((_, j) => `<th>[${j}]</th>`).join('')}</tr>`;
+  a.forEach((row, i) => { s += `<tr>${lab ? `<th>[${i}]</th>` : ''}${row.map((v, j) => { const k = i + ',' + j; return `<td class="${H.has(k) ? 'hi' : ''}${D.has(k) ? ' dim' : ''}${cur === k ? ' cur' : ''}">${esc(v)}</td>`; }).join('')}</tr>`; });
+  return s + '</table>';
+};
+/* a C-string as char boxes with indexes; at = the box word[0] points at now */
+const chars = (str, { at = -1, name = '' } = {}) => {
+  const cells = [...str].map((ch) => `'${ch}'`).concat(["'\\0'"]);
+  return `<div class="cs-chars" aria-label="${esc(name)}">${cells.map((ch, i) => `<div class="ch${i === at ? ' at' : ''}${i < at ? ' past' : ''}${i === cells.length - 1 ? ' nul' : ''}"><code>${esc(ch)}</code><small>${i}</small></div>`).join('')}</div>`;
+};
+const two = (a, b) => `<div class="cs-two"><div>${a}</div><div>${b}</div></div>`;
+/* a typed step: the learner types a (what prints, a value, an expression). diag: [[wrong answer, gap id, what it shows]] */
+const tstrip = (s) => String(s).split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
+const T = (q, a, w, { diag = [], alt, re, short, code: isCode, line } = {}) => {
+  const seen = new Set([tstrip(a)]);
+  const d = diag.filter(([x]) => { const k = tstrip(x); if (seen.has(k)) return false; seen.add(k); return true; }).map(([x, g, why]) => [String(x), g, why]);
+  return { q, out: { a: String(a), diag: d, alt, re, short, code: isCode }, w, line };
+};
+/* a Find the bug step: src lines, the index of the wrong one, the right versions of it */
+const B = (q, src, at, fix, w, gap, line) => ({ q, bug: { src, at, fix, gap }, w, line });
+
+/* Functions lab (COMP-113, Lecture 2 and the week 1 lab). Each call is a box with its own parameters and locals, his
+   method on slides 37–47; a reference parameter is drawn as an arrow to the caller's variable. You type what prints. */
+const QUICK_FN = () => ({ title: 'Rules', quick: true, fig: '', steps: [
+  { q: 'A prototype is needed…', o: ['only when the definition comes after the call', 'for every function, main too', 'never in C++'], w: 'It tells the compiler the name, parameter types and return type before the call (slides 6–8).' },
+  { q: `${c('void fun(int x)')} changes x. In the caller…`, o: ['nothing changes: x was a copy', 'the variable changes', 'it does not compile'], w: 'By value is the default (slide 53).' },
+  { q: `${c('void fun(int &x)')} changes x. In the caller…`, o: ['the variable changes: x is another name for it', 'nothing changes', 'only if it returns x'], w: 'The & makes x a reference (slide 57).' },
+  { q: `With ${c('void swap(int &a, int &b)')}, the call is…`, o: [c('swap(x, y);'), c('swap(&x, &y);'), c('swap(int &x, int &y);')], w: 'The & goes in the header; the call looks the same as by value.' },
+  { q: 'Defaults go on…', o: ['the rightmost parameters, in the prototype', 'the leftmost parameters', 'any parameter, in the definition'], w: 'Once one has a default, every one to its right needs one (slide 28).' },
+  { q: `${c('return x;')} in the middle of a function…`, o: ['ends the function at once', 'saves x and carries on', 'only ends the loop it is in'], w: 'Nothing after it runs (slide 33).' },
+  { q: 'A local and a global share a name. Inside the function the name means…', o: ['the local; the global is hidden, not changed', 'the global', 'a compile error'], w: 'Slide 16.' },
+  { q: `${c('int f(double x)')} returns ${c('x / 2')} with x = 7. It gives…`, o: ['3', '3.5', '4'], w: 'The value is turned into the return type, int: the .5 goes.' },
+] });
+
+/* a call box: name, then rows [[param, value, note]] */
+const cbox = (name, rows, { hi = false } = {}) => sbox(name, 'call', rows.map(([p, v, ch]) => [p, v, ch]), { hi });
+
+/* ---- by value or by reference ---- */
+const REF = () => retry(() => {
+  const p = R(1, 9), q = R(1, 9), A = R(2, 9), B = R(10, 20), g0 = R(0, 3);
+  if (p === q) return null;
+  const src = [`int g = ${g0};`, '', 'void change(int a, int &b)', '{', `    a = a + ${A};`, `    b = b + ${B};`, '    g = g + 1;', '}', '', 'int main()', '{', `    int p = ${p}, q = ${q};`, '    change(p, q);', '    cout << p << " " << q << " " << g << endl;', '}'];
+  const ans = `${p} ${q + B} ${g0 + 1}`;
+  const steps = [
+    T(`Inside ${c('change(p, q)')}, after ${c(`a = a + ${A};`)}, what is ${c('a')}?`, p + A, `a starts as a copy of p, ${p}.`, { short: true }),
+    T(`And ${c('p')} in main, at that moment?`, p, 'a is a copy. p is untouched.', { short: true, diag: [[p + A, 'fn-ref', 'a were another name for p; without & it is a copy']] }),
+    T(`After ${c(`b = b + ${B};`)}, what is ${c('q')} in main?`, q + B, 'b is another name for q: the & draws the arrow.', { short: true, diag: [[q, 'fn-ref', 'b were a copy; the & makes it q']] }),
+    T('What does main print?', ans, 'p kept its value, q got the change through b, and g is global so everyone sees the +1.', { line: `prints ${c(ans)}`, diag: [[`${p + A} ${q + B} ${g0 + 1}`, 'fn-ref', 'a were a reference too'], [`${p} ${q} ${g0 + 1}`, 'fn-ref', 'b were a copy'], [`${p} ${q + B} ${g0}`, 'fn-global', 'g were local to change; it is global, so main sees it']] }),
+  ];
+  const fig = (k) => two(code(src, k < 3 ? [4, 4, 5][k] : 13), `<div class="cs-lbl">Call boxes</div>` + (k < 3 ? cbox('change', [['a (copy of p)', String(k >= 1 ? p + A : p), k === 1], ['b → q', '(arrow)']], { hi: true }) : '') + cbox('main', [['p', String(p)], ['q', String(k >= 3 ? q + B : q), k === 3]]) + cbox('global', [['g', String(k >= 3 ? g0 + 1 : g0)]]));
+  return { title: 'By value or by reference', again: true, fig, steps };
+});
+
+/* ---- swap ---- */
+const SWAP = () => retry(() => {
+  const x = R(1, 9), y = R(10, 19), ref = pick([true, false]);
+  const src = [`void swap(int ${ref ? '&' : ''}a, int ${ref ? '&' : ''}b)`, '{', '    int temp = a;', '    a = b;', '    b = temp;', '}', '', `int x = ${x}, y = ${y};`, 'swap(x, y);', 'cout << x << " " << y << endl;'];
+  const ans = ref ? `${y} ${x}` : `${x} ${y}`;
+  return { title: 'swap', again: true, fig: code(src), steps: [
+    T('What prints?', ans, ref ? 'a and b are x and y: they swap.' : 'a and b are copies: the copies swap, x and y do not (slides 55–56).', { line: `prints ${c(ans)}`, diag: [[ref ? `${x} ${y}` : `${y} ${x}`, 'fn-ref', ref ? 'a and b were copies; the & makes them x and y' : 'a and b were x and y; without & they are copies']] }),
+    T(`How many ${c('temp')} variables exist once main is back?`, 0, 'temp is local to swap: it goes when swap returns.', { short: true, diag: [[1, 'fn-local', 'a local outlived its function']] }),
+  ] };
+});
+
+/* ---- a local with the global's name ---- */
+const SCOPE = () => retry(() => {
+  const G = R(1, 9), L = R(10, 20), d = R(2, 5);
+  const src = [`int x = ${G};`, '', 'void f()', '{', `    int x = ${L};`, `    x = x + ${d};`, '    cout << x << " ";', '}', '', 'void h()', '{', `    x = x * 2;`, '}', '', 'int main()', '{', '    f();', '    cout << x << " ";', '    h();', '    cout << x << endl;', '}'];
+  const ans = `${L + d} ${G} ${G * 2}`;
+  return { title: 'Local or global', again: true, fig: code(src), steps: [
+    T(`What does ${c('f()')} print?`, L + d, `Inside f, x means f's own local, ${L}.`, { short: true, diag: [[G + d, 'fn-local', 'f used the global; its own x hides it']] }),
+    T('Then main prints the global x. Which value?', G, "f changed only its local. The global is hidden in f, not changed.", { short: true, diag: [[L + d, 'fn-local', "f's local x were the global"]] }),
+    T('The whole line main prints:', ans, 'h has no local x, so x there is the global: it doubles.', { line: `prints ${c(ans)}`, diag: [[`${L + d} ${L + d} ${(L + d) * 2}`, 'fn-local', "f's local x were the global"], [`${L + d} ${G} ${G}`, 'fn-global', 'h changed a copy; a global is the same variable everywhere']] }),
+  ] };
+});
+
+/* ---- calls inside calls ---- */
+const NESTC = () => retry(() => {
+  const p = R(2, 6), k = R(1, 3), m = pick([2, 3]);
+  const tw = (v) => v * m; const q = tw(p) + tw(tw(k));
+  const src = ['int times(int x)', '{', `    x = x * ${m};`, '    return x;', '}', '', `int p = ${p}, q;`, `q = times(p) + times(times(${k}));`, 'cout << p << " " << q << endl;'];
+  return { title: 'Calls inside calls', again: true, fig: code(src), steps: [
+    T(`${c(`times(${k})`)} returns…`, tw(k), `${k} × ${m}.`, { short: true }),
+    T(`So ${c(`times(times(${k}))`)} is…`, tw(tw(k)), `Inside out: times(${tw(k)}).`, { short: true, diag: [[tw(k), 'fn-inside', 'the outer call were skipped']] }),
+    T('What prints?', `${p} ${q}`, `x is a copy: p stays ${p}. q = ${tw(p)} + ${tw(tw(k))}.`, { line: `prints ${c(`${p} ${q}`)}`, diag: [[`${tw(p)} ${q}`, 'fn-ref', 'x = x * ' + m + ' changed p; x is a copy']] }),
+  ] };
+});
+
+/* ---- return: ends the function, value turned into the return type ---- */
+const RET = () => retry(() => {
+  const n = R(5, 15), a = R(2, 9) * 2 + 1, cut = R(6, 12);
+  const src = ['int half(double x)', '{', '    return x / 2;', '}', '', 'int check(int n)', '{', `    if (n > ${cut})`, '        return 1;', '    return 2;', '    cout << "end";', '}', '', `cout << half(${a}) << " " << check(${n}) << endl;`];
+  const ans = `${Math.trunc(a / 2)} ${n > cut ? 1 : 2}`;
+  return { title: 'return', again: true, fig: code(src), steps: [
+    T(`${c(`half(${a})`)} gives…`, Math.trunc(a / 2), `${a} / 2 = ${a / 2} as a double, then turned into the return type int.`, { short: true, diag: [[String(a / 2), 'fn-return', 'the value kept its decimals; it becomes an int on return']] }),
+    T(`${c(`check(${n})`)} gives…`, n > cut ? 1 : 2, n > cut ? `${n} > ${cut}: return 1 ends it.` : `${n} > ${cut} is false, so return 2.`, { short: true }),
+    T('So the whole line:', ans, 'The cout << "end" after return 2 never runs.', { line: `prints ${c(ans)}`, diag: [[`${ans}end`, 'fn-return', 'code after a return still ran'], [`${a / 2} ${n > cut ? 1 : 2}`, 'fn-return', 'the return value kept its decimals']] }),
+  ] };
+});
+
+/* ---- default parameters ---- */
+const DEF = () => retry(() => {
+  const d = R(2, 4), n2 = R(4, 6), ch = pick(['*', '#', '+']);
+  const src = [`void row(char c, int n = ${d});`, '', 'void row(char c, int n)', '{', '    for (int i = 1; i <= n; i++)', '        cout << c;', '    cout << endl;', '}', '', `row('${ch}');`, `row('-', ${n2});`, "row('=', 0);", "row('o');"];
+  const ans = [ch.repeat(d), '-'.repeat(n2), '', 'o'.repeat(d)].join('\n');
+  const x = R(5, 9), y = R(10, 15);
+  return { title: 'Default parameters', again: true, fig: code(src), steps: [
+    T('Type exactly what the four calls print, one line each (an empty line too).', ans, `A missing n takes the default, ${d}. row('=', 0) prints only the endl.`, { line: `<pre class="cs-code">${esc(ans || ' ')}</pre>`, diag: [[[ch.repeat(d), '-'.repeat(n2), 'o'.repeat(d)].join('\n'), 'fn-default', "row('=', 0) printed nothing at all; it still prints the endl"], [['', '-'.repeat(n2), '', ''].join('\n'), 'fn-default', 'a missing n were 0; it takes the default']] }),
+    T(`Now ${c('void f(int a = 1, int b = 2, int c = 3);')} prints a, b and c. What does ${c(`f(${x}, ${y});`)} print, as ${c('a b c')}?`, `${x} ${y} 3`, 'Arguments fill from the left; the missing one on the right takes its default.', { diag: [[`1 ${x} ${y}`, 'fn-default', 'the arguments filled from the right']] }),
+  ] };
+});
+
+/* ---- Find the bug ---- */
+const FBUGS = [
+  () => B('swap should swap x and y in main. One line is wrong.', ['void swap(int a, int b)', '{', '    int temp = a;', '    a = b;', '    b = temp;', '}'], 0, ['void swap(int &a, int &b)'], 'Without & swap works on copies (slides 55–58).', 'fn-ref'),
+  () => B('This does not compile. One line is wrong.', ['void f(int a = 1, int b);', '', 'int main()', '{', '    f(5, 6);', '}'], 0, ['void f(int a = 1, int b = 2);', 'void f(int a, int b = 2);', 'void f(int a, int b);'], 'A default needs defaults on every parameter to its right (slide 28).', 'fn-default'),
+  () => B('This does not compile. One line is wrong.', ['int add(int, int);', '', 'int main()', '{', '    cout << add(2, 3);', '}', '', 'double add(int a, int b)', '{', '    return a + b;', '}'], 7, ['int add(int a, int b)'], 'The definition must match the prototype (slide 8).', 'fn-proto'),
+  () => B('This function should say whether n is even. One line is wrong.', ['int isEven(int n)', '{', '    if (n % 2 == 0)', '        return 1;', '    else', '        cout << "odd";', '}'], 5, ['        return 0;'], 'A function with a return type must return a value on every path (slide 59).', 'fn-return'),
+  () => B('This does not compile. One line is wrong.', ['void show(int n)', '{', '    cout << n << endl;', '}', '', 'int main()', '{', '    int r = show(4);', '}'], 7, ['    show(4);'], 'A void call hands nothing back: it stands on its own line.', 'fn-return'),
+  () => B('This does not compile. One line is wrong.', ['void addOne(int &x)', '{', '    x = x + 1;', '}', '', 'int main()', '{', '    int a = 4;', '    addOne(5);', '}'], 8, ['    addOne(a);'], 'A reference parameter needs a variable, not a number.', 'fn-ref'),
+  () => B('This does not compile. One line is wrong.', ['void count()', '{', '    int total = 10;', '}', '', 'int main()', '{', '    count();', '    cout << total;', '}'], 8, ['    // total only exists inside count', ''], 'total is local to count: main cannot see it (slides 12–15). Remove the line, or return the value.', 'fn-local'),
+];
+const FBUG = () => ({ title: 'Find the bug', again: true, fig: '', steps: shuffle(FBUGS).slice(0, 4).map((f) => f()) });
+
+/* ---- exam problem: mock midterm Question 3 (twin of slides 14–18, 33–35, 54–58) ---- */
+const EXQ3 = () => retry(() => {
+  const g0 = R(0, 2), p = R(2, 5), q = R(6, 9), A = 10, m = 2;
+  const tw = (v) => v * m;
+  // change(p, q): a copy of p, b is q; then change(q, p)
+  let P = p, Q = q, G = g0; Q += A; G++; const l1 = `${P} ${Q} ${G}`; P += A; G++; const l2 = `${P} ${Q} ${G}`; const Q3 = tw(P) + tw(tw(1)); const l3 = `${P} ${Q3}`;
+  const text = `<p>(a) What does this program print? (6)</p>${code([`int g = ${g0};`, '', 'void change(int a, int &b)', '{', '    a = a + 10;', '    b = b + 10;', '    g = g + 1;', '}', '', 'int twice(int x)', '{', '    x = x * 2;', '    return x;', '}', '', 'int main()', '{', `    int p = ${p}, q = ${q};`, '    change(p, q);', '    cout << p << " " << q << " " << g << endl;', '    change(q, p);', '    cout << p << " " << q << " " << g << endl;', '    q = twice(p) + twice(twice(1));', '    cout << p << " " << q << endl;', '}'])}<p>(b) Write <code>minMax</code>: it takes three ints and hands back the smallest and the largest. It returns nothing. Header, and a call for 7, 2 and 9. (5)</p>`;
+  return { title: 'Exam · Q3 functions', exam: { src: 'Mock midterm Q3 · 11 marks · twin of slides 14–18, 33–35, 54–58', text, parts: [['a', 6], ['b', 5]] }, again: true, fig: '', steps: [
+    { part: 'a', ...T('The first line:', l1, 'a is a copy of p, b is q, g is global.', { line: `(a) ${c(l1)}`, diag: [[`${p + A} ${q + A} ${g0 + 1}`, 'fn-ref', 'a were a reference too'], [`${p} ${q} ${g0 + 1}`, 'fn-ref', 'b were a copy']] }) },
+    { part: 'a', ...T(`The second line, after ${c('change(q, p)')}:`, l2, 'Now b is p, so p changes; q goes in as a copy.', { line: `(a) ${c(l2)}`, diag: [[`${p} ${q + 2 * A} ${g0 + 2}`, 'fn-ref', 'the reference followed the name b to q; it follows the argument, p']] }) },
+    { part: 'a', ...T('The third line:', l3, `twice(${P}) + twice(twice(1)) = ${tw(P)} + ${tw(tw(1))}; x is a copy so p is unchanged.`, { line: `(a) ${c(l3)}`, diag: [[`${tw(P)} ${Q3}`, 'fn-ref', 'twice changed p; x is a copy']] }) },
+    { part: 'b', ...T('Type the header of minMax (any parameter names).', 'void minMax(int a, int b, int c, int &small, int &large)', 'Two results come back through two reference parameters; the return type is void.', { code: true, re: '^voidminMax\\(int\\w+,int\\w+,int\\w+,int&\\w+,int&\\w+\\);?$', line: `(b) ${c('void minMax(int a, int b, int c, int &small, int &large)')}`, diag: [['int minMax(int a, int b, int c)', 'fn-ref', 'one return value could carry two results'], ['void minMax(int a, int b, int c, int small, int large)', 'fn-ref', 'small and large came back without &']] }) },
+    { part: 'b', ...T('Type the call for 7, 2 and 9, with variables s and l for the results.', 'minMax(7, 2, 9, s, l);', 'Pass the variables; the & is only in the header.', { code: true, re: '^minMax\\(7,2,9,s,l\\);?$', line: `(b) ${c('minMax(7, 2, 9, s, l);')}`, diag: [['minMax(7, 2, 9, &s, &l);', 'fn-ref', 'the call needed &; that is for pointers, not references']] }) },
+  ] };
+});
+
+/* a drill from one step of an activity, with that activity's code put in the question (fix runs have no figure) */
+const withCode = (mk, k) => { const a = mk(); const s = a.steps[k]; return { ...s, q: a.fig + s.q }; };
+
+const FGAPS = {
+  'fn-ref': { name: 'Without & a parameter is a copy; with & it is the caller\'s variable', drill: () => { const v = R(1, 9), d = R(2, 9), ref = pick([true, false]); return T(code([`void bump(int ${ref ? '&' : ''}n)`, '{', `    n = n + ${d};`, '}', '', `int k = ${v};`, 'bump(k);', 'cout << k;']) + 'What prints?', ref ? v + d : v, ref ? 'With & n is k.' : 'Without & n is a copy.', { short: true, diag: [[ref ? v : v + d, 'fn-ref', ref ? 'n were a copy' : 'n were k']] }); } },
+  'fn-global': { name: 'A global is one variable that every function sees', drill: () => { const g = R(1, 5); return T(code([`int count = ${g};`, '', 'void tick()', '{', '    count++;', '}', '', 'tick();', 'tick();', 'cout << count;']) + 'What prints?', g + 2, 'Both calls change the one global.', { short: true, diag: [[g, 'fn-global', 'tick changed a copy of the global']] }); } },
+  'fn-local': { name: 'A local with the global\'s name hides it, and dies with its function', drill: () => withCode(SCOPE, 1) },
+  'fn-inside': { name: 'Nested calls work from the inside out', drill: () => withCode(NESTC, 1) },
+  'fn-return': { name: 'return ends the function and turns the value into the return type', drill: () => withCode(RET, 0) },
+  'fn-default': { name: 'Defaults sit on the right; missing arguments come off the right', drill: () => DEF().steps[1] },
+  'fn-proto': { name: 'The prototype must match the definition', drill: () => FBUGS[2]() },
+};
+
+const LAB = { key: 'c113fnlab', title: 'Functions', acts: [
+  ['rules', 'Rules', QUICK_FN],
+  ['ref', 'By value or by reference', REF],
+  ['swap', 'swap', SWAP],
+  ['scope', 'Local or global', SCOPE],
+  ['nest', 'Calls inside calls', NESTC],
+  ['ret', 'return', RET],
+  ['def', 'Default parameters', DEF],
+  ['bugs', 'Find the bug', FBUG],
+  ['x3', 'Exam · Q3 functions', EXQ3],
+], gaps: FGAPS };
+
+/* Stoa lab engine: one decision per screen, each right answer writes the next line of the exam answer.
+   A lab defines LAB = {key, title, acts:[[id, title, () => P]], gaps?}. P = {title, fig, steps, quick?, again?}
+   fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right answer).
+   A step is one of three kinds:
+   - pick:  {q, o:[correct, ...wrong], w, line?, g?:{index of a wrong option: gap id}}. Options are shuffled.
+   - type:  {q, out:{a, diag?:[[wrong answer, gap id, what it shows]], alt?:[also right], re?, short?, code?}, w, line?}
+            (re: a regular expression the normalised answer may match instead, for headers with free parameter names)
+            The learner types the answer (what prints, a value, an expression). Line ends and trailing spaces are
+            ignored, spaces inside count; with code:true all spaces are ignored. A typed answer equal to a diag entry
+            names the slip and opens its gap; anything else shows where it first goes wrong.
+   - bug:   {q, bug:{src:[lines], at, fix:[right lines], gap?}, w, line?}. Tap the wrong line, then type it fixed.
+   Exam problems (13 Dec 2026): P.exam = {src, text, parts:[[label, marks]]}. The problem (text) stays above every
+   step, steps name their part, each part's first-try misses cost a mark of that part, and the score is in marks.
+   Gaps (13 Dec 2026, COMP-113 research): LAB.gaps = {id: {name, drill: () => step}}. A gap opened by a slip is listed
+   under "Gaps to fill" and goes into the site's Due today queue; its fix is three fresh drills. A clean fix closes it
+   until a check a day later; a clean check takes it off the queue, a slip in the check opens it again. */
+{
+const app = document.getElementById('app');
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const figOf = (P, k) => (P.exam ? `<div class="exq"><span class="exsrc">${P.exam.src || ''}</span>${P.exam.text}</div>` : '') + (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+const H = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+/* ---- gaps ---- */
+LAB.gaps = LAB.gaps || {};
+const GK = LAB.key + ':gaps', DAY = 864e5;
+let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
+const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
+const gname = (g) => (LAB.gaps[g] ? LAB.gaps[g].name : '');
+function openGap(g) {
+  if (!g || !LAB.gaps[g]) return null;
+  const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave();
+  DUE.gap('g-' + g, gname(g), Date.now()); return g;
+}
+const dueGap = (r) => r && r.state === 'closed' && r.due && Date.now() >= r.due;
+function fixed(g, clean) { // a fix run (or a check) ended
+  const r = gaps[g] || { miss: 0 };
+  if (!clean) { r.state = 'open'; delete r.due; DUE.gap('g-' + g, gname(g), Date.now()); }
+  else if (r.state === 'closed') { r.state = 'done'; delete r.due; DUE.gap('g-' + g, gname(g), null); }
+  else { r.state = 'closed'; r.due = Date.now() + DAY; DUE.gap('g-' + g, gname(g), r.due); }
+  gaps[g] = r; gsave();
+}
+LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ title: LAB.gaps[g].name, fix: g, steps: [0, 1, 2].map(() => LAB.gaps[g].drill()), fig: '' })]));
+function gapMenu() {
+  const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || dueGap(gaps[g])));
+  if (!rows.length) return '';
+  return `<div class="gaps"><h2 class="exh">Gaps to fill</h2>${rows.map((g) => `<div class="brow"><span>${gname(g)}<small>${gaps[g].state === 'open' ? 'missed ' + gaps[g].miss + '×' : 'check it stuck'}</small></span><button type="button" data-k="g-${g}">${gaps[g].state === 'open' ? 'Fix it' : 'Check'} ›</button></div>`).join('')}</div>`;
+}
+const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${gname(g)}</span><button type="button" data-k="g-${g}">Fix it ›</button></div>`).join('')}</div>` : '');
+
+function menu() {
+  window.LAB_SOLVE = window.LAB_WRONG = null;
+  const acts = LAB.acts.filter((a) => !a[0].startsWith('g-'));
+  app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="menu">${acts.map(([id, t]) => `<button data-k="${id}"><span>${t}</span><span class="done">${done[id] ? '✓ ' + done[id] : ''}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.menu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function start(id) {
+  const a = LAB.acts.find((x) => x[0] === id);
+  if (!a) return menu();
+  history.replaceState(null, '', location.pathname + location.search + '#' + id);
+  run(id, a[2]());
+}
+
+/* typed answers: compare line by line, trailing spaces and blank last lines ignored */
+const norm = (s, code) => { const t = String(s).replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/, '')); while (t.length && t[t.length - 1] === '') t.pop(); const j = t.join('\n'); return code ? j.replace(/\s+/g, '') : j.replace(/^\s+/, ''); };
+const showWs = (s) => H(s).replace(/ /g, '·').replace(/\n/g, '↵') || '(nothing)';
+function firstDiff(got, want) {
+  let k = 0; while (k < got.length && k < want.length && got[k] === want[k]) k++;
+  const ok = want.slice(0, k);
+  if (k >= want.length) return `It should stop after <code>${showWs(want)}</code>. You have more: <code>${showWs(got.slice(k))}</code>.`;
+  if (k >= got.length) return `Right so far, but it goes on: there is more after <code>${showWs(ok)}</code>.`;
+  return `${k ? `Right up to <code>${showWs(ok)}</code>. Then` : 'From the very start,'} you have <code>${showWs(got.slice(k, k + 6))}</code> where it prints <code>${showWs(want.slice(k, k + 6))}</code>.`;
+}
+
+function run(id, P) {
+  let i = 0, slips = 0, slipped = false; const lost = {}; const lines = []; const N = P.steps.length; const hit = new Set();
+  const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
+  const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const slip = (g) => { if (!slipped) { slips++; slipped = true; if (P.exam) { const pt = P.steps[i].part; lost[pt] = (lost[pt] || 0) + 1; } } if (P.fix) g = g || P.fix; if (g && LAB.gaps[g]) { hit.add(g); if (!P.fix) openGap(g); } };
+  const tag = (g) => (g && LAB.gaps[g] ? `<span class="gtag">${gname(g)}</span> ` : '');
+  const right = (s, fb, extra = '') => {
+    fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + extra + s.w;
+    window.LAB_SOLVE = window.LAB_WRONG = null;
+    if (s.line) lines.push(s.line);
+    if (typeof P.fig === 'function') document.getElementById('fig').innerHTML = figOf(P, i + 1);
+    setTimeout(() => { i++; show(); }, window.LAB_FAST ? 40 : 1400);
+  };
+  const show = () => {
+    window.LAB_SOLVE = window.LAB_WRONG = null;
+    if (i === N) {
+      const M = P.exam ? P.exam.parts.reduce((s, [, m]) => s + m, 0) : N;
+      const sc = P.exam ? P.exam.parts.reduce((s, [pt, m]) => s + Math.max(0, m - (lost[pt] || 0)), 0) : Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
+      if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + M; save(); DUE.done(id, title, slips === 0); }
+      const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : P.exam ? (slips ? 'A mark of that part lost for each step you missed first time. ' + P.exam.parts.map(([pt, m]) => `(${pt}) ${Math.max(0, m - (lost[pt] || 0))}/${m}`).join(' · ') : 'Full marks.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      document.getElementById('back').onclick = menu;
+      app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
+      document.getElementById('nx').focus();
+      return;
+    }
+    const s = P.steps[i]; slipped = false;
+    const head = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div>`;
+    if (s.out) return typed(s, head);
+    if (s.bug) return bug(s, head);
+    const opts = shuf(s.o.map((o, j) => [o, j]));
+    const long = opts.some(([o]) => o.replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+    app.innerHTML = head + `<div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, j]) => `<button type="button" data-c="${j === 0 ? 1 : 0}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      const fb = document.getElementById('fb');
+      if (b.dataset.c === '1') { b.classList.add('right'); app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true)); right(s, fb); }
+      else { const g = s.g && s.g[b.dataset.j]; b.classList.add('wrong', 'shake'); b.disabled = true; slip(g); fb.className = 'fb no'; fb.innerHTML = '✗ ' + tag(g) + 'Not that. ' + s.w; }
+    }));
+  };
+  /* type the answer */
+  function typed(s, head) {
+    const o = s.out, want = norm(o.a, o.code), multi = !o.short && /\n/.test(String(o.a));
+    const box = multi ? `<textarea id="ans" rows="${String(o.a).split('\n').length + 1}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your answer"></textarea>` : `<input id="ans" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your answer">`;
+    app.innerHTML = head + `<div class="type${o.short ? ' short' : ''}">${box}<button type="button" id="chk">Check</button></div>${multi ? '<p class="hint">Each line it prints on its own line.</p>' : ''}<div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    const inp = document.getElementById('ans'), fb = document.getElementById('fb'), chk = document.getElementById('chk');
+    let tries = 0;
+    const check = () => {
+      const got = norm(inp.value, o.code);
+      if (!got) { inp.focus(); return; }
+      if (got === want || (o.alt || []).some((x) => norm(x, o.code) === got) || (o.re && new RegExp(o.re).test(got))) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
+      tries++;
+      const d = (o.diag || []).find(([x]) => norm(x, o.code) === got);
+      slip(d && d[1]);
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      fb.className = 'fb no';
+      fb.innerHTML = '✗ ' + (d ? `${tag(d[1])}That is what you get if ${d[2]}.` : o.code ? 'Not that.' : firstDiff(got, want)) + (tries >= 2 ? ` <button type="button" class="reveal" id="rv">Show me</button>` : '');
+      const rv = document.getElementById('rv');
+      if (rv) rv.onclick = () => { inp.value = o.a; fb.className = 'fb'; fb.innerHTML = `It is <code>${showWs(norm(o.a, false))}</code>. ${s.w} Type it in to go on.`; inp.focus(); };
+    };
+    chk.onclick = check;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (!multi || e.metaKey || e.ctrlKey)) { e.preventDefault(); check(); } });
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    window.LAB_SOLVE = () => { inp.value = o.a; check(); };
+    window.LAB_WRONG = () => { inp.value = (o.diag && o.diag[0] ? o.diag[0][0] : 'zz' + o.a + 'zz'); check(); };
+  }
+  /* find the bug: tap the line, then type it fixed */
+  function bug(s, head) {
+    const b = s.bug;
+    app.innerHTML = head + `<ol class="bugl">${b.src.map((l, k) => `<li><button type="button" data-k="${k}"><span class="bn">${k + 1}</span><code>${H(l) || ' '}</code></button></li>`).join('')}</ol><div id="fixw"></div><div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+    document.getElementById('back').onclick = menu;
+    const fb = document.getElementById('fb');
+    let found = false;
+    const fixStep = () => {
+      found = true;
+      const w = document.getElementById('fixw');
+      w.innerHTML = `<p class="hint">Line ${b.at + 1} is wrong. Type it as it should be:</p><div class="type"><input id="ans" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="The line, fixed" value="${H(b.src[b.at].trim())}"><button type="button" id="chk">Check</button></div>`;
+      const inp = document.getElementById('ans'), chk = document.getElementById('chk'); let tries = 0;
+      const check = () => {
+        const got = norm(inp.value, true);
+        if (b.fix.some((x) => norm(x, true) === got)) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
+        tries++; slip(b.gap); fb.className = 'fb no';
+        fb.innerHTML = '✗ ' + (got === norm(b.src[b.at], true) ? 'That is the line as it was.' : 'Not quite.') + (tries >= 2 ? ` <button type="button" class="reveal" id="rv">Show me</button>` : '');
+        const rv = document.getElementById('rv'); if (rv) rv.onclick = () => { inp.value = b.fix[0]; fb.className = 'fb'; fb.innerHTML = `${s.w} Check it to go on.`; };
+      };
+      chk.onclick = check; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      if (!window.LAB_FAST) inp.focus({ preventScroll: true });
+      window.LAB_SOLVE = () => { inp.value = b.fix[0]; check(); };
+      window.LAB_WRONG = () => { inp.value = b.src[b.at]; check(); };
+    };
+    app.querySelectorAll('.bugl button').forEach((btn) => (btn.onclick = () => {
+      if (found) return;
+      const k = +btn.dataset.k;
+      if (k === b.at) { btn.classList.add('found'); fb.className = 'fb found'; fb.innerHTML = tag(b.gap) + 'Found it.'; app.querySelectorAll('.bugl button').forEach((z) => (z.disabled = true)); fixStep(); }
+      else { btn.classList.add('wrong'); btn.disabled = true; slip(null); fb.className = 'fb no'; fb.innerHTML = `✗ Line ${k + 1} is fine as it is.`; }
+    }));
+    window.LAB_SOLVE = () => { app.querySelector(`.bugl button[data-k="${b.at}"]`).click(); window.LAB_SOLVE(); };
+    window.LAB_WRONG = () => { const z = app.querySelector(`.bugl button:not([data-k="${b.at}"]):not([disabled])`); if (z) z.click(); };
+  }
+  show();
+}
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+}
+
+</script></body></html>
