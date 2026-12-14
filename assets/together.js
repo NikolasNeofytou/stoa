@@ -17,7 +17,7 @@
   const fresh = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { return Math.floor(NATIVE() * 4294967296); } };
   const H = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lab = location.pathname.replace(/^\/varro\//, '').replace(/\/(index)?(\.html)?$/, '').replace(/\.html$/, '') || 'home';
-  const page = () => location.origin + location.pathname;
+  const page = () => location.href.split('#')[0].split('?')[0];
 
   /* ---- read a shared link before the engine reads the address ---- */
   const parseRes = (s) => { const m = /^(\d+)\.(\d+)\.([01]{0,80})$/.exec(s || ''); return m ? { sc: +m[1], of: +m[2], bits: m[3] } : null; };
