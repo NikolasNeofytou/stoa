@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="The RL circuits from the lab live in a circuit simulator: change the values, flip the switch, watch the inductor current and voltage."><meta property="og:title" content="Simulator · Varro"><meta property="og:description" content="The RL circuits from the lab live in a circuit simulator: change the values, flip the switch, watch the inductor current and voltage."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/ece-100/sim/"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulator · ECE-100 · Varro</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../../assets/play.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:1099px){.grid{grid-template-columns:1fr}}
+@media(min-width:1100px){.sim{height:max(460px,calc(100vh - 330px))}}
+.sim{border:1px solid var(--ink);height:min(66vh,600px);background:#fff;position:relative}
+.sim iframe{width:100%;height:100%;border:0;display:block}
+.sim .hint{position:absolute;left:10px;bottom:10px;background:var(--ink);color:#fff;font:700 13px Inter,sans-serif;padding:6px 10px;pointer-events:none}
+.ans table{width:100%;border-collapse:collapse;margin-top:6px}
+.ans td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ans td:first-child{width:46%}
+.ans .k{font-weight:800}
+.ans input{width:100%}
+.ans .r{font-size:13px;font-weight:700;min-height:1.2em}
+.ans .show{margin-top:10px}
+.sol{display:none;margin-top:10px;border-top:1px solid var(--ink);padding-top:10px}.sol.on{display:block}
+.sol p{margin:6px 0}
+.steps{margin:0 0 12px;padding-left:1.2em;color:#333;font-size:15px}.steps li{margin:3px 0}
+</style>
+</head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">ECE-100</a><i>›</i><span aria-current="page">Simulator</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap">
+<h1>Simulator<em>.</em></h1>
+<p class="lede">The RL circuits from the lab, live. Change the values, tap the switch, and watch <i>i<sub>L</sub></i> and <i>v<sub>L</sub></i> on the scope.</p>
+
+<div class="seg" id="pick" role="group" aria-label="Circuit"></div>
+<div class="bar">
+ <div class="fields" id="vals"></div>
+ <span class="sp"></span>
+ <button class="go" id="load" type="button">Load</button>
+ <a class="btn" id="full" target="_blank" rel="noopener">Full screen ↗</a>
+</div>
+
+<div class="grid">
+ <div>
+  <div class="sim"><iframe id="fr" title="Circuit simulator" loading="lazy"></iframe><span class="hint" id="hint">Tap the switch</span></div>
+  <p class="note">Runs on <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener">CircuitJS</a> by Paul Falstad, free and open source. The scope at the bottom shows <i>v<sub>L</sub></i> (green) and <i>i<sub>L</sub></i> (yellow); hover or tap a part to read its values.</p>
+ </div>
+ <div class="ans panel">
+  <div class="lbl"><span>Solve it first</span><small>then check, then watch</small></div>
+  <ol class="steps" id="steps"></ol>
+  <table id="qs"></table>
+  <button class="show" id="check" type="button">Check</button>
+  <button class="show" id="reveal" type="button">Show the working</button>
+  <div class="sol" id="sol"></div>
+ </div>
+</div>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const par = (a, b) => (a * b) / (a + b);
+const f3 = (x) => { const r = Math.round(x * 1000) / 1000; return String(Object.is(r, -0) ? 0 : r); };
+/* CircuitJS text: one line per part. v/i from (-) to (+), l current runs from its first point to its second. */
+const HEAD = '$ 1 0.000005 10.2 50 5 50\n';
+const scope = (k) => `o ${k} 64 0 4099 5 0.05 0 2 ${k} 3\n`;
+const C = {
+ rise: { name: 'Rises', vals: { V: [12, 'V'], R: [4, 'Ω'], L: [20, 'mH'] },
+  steps: ['The inductor is empty. Close the switch at t = 0.'],
+  cct: ({ V, R, L }) => [`v 112 336 112 176 0 0 40 ${V} 0 0 0.5`, 's 112 176 208 176 0 1 false', `r 208 176 336 176 0 ${R}`, `l 336 176 336 336 0 ${L / 1000} 0`, 'w 336 336 112 336 0'], Lk: 3,
+  ans: ({ V, R, L }) => { const tau = L / R, I = V / R; return { q: [['tau', '\\tau', tau, 'ms'], ['i0', 'i_L(0^+)', 0, 'A'], ['v0', 'v_L(0^+)', V, 'V'], ['inf', 'i_L(\\infty)', I, 'A']],
+   w: [`\\tau = \\dfrac{L}{R} = \\dfrac{${L}\\text{ mH}}{${R}\\,\\Omega} = ${f3(tau)}\\text{ ms}`, `i_L(0^+) = i_L(0^-) = 0 \\Rightarrow v_L(0^+) = ${V}\\text{ V}`, `i_L(\\infty) = \\dfrac{${V}}{${R}} = ${f3(I)}\\text{ A}`, `i_L(t) = ${f3(I)}\\left(1 - e^{-t/${f3(tau)}}\\right)\\text{ A}`] }; } },
+ decay: { name: 'Switch opens', vals: { V: [24, 'V'], Rs: [4, 'Ω'], Ra: [12, 'Ω'], Rb: [6, 'Ω'], L: [20, 'mH'] },
+  steps: ['Closed for a long time: L is a wire. Open the switch at t = 0.'],
+  cct: ({ V, Rs, Ra, Rb, L }) => [`v 96 336 96 176 0 0 40 ${V} 0 0 0.5`, `r 96 176 192 176 0 ${Rs}`, 's 192 176 272 176 0 0 false', `l 304 176 304 336 0 ${L / 1000} ${V / Rs}`, 'w 272 176 304 176 0', 'w 304 176 400 176 0', 'w 400 176 496 176 0', `r 400 176 400 336 0 ${Ra}`, `r 496 176 496 336 0 ${Rb}`, 'w 96 336 304 336 0', 'w 304 336 400 336 0', 'w 400 336 496 336 0'], Lk: 3,
+  ans: ({ V, Rs, Ra, Rb, L }) => { const i0 = V / Rs, R = par(Ra, Rb), tau = L / R; return { q: [['i0', 'i_L(0^+)', i0, 'A'], ['tau', '\\tau', tau, 'ms'], ['v0', 'v_L(0^+)', -R * i0, 'V'], ['inf', 'i_L(\\infty)', 0, 'A']],
+   w: [`i_L(0^-) = \\dfrac{${V}}{${Rs}} = ${f3(i0)}\\text{ A} = i_L(0^+)`, `\\text{After: } R = ${Ra} \\parallel ${Rb} = ${f3(R)}\\,\\Omega,\\quad \\tau = \\dfrac{${L}}{${f3(R)}} = ${f3(tau)}\\text{ ms}`, `v_L(0^+) = -${f3(R)} \\cdot ${f3(i0)} = ${f3(-R * i0)}\\text{ V}`, `i_L(t) = ${f3(i0)}\\,e^{-t/${f3(tau)}}\\text{ A}`] }; } },
+ twice: { name: 'Two switchings', vals: { V: [12, 'V'], R1: [2, 'Ω'], R2: [4, 'Ω'], L: [30, 'mH'], t1: [15, 'ms'] },
+  steps: ['S has been open a long time. Close S at t = 0 (it shorts R2).', 'Open S again at t₁. On the simulator, time is shown under the scope.'],
+  cct: ({ V, R1, R2, L }) => [`v 96 336 96 176 0 0 40 ${V} 0 0 0.5`, `r 96 176 208 176 0 ${R1}`, `r 208 176 352 176 0 ${R2}`, 'w 352 176 448 176 0', `l 448 176 448 336 0 ${L / 1000} ${V / (R1 + R2)}`, 'w 448 336 96 336 0', 'w 208 176 208 96 0', 's 208 96 352 96 0 1 false', 'w 352 96 352 176 0'], Lk: 4,
+  ans: ({ V, R1, R2, L, t1 }) => { const i0 = V / (R1 + R2), a = V / R1, t_1 = L / R1, it1 = a + (i0 - a) * Math.exp(-t1 / t_1), t_2 = L / (R1 + R2); return { q: [['i0', 'i_L(0)', i0, 'A'], ['tau', '\\tau_1', t_1, 'ms'], ['it1', 'i_L(t_1)', it1, 'A'], ['tau2', '\\tau_2', t_2, 'ms'], ['inf', 'i_L(\\infty)', i0, 'A']],
+   w: [`i_L(0) = \\dfrac{${V}}{${R1} + ${R2}} = ${f3(i0)}\\text{ A}`, `S\\text{ shut: } \\tau_1 = \\dfrac{${L}}{${R1}} = ${f3(t_1)}\\text{ ms},\\; i \\to \\dfrac{${V}}{${R1}} = ${f3(a)}\\text{ A}`, `i_L(t_1) = ${f3(a)} + (${f3(i0)} - ${f3(a)})e^{-${t1}/${f3(t_1)}} = ${f3(it1)}\\text{ A}`, `S\\text{ open: } \\tau_2 = \\dfrac{${L}}{${R1 + R2}} = ${f3(t_2)}\\text{ ms},\\; i \\to ${f3(i0)}\\text{ A}`] }; } },
+ thev: { name: 'Thévenin', vals: { V: [24, 'V'], R1: [6, 'Ω'], R2: [3, 'Ω'], R3: [2, 'Ω'], L: [20, 'mH'] },
+  steps: ['The inductor is empty. Close the switch at t = 0.'],
+  cct: ({ V, R1, R2, R3, L }) => [`v 96 336 96 176 0 0 40 ${V} 0 0 0.5`, 's 96 176 176 176 0 1 false', `r 176 176 304 176 0 ${R1}`, `r 304 176 304 336 0 ${R2}`, `r 304 176 432 176 0 ${R3}`, `l 432 176 432 336 0 ${L / 1000} 0`, 'w 432 336 304 336 0', 'w 304 336 96 336 0'], Lk: 5,
+  ans: ({ V, R1, R2, R3, L }) => { const Rth = R3 + par(R1, R2), Vth = (V * R2) / (R1 + R2), I = Vth / Rth, tau = L / Rth; return { q: [['rth', 'R_{Th}', Rth, 'Ω'], ['tau', '\\tau', tau, 'ms'], ['inf', 'i_L(\\infty)', I, 'A']],
+   w: [`R_{Th} = ${R1} \\parallel ${R2} + ${R3} = ${f3(Rth)}\\,\\Omega`, `\\tau = \\dfrac{${L}}{${f3(Rth)}} = ${f3(tau)}\\text{ ms}`, `v_{Th} = ${V}\\cdot\\dfrac{${R2}}{${R1 + R2}} = ${f3(Vth)}\\text{ V},\\; i_L(\\infty) = \\dfrac{${f3(Vth)}}{${f3(Rth)}} = ${f3(I)}\\text{ A}`, `i_L(t) = ${f3(I)}\\left(1 - e^{-t/${f3(tau)}}\\right)\\text{ A}`] }; } },
+ p2: { name: 'Exam P2', vals: { I: [12, 'A'], R1: [6, 'Ω'], R2: [4, 'Ω'], R3: [12, 'Ω'], L: [80, 'mH'] },
+  steps: ['The switch has been closed a long time. Open it at t = 0.'],
+  cct: ({ I, R1, R2, R3, L }) => { const v = I / (1 / R1 + 1 / R2 + 1 / R3); return [`i 96 336 96 176 0 ${I}`, 'w 96 176 192 176 0', `r 192 176 192 336 0 ${R1}`, 's 192 176 288 176 0 0 false', `r 288 176 288 336 0 ${R3}`, `r 288 176 416 176 0 ${R2}`, `l 416 176 416 336 0 ${L / 1000} ${v / R2}`, 'w 416 336 288 336 0', 'w 288 336 192 336 0', 'w 192 336 96 336 0']; }, Lk: 6,
+  ans: ({ I, R1, R2, R3, L }) => { const v = I / (1 / R1 + 1 / R2 + 1 / R3), i0 = v / R2, R = R2 + R3, tau = L / R; return { q: [['i0', 'i_L(0^+)', i0, 'A'], ['tau', '\\tau', tau, 'ms'], ['v0', 'v_L(0^+)', -R * i0, 'V']],
+   w: [`t < 0:\\; v = \\dfrac{${I}}{\\frac1{${R1}} + \\frac1{${R2}} + \\frac1{${R3}}} = ${f3(v)}\\text{ V},\\; i_L = \\dfrac{${f3(v)}}{${R2}} = ${f3(i0)}\\text{ A}`, `t > 0:\\; R = ${R2} + ${R3} = ${R}\\,\\Omega,\\; \\tau = \\dfrac{${L}}{${R}} = ${f3(tau)}\\text{ ms}`, `v_L(0^+) = -${R}\\cdot ${f3(i0)} = ${f3(-R * i0)}\\text{ V}`, `i_L(t) = ${f3(i0)}\\,e^{-t/${f3(tau)}}\\text{ A}`] }; } },
+};
+const keys = Object.keys(C);
+let cur = 'rise', V = {};
+const tex = (s, el) => { if (window.katex) { try { katex.render(s, el, { throwOnError: false, displayMode: false }); return; } catch (e) {} } el.textContent = s; };
+const url = (c, small) => 'https://www.falstad.com/circuit/circuitjs.html?whiteBackground=true' + (small ? '&hideSidebar=true' : '') + '&cct=' + encodeURIComponent(HEAD + C[c].cct(V).join('\n') + '\n' + scope(C[c].Lk));
+const read = () => { V = {}; for (const k in C[cur].vals) { const el = $('v-' + k); const n = parseFloat(el.value); V[k] = n > 0 ? n : C[cur].vals[k][0]; } };
+const load = () => { read(); const small = matchMedia('(max-width:700px)').matches; $('fr').src = url(cur, small); $('full').href = url(cur, false); $('hint').style.display = ''; setTimeout(() => ($('hint').style.display = 'none'), 4000); quiz(); try { localStorage.setItem('varro:ecesim', JSON.stringify({ cur, V })); } catch (e) {} };
+let A = null;
+const quiz = () => {
+ A = C[cur].ans(V);
+ $('steps').innerHTML = C[cur].steps.map((s) => `<li>${s}</li>`).join('');
+ $('qs').innerHTML = A.q.map(([id, t, v, u]) => `<tr><td><span class="k" data-tex="${t}"></span> <small>(${u})</small></td><td><input inputmode="decimal" id="a-${id}" aria-label="${id}" autocomplete="off"><div class="r" id="r-${id}"></div></td></tr>`).join('');
+ $('qs').querySelectorAll('[data-tex]').forEach((el) => tex(el.dataset.tex, el));
+ $('sol').classList.remove('on'); $('sol').innerHTML = A.w.map(() => '<p></p>').join('');
+ $('sol').querySelectorAll('p').forEach((p, i) => tex(A.w[i], p));
+ $('qs').querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); }));
+};
+const num = (s) => { s = String(s).trim().replace(',', '.').replace('−', '-'); if (!s) return NaN; if (/^-?\d*\.?\d+\s*\/\s*\d*\.?\d+$/.test(s)) { const [a, b] = s.split('/'); return +a / +b; } return Number(s); };
+const check = () => { let all = true; for (const [id, , v] of A.q) { const x = num($('a-' + id).value), r = $('r-' + id); if (isNaN(x)) { r.textContent = ''; all = false; continue; } const ok = Math.abs(x - v) <= Math.max(0.011, Math.abs(v) * 0.01); r.className = 'r ' + (ok ? 'ok' : 'bad'); r.textContent = ok ? '✓' : (Math.abs(x + v) <= Math.max(0.011, Math.abs(v) * 0.01) && v !== 0 ? '✗ check the sign' : '✗'); if (!ok) all = false; } if (all) $('sol').classList.add('on'); };
+$('check').onclick = check;
+$('reveal').onclick = () => $('sol').classList.toggle('on');
+const pick = (c, vals) => {
+ cur = c;
+ $('pick').innerHTML = keys.map((k) => `<button type="button" data-k="${k}" aria-pressed="${k === c}">${C[k].name}</button>`).join('');
+ $('pick').querySelectorAll('button').forEach((b) => (b.onclick = () => pick(b.dataset.k)));
+ $('vals').innerHTML = Object.entries(C[c].vals).map(([k, [d, u]]) => `<label><span><i>${k.replace(/(\d)$/, '<sub>$1</sub>').replace(/^(R)([sab])$/, '$1<sub>$2</sub>')}</i> ${u}</span><input type="number" min="0" step="any" id="v-${k}" value="${vals && vals[k] != null ? vals[k] : d}"></label>`).join('');
+ $('vals').querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); }));
+ load();
+};
+$('load').onclick = load;
+let saved = null; try { saved = JSON.parse(localStorage.getItem('varro:ecesim') || 'null'); } catch (e) {}
+const h = location.hash.slice(1);
+const go = () => { if (C[h]) pick(h); else if (saved && C[saved.cur]) pick(saved.cur, saved.V); else pick('rise'); };
+if (window.katex) go(); else addEventListener('load', go);
+}
+</script>
+</body></html>

@@ -103,6 +103,13 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 @keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h1{font-size:clamp(44px,6.4vw,76px)}
 .q .num{color:var(--ink)}.q.soon .num{color:var(--mut)}
+.playb{display:flex;align-items:center;gap:16px;margin:26px 0 6px;padding:14px 0;border-top:1px solid var(--ink,#111);border-bottom:1px solid #E3E3E3;color:#111;text-decoration:none}
+.playb .pg{flex:none;width:46px;height:46px;display:grid;place-items:center;border:1.5px solid #1F4FE0;color:#1F4FE0;font:800 17px Inter,sans-serif}
+.playb .pg svg{width:30px;height:30px}
+.playb b{display:block;font:900 22px/1.1 Inter,sans-serif;letter-spacing:-.03em}.playb b::after{content:".";color:#1F4FE0}
+.playb small{display:block;color:#777;font-size:14px;margin-top:2px}
+.playb em{margin-left:auto;font-style:normal;font:800 22px Inter,sans-serif;color:#1F4FE0}
+.playb:hover b{color:#1F4FE0}.playb:focus-visible{outline:3px solid #1F4FE0;outline-offset:3px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>
 <div class="wrap">
@@ -118,6 +125,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
  </figure>
 </section>
 <div id="due" data-course="math-195" hidden></div>
+<a class="playb" href="playground/"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24C10 24 12 6 27 5"/><path d="M5 26L27 10" stroke-width="1.4"/><circle cx="16" cy="13" r="2.6" fill="currentColor"/></svg></span><span><b>Function playground</b><small>Type any f(x), drag the tangent, check your derivative or limit.</small></span><em>›</em></a>
 
 <h2><span>Topics</span><span style="color:#777">Done</span></h2>
 <div class="qs" id="qs"></div>
