@@ -3,11 +3,14 @@
    fig: HTML, or a function (k) => HTML drawn with the first k steps done (it redraws after each right answer).
    A step is one of three kinds:
    - pick:  {q, o:[correct, ...wrong], w, line?, g?:{index of a wrong option: gap id}}. Options are shuffled.
-   - type:  {q, out:{a, diag?:[[wrong answer, gap id, what it shows]], alt?:[also right], short?, code?}, w, line?}
+   - type:  {q, out:{a, diag?:[[wrong answer, gap id, what it shows]], alt?:[also right], re?, short?, code?}, w, line?}
+            (re: a regular expression the normalised answer may match instead, for headers with free parameter names)
             The learner types the answer (what prints, a value, an expression). Line ends and trailing spaces are
             ignored, spaces inside count; with code:true all spaces are ignored. A typed answer equal to a diag entry
             names the slip and opens its gap; anything else shows where it first goes wrong.
    - bug:   {q, bug:{src:[lines], at, fix:[right lines], gap?}, w, line?}. Tap the wrong line, then type it fixed.
+   Exam problems (13 Dec 2026): P.exam = {src, text, parts:[[label, marks]]}. The problem (text) stays above every
+   step, steps name their part, each part's first-try misses cost a mark of that part, and the score is in marks.
    Gaps (13 Dec 2026, COMP-113 research): LAB.gaps = {id: {name, drill: () => step}}. A gap opened by a slip is listed
    under "Gaps to fill" and goes into the site's Due today queue; its fix is three fresh drills. A clean fix closes it
    until a check a day later; a clean check takes it off the queue, a slip in the check opens it again. */
@@ -18,7 +21,7 @@ const mo = new MutationObserver(tex); mo.observe(app, { childList: true, subtree
 let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const figOf = (P, k) => (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
+const figOf = (P, k) => (P.exam ? `<div class="exq"><span class="exsrc">${P.exam.src || ''}</span>${P.exam.text}</div>` : '') + (typeof P.fig === 'function' ? P.fig(k) : P.fig || '');
 const H = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /* ---- gaps ---- */
@@ -74,10 +77,10 @@ function firstDiff(got, want) {
 }
 
 function run(id, P) {
-  let i = 0, slips = 0, slipped = false; const lines = []; const N = P.steps.length; const hit = new Set();
+  let i = 0, slips = 0, slipped = false; const lost = {}; const lines = []; const N = P.steps.length; const hit = new Set();
   const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
   const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
-  const slip = (g) => { if (!slipped) { slips++; slipped = true; } if (P.fix) g = g || P.fix; if (g && LAB.gaps[g]) { hit.add(g); if (!P.fix) openGap(g); } };
+  const slip = (g) => { if (!slipped) { slips++; slipped = true; if (P.exam) { const pt = P.steps[i].part; lost[pt] = (lost[pt] || 0) + 1; } } if (P.fix) g = g || P.fix; if (g && LAB.gaps[g]) { hit.add(g); if (!P.fix) openGap(g); } };
   const tag = (g) => (g && LAB.gaps[g] ? `<span class="gtag">${gname(g)}</span> ` : '');
   const right = (s, fb, extra = '') => {
     fb.className = 'fb ok'; fb.innerHTML = '✓ Right. ' + extra + s.w;
@@ -89,10 +92,11 @@ function run(id, P) {
   const show = () => {
     window.LAB_SOLVE = window.LAB_WRONG = null;
     if (i === N) {
-      const sc = Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
-      if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + N; save(); DUE.done(id, title, slips === 0); }
-      const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${N}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      const M = P.exam ? P.exam.parts.reduce((s, [, m]) => s + m, 0) : N;
+      const sc = P.exam ? P.exam.parts.reduce((s, [pt, m]) => s + Math.max(0, m - (lost[pt] || 0)), 0) : Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
+      if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + M; save(); DUE.done(id, title, slips === 0); }
+      const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : P.exam ? (slips ? 'A mark of that part lost for each step you missed first time. ' + P.exam.parts.map(([pt, m]) => `(${pt}) ${Math.max(0, m - (lost[pt] || 0))}/${m}`).join(' · ') : 'Full marks.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       document.getElementById('back').onclick = menu;
       app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
       document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
@@ -124,7 +128,7 @@ function run(id, P) {
     const check = () => {
       const got = norm(inp.value, o.code);
       if (!got) { inp.focus(); return; }
-      if (got === want || (o.alt || []).some((x) => norm(x, o.code) === got)) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
+      if (got === want || (o.alt || []).some((x) => norm(x, o.code) === got) || (o.re && new RegExp(o.re).test(got))) { inp.classList.add('right'); inp.readOnly = true; chk.disabled = true; return right(s, fb); }
       tries++;
       const d = (o.diag || []).find(([x]) => norm(x, o.code) === got);
       slip(d && d[1]);
