@@ -94,6 +94,7 @@ function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onE
 
 /* ---- menu: one row per plate, three ways in ---- */
 function menu() {
+  if (LAB.mock) return mockMenu();
   stopAll();
   app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
   if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb">${[['x', X.marks + ' marks'], ['s', 'Spot the slip'], ['m', 'First moves']].filter(([m]) => m === 'x' || (m === 's' ? slipOf(X) : LAB.sheet.length && X.steps.some((s) => s.use))).map(([m, t]) => `<button type="button" data-k="${m}-${e.id}">${t}${done[m + '-' + e.id] ? `<b> ✓ ${done[m + '-' + e.id]}</b>` : ''}</button>`).join('')}</div></div>`; }).join('')}</div>`;
@@ -103,6 +104,7 @@ function menu() {
 const head = (p, s, extra = '') => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra || `<span class="ptitle">${p.title}</span>`}</div><div class="tabs" role="tablist">${TABS.map(([x, t]) => `<button type="button" role="tab" data-k="${p.id + x}" aria-selected="${x === s}">${t}</button>`).join('')}</div>`;
 const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
 function start(k, fresh = false) {
+  if (k === 'paper') return LAB.mock ? mockMenu() : menu();
   if (k.startsWith('g-')) { const g = k.slice(2); if (!LAB.gaps[g]) return menu(); history.replaceState(null, '', '#' + k); return fix(g); }
   const xm = k.match(/^([xsm])-(.+)$/);
   if (xm) { const e = LAB.exams.find((x) => x.id === xm[2]); if (!e) return menu(); history.replaceState(null, '', '#' + k); const X = e.make(fresh || xm[1] !== 'x'); return xm[1] === 'x' ? exam(e, X) : xm[1] === 's' ? spot(e, X) : moves(e, X); }
@@ -691,33 +693,39 @@ function moves(e, X) {
   const steps = X.parts.map((P) => { const st = X.steps.find((s) => s.part === P[0] && s.use); return st && { part: P[0], q: 'Your first move for this part?', pick: { right: st.use }, w: '', gap: st.gap, state: X.steps.find((s) => s.part === P[0]).state, line: 'First: ' + lab(st.use) }; }).filter(Boolean);
   return exam(e, { ...X, steps, marks: steps.length, parts: X.parts.filter((P) => steps.some((s) => s.part === P[0])).map((P) => [P[0], 1, P[2]]), trap: null }, 'm');
 }
-/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
-function exam(e, X, mode = 'x') {
+/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks.
+   In a mock paper (M = {S, back, end, clock}) the progress lives in M.S, so the problem can be left and resumed;
+   "‹ Paper" goes back to the paper, the clock shows, and the end hands the marks to the paper instead of a score screen. ---- */
+function exam(e, X, mode = 'x', M = null) {
   stopAll();
-  const id = mode + '-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
-  let i = 0, slipped = false, open = true; const lines = [];
+  const id = mode + '-' + e.id, N = X.steps.length;
+  const S = M ? M.S : { i: 0, lost: {}, lines: [], hit: [] };
+  const { lost, lines } = S, hit = new Set(S.hit);
+  let slipped = false, open = !M || !S.i;
   const pm = (P) => Math.max(0, P[1] - (lost[P[0]] || 0));
-  const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const st = X.steps.findIndex((s) => s.part === P[0]); const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
+  const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = S.i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
   const sheet = () => { if (!lines.length) return ''; let h = '', lp = ''; for (const [pt, l] of lines) { if (pt !== lp) { h += `<h4>(${pt})</h4>`; lp = pt; } h += `<p>${l}</p>`; } return `<div class="sheet">${h}</div>`; };
   const fig = (state, st) => `<div class="xfig">${state && X.states && X.states[state] ? `<span class="chip">${X.states[state]}</span>` : ''}${hot(X.fig(state), st)}</div>`;
-  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ ${M ? 'Paper' : 'Menu'}</button>${extra}${M ? M.clock() : ''}</div>`;
+  const back = () => (M ? M.back() : menu());
   const keep = () => { const d = app.querySelector('details.paper'); if (d) d.ontoggle = () => (open = d.open); };
   const show = () => {
-    if (i === N) {
+    if (S.i === N) {
       const got = X.parts.reduce((a, P) => a + pm(P), 0);
       done[id] = got + '/' + X.marks; save(); DUE.done(id, e.title + (mode === 'm' ? ' · First moves' : ' · Exam'), got >= 0.9 * X.marks);
+      if (M) return M.end(got);
       app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}${DUE.btn()}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
       document.getElementById('back').onclick = menu; document.getElementById('mn').onclick = menu; keep();
       document.getElementById('nx').onclick = () => start(id, true); wireBroke();
       return;
     }
-    const st = X.steps[i]; slipped = false;
-    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
-    document.getElementById('back').onclick = menu; keep();
-    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
+    const st = X.steps[S.i]; slipped = false;
+    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * S.i) / N}%"></i></div><span class="cnt">${S.i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
+    document.getElementById('back').onclick = back; keep();
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) { hit.add(gp); S.hit = [...hit]; } if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } if (M) M.save(); }, () => {
       if (st.line) lines.push([st.part, st.line]);
       if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
-      const nxt = () => { i++; show(); };
+      const nxt = () => { S.i++; if (M) M.save(); show(); };
       if (window.LAB_FAST) return setTimeout(nxt, 40);
       const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
       btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
@@ -770,6 +778,95 @@ function fix(g) {
     });
   };
   see();
+}
+/* ---- Mock paper (14 Dec 2026): a timed paper of whole exam problems from every lab of the course, fresh numbers,
+   marked part by part. LAB.mock = {kinds: {full: {n, min, name}, quick: {...}}}. The paper (its seed, problems, clock
+   and progress) lives in localStorage, so a reload or a closed tab picks it up where it was. Numbers come from a
+   seeded Math.random, so the same paper can be printed with its answer key. Hand in (or the clock) gives the review:
+   marks per problem and part, where it broke, the worked answers; each problem also goes into Due today. ---- */
+const PK = LAB.key + ':paper', RK = LAB.key + ':results';
+const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const seeded = (seed, fn) => { const R = Math.random; Math.random = rng(seed); try { return fn(); } finally { Math.random = R; } };
+const mld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const mst = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+let tick = 0;
+function newPaper(kind) {
+  const K = LAB.mock.kinds[kind], seed = (Math.random() * 2 ** 31) | 0;
+  const ids = seeded(seed, () => shuf(LAB.exams.map((e) => e.id)).slice(0, K.n));
+  ids.sort((a, b) => LAB.exams.findIndex((e) => e.id === a) - LAB.exams.findIndex((e) => e.id === b)); // in lecture order, like the real paper
+  return { kind, seed, ids, min: K.min, t0: Date.now(), S: {} };
+}
+const probs = (Pp) => Pp.ids.map((id, k) => { const e = LAB.exams.find((x) => x.id === id); return e && { e, X: seeded(Pp.seed + 7919 * (k + 1), () => e.make(true)), k }; }).filter(Boolean);
+const left = (Pp) => Pp.min * 60e3 - (Date.now() - Pp.t0);
+/* marks so far: whole parts only (a part counts once all its steps are answered) */
+const partsGot = (X, S) => X.parts.map((P) => { const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); return [P[0], S && S.i > last ? Math.max(0, P[1] - (S.lost[P[0]] || 0)) : 0, P[1]]; });
+const got = (X, S) => partsGot(X, S).reduce((a, p) => a + p[1], 0);
+const clockHTML = (Pp) => `<span class="mclock${left(Pp) < 10 * 60e3 ? ' low' : ''}" aria-label="Time left">${mmss(left(Pp))}</span>`;
+function startClock(Pp) {
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const L = left(Pp);
+    app.querySelectorAll('.mclock').forEach((c) => { c.textContent = mmss(L); c.classList.toggle('low', L < 10 * 60e3); });
+    if (L <= 0) { clearInterval(tick); handIn(Pp, true); }
+  }, 1000);
+}
+function mockMenu() {
+  stopAll(); clearInterval(tick);
+  const Pp = mld(PK, null);
+  if (Pp && !Pp.end) return paperView(Pp);
+  const res = mld(RK, []), K = LAB.mock.kinds;
+  const marksOf = (n) => Math.round((n / LAB.exams.length) * LAB.exams.reduce((a, e) => a + e.make(false).marks, 0));
+  app.innerHTML = `<h1>${LAB.title}</h1><p class="msub">Whole exam problems, fresh numbers every time, marked part by part.</p>${gapMenu()}<div class="mkinds">${Object.entries(K).map(([k, v]) => `<button type="button" class="mkind" data-m="${k}"><b>${v.name}</b><span>${v.n} problems · ~${marksOf(v.n)} marks · ${v.min} min</span><em>›</em></button>`).join('')}</div><button type="button" class="next ghost" id="pr">Print a paper with its answer key</button>${res.length ? `<h2 class="exh">Your papers</h2><div class="mres">${res.slice(0, 8).map((r) => `<div class="mrow"><span>${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${K[r.kind] ? K[r.kind].name : r.kind}</span><b>${r.got}/${r.of}</b><i style="--p:${Math.round((100 * r.got) / r.of)}%"></i></div>`).join('')}</div>` : ''}`;
+  app.querySelectorAll('.mkind').forEach((b) => (b.onclick = () => { const P2 = newPaper(b.dataset.m); mst(PK, P2); paperView(P2); }));
+  document.getElementById('pr').onclick = () => printPaper(newPaper('full'));
+  app.querySelectorAll('.gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function paperView(Pp) {
+  stopAll(); history.replaceState(null, '', '#paper');
+  if (left(Pp) <= 0) return handIn(Pp, true);
+  const PS = probs(Pp), of = PS.reduce((a, p) => a + p.X.marks, 0);
+  app.innerHTML = `<div class="top"><button id="back" type="button">‹ Menu</button><span class="ptitle">${LAB.mock.kinds[Pp.kind].name} · ${of} marks</span>${clockHTML(Pp)}</div><div class="mpaper">${PS.map(({ e, X, k }) => { const S = Pp.S[e.id], dn = S && S.i >= X.steps.length; return `<button type="button" class="mq${dn ? ' dn' : S ? ' on' : ''}" data-k="${k}"><span class="pn">${String(k + 1).padStart(2, '0')}</span><span class="mt"><b>${e.title}</b><small>${X.parts.length} parts${S && !dn ? ' · ' + X.parts.filter((P) => S.i > X.steps.map((s) => s.part).lastIndexOf(P[0])).length + ' done' : ''}</small></span><span class="mk">${dn ? got(X, S) + '/' : ''}${X.marks}</span></button>`; }).join('')}</div><p class="hint">Any order, like the real paper. You can leave a problem and come back to it.</p><button type="button" class="next" id="hand">Hand in</button>`;
+  document.getElementById('back').onclick = () => { clearInterval(tick); menuOnly(); };
+  app.querySelectorAll('.mq').forEach((b) => (b.onclick = () => { const { e, X } = PS[+b.dataset.k]; const S = (Pp.S[e.id] = Pp.S[e.id] || { i: 0, lost: {}, lines: [], hit: [] }); if (S.i >= X.steps.length) return; mst(PK, Pp); exam(e, X, 'x', { S, back: () => paperView(Pp), end: () => { mst(PK, Pp); paperView(Pp); }, save: () => mst(PK, Pp), clock: () => clockHTML(Pp) }); }));
+  document.getElementById('hand').onclick = () => { const b = document.getElementById('hand'); if (b.dataset.sure || window.LAB_FAST) return handIn(Pp, false); b.dataset.sure = 1; b.textContent = 'Tap again to hand in'; };
+  startClock(Pp);
+}
+/* the menu without the paper (leaving keeps the paper and its clock running, as in an exam room) */
+function menuOnly() { const Pp = mld(PK, null); stopAll(); app.innerHTML = ''; mockMenuIdle(Pp); }
+function mockMenuIdle(Pp) {
+  const K = LAB.mock.kinds[Pp.kind];
+  app.innerHTML = `<h1>${LAB.title}</h1><div class="trap"><b>${K.name} running.</b> The clock keeps going: ${clockHTML(Pp)} left.</div><button type="button" class="next" id="res">Back to the paper</button><button type="button" class="next ghost" id="quit">Drop this paper</button>`;
+  document.getElementById('res').onclick = () => paperView(Pp);
+  document.getElementById('quit').onclick = () => { const b = document.getElementById('quit'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again: no marks are kept'; return; } mst(PK, null); mockMenu(); };
+  startClock(Pp); history.replaceState(null, '', location.pathname + location.search);
+}
+function handIn(Pp, timeUp) {
+  clearInterval(tick); stopAll();
+  const PS = probs(Pp), of = PS.reduce((a, p) => a + p.X.marks, 0), tot = PS.reduce((a, p) => a + got(p.X, Pp.S[p.e.id]), 0);
+  const used = Math.min(Pp.min * 60e3, Date.now() - Pp.t0), hit = new Set(PS.flatMap((p) => (Pp.S[p.e.id] || {}).hit || []).filter((g) => LAB.gaps[g]));
+  if (!Pp.end) {
+    Pp.end = Date.now(); mst(PK, null);
+    const res = mld(RK, []); res.unshift({ at: Pp.end, kind: Pp.kind, got: tot, of }); mst(RK, res.slice(0, 30));
+    PS.forEach(({ e, X }) => { const S = Pp.S[e.id]; if (S) DUE.done('x-' + e.id, e.title + ' · Exam', got(X, S) >= 0.9 * X.marks); });
+  }
+  const pct = Math.round((100 * tot) / of);
+  app.innerHTML = `<div class="top"><button id="back" type="button">‹ Menu</button><span class="ptitle">${LAB.mock.kinds[Pp.kind].name}</span></div><div class="card">${timeUp ? '<div class="trap"><b>Time.</b> The paper was handed in when the clock ran out.</div>' : ''}<div class="score">${tot}/${of}</div><p class="msub">${pct}% · ${mmss(used)} used of ${Pp.min} min</p><div class="mrev">${PS.map(({ e, X, k }) => { const S = Pp.S[e.id]; const ln = X.steps.filter((s) => s.line); let h = '', lp = ''; for (const s of ln) { if (s.part !== lp) { h += `<h4>(${s.part})</h4>`; lp = s.part; } h += `<p>${s.line}</p>`; } return `<details class="mr"><summary><span class="pn">${String(k + 1).padStart(2, '0')}</span><span class="mt"><b>${e.title}</b><span class="mparts">${partsGot(X, S).map(([l, g2, m]) => `<i class="${g2 === m ? 'ok' : g2 ? 'pp' : 'no'}">(${l}) ${g2}/${m}</i>`).join('')}</span></span><span class="mk">${got(X, S)}/${X.marks}</span></summary><div class="ptext">${X.text}</div>${X.fig(X.steps[0].state)}<div class="sheet">${h}</div>${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button type="button" class="next ghost" data-x="${e.id}">Try this one again, new numbers</button></details>`; }).join('')}</div>${broke(hit)}<button type="button" class="next" id="again">New paper</button><button type="button" class="next ghost" id="pr">Print this paper with its answer key</button></div>`;
+  document.getElementById('back').onclick = mockMenu;
+  document.getElementById('again').onclick = () => { const P2 = newPaper(Pp.kind); mst(PK, P2); paperView(P2); };
+  document.getElementById('pr').onclick = () => printPaper(Pp);
+  app.querySelectorAll('.mr button[data-x]').forEach((b) => (b.onclick = () => start('x-' + b.dataset.x, true)));
+  wireBroke(); history.replaceState(null, '', location.pathname + location.search);
+}
+/* print: the paper as it would be handed out, then the answer key on a new page */
+function printPaper(Pp) {
+  const PS = probs(Pp), of = PS.reduce((a, p) => a + p.X.marks, 0);
+  let el = document.getElementById('mprint'); if (!el) { el = document.createElement('div'); el.id = 'mprint'; document.body.appendChild(el); }
+  const key = PS.map(({ e, X, k }) => { let h = '', lp = ''; for (const s of X.steps.filter((s) => s.line)) { if (s.part !== lp) { h += `<h4>${k + 1}(${s.part})</h4>`; lp = s.part; } h += `<p>${s.line}</p>`; } return `<section><h3>${k + 1}. ${e.title}</h3>${h}</section>`; }).join('');
+  el.innerHTML = `<header><b>${document.title.replace(/\s*·.*$/, '')}</b><span>${LAB.mock.kinds[Pp.kind].name} · ${of} marks · ${Pp.min} minutes</span></header>${PS.map(({ e, X, k }) => `<section class="pq"><h3>Question ${k + 1} <span>[${X.marks} marks]</span></h3><p>${X.text}</p>${X.fig(X.steps[0].state)}<ol>${X.parts.map((P) => `<li><b>(${P[0]})</b> ${P[2]} <span>[${P[1]}]</span></li>`).join('')}</ol></section>`).join('')}<div class="pkey"><header><b>Answer key</b><span>${LAB.mock.kinds[Pp.kind].name}</span></header>${key}</div>`;
+  if (window.renderMathInElement) try { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+  if (!window.LAB_FAST) setTimeout(() => window.print(), 60);
 }
 /* Spot the slip only where the exam has a known slip to plant */
 LAB.acts = LAB.acts.filter(([k]) => !/^s-/.test(k) || slipOf(LAB.exams.find((e) => 's-' + e.id === k).make(false)));
