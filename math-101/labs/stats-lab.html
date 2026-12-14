@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="Mean, median, mode, range and standard deviation from lists, tables and grouped classes, with every answer typed."><meta property="og:title" content="Statistics · Varro"><meta property="og:description" content="Mean, median, mode, range and standard deviation from lists, tables and grouped classes, with every answer typed."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/labs/stats-lab.html"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistics · MATH-101</title>
+<meta name="claude:search" content="MATH-101 descriptive statistics answered by doing: mean, median, mode, range and standard deviation from a list, a frequency table and grouped classes, combined means, and summary data with sums of x and x squared.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, one decision at a time for a student revising before an exam
+   IDEA: the exam answer sheet, each tap writes the next line
+   PICTURE: the object being worked on (Venn, digraph, Hasse diagram, arrows), filling in as you tap
+   COLOUR and TYPE: Agora (13 Dec 2026), Swiss: white, black ink #111, one red #1F4FE0, grey hairlines; Inter 500/700/800/900, square corners
+   LAYOUT: one column: thin red progress rule, figure, answer so far, big question, full-width black-ruled buttons, a line saying why. Light only, minimal text */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mut:#777;--acc:#1F4FE0;--ok:#111;--bad:#C8102E;--line:#E3E3E3;--use:#F2F2F2;--cur:#E3EAFD;--chap:#1F4FE0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 80px}
+h1{font:900 44px/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0 22px}
+h1::after{content:".";color:var(--acc)}
+.menu{display:grid;border-top:1px solid var(--ink)}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 18px/1.25 Inter,system-ui,sans-serif;min-height:60px;cursor:pointer;counter-increment:m}
+.menu{counter-reset:m}
+.menu button::before{content:counter(m,decimal-leading-zero);font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:44px;flex:none}
+.menu button>span:first-child{flex:1}
+.menu button:hover{color:var(--acc)}
+.menu .done{font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.menu .done:not(:empty){color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.top button{border:0;background:none;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer}
+.bar{flex:1;height:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:none;border:0;padding:0}
+.fig{padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.prop{font-size:18px;margin:0 0 10px}
+.q{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 14px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:60px;padding:14px 18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 19px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+.opts.two button{text-align:center}
+.opts.long button{font-size:16.5px;font-weight:600}
+.opts button:hover{background:#F5F5F5}
+.opts button:focus-visible,.menu button:focus-visible,.next:focus-visible,.top button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts button.right::before{content:"✓ "}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.wrong::before{content:"✗ "}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:16px;min-height:24px}
+.fb.no{border-left-color:var(--bad)}
+.fb:empty{display:none}
+.next{margin-top:16px;width:100%;min-height:58px;border:0;background:var(--acc);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}
+.score{font:900 88px/.9 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin-top:18px}
+.sheet{margin-top:12px;padding:6px 0 6px 14px;font-size:17px;border-left:4px solid var(--line)}
+.sheet:empty{display:none}
+.sheet p{margin:4px 0;overflow-x:auto;overflow-y:hidden}.sheet b{color:var(--acc)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig .prop + svg{margin-top:4px}
+.part{display:inline-block;background:var(--ink);color:#fff;padding:0 8px;font-weight:800;margin-right:8px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.t th{font-weight:800;font-size:12px;color:var(--mut)}
+table.t td.cur{background:var(--cur);outline:3px solid var(--acc);outline-offset:-3px}
+table.t td.ok{font-weight:800}
+.katex{font-size:1.08em}.prop .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+svg text{font-family:Inter,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .opts button.right{animation:pr .3s ease-out}
+ .fb:not(:empty){animation:fbin .3s ease-out}
+ .fig svg .fill{transition:fill-opacity .45s}
+ .score{animation:up .5s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes pr{from{background:#fff;color:var(--ink)}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes fbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Glass for the animations (13 Dec 2026): beads, panes and discs; shared defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft) sit in the Stoa bar block */
+svg circle[fill="var(--card)"]{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg circle[fill="#1F3D7A"],svg circle[fill="var(--acc)"]{fill:url(#gbeadOn);filter:url(#gsh)}
+svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;filter:url(#gsh)}
+/* Due today (13 Dec 2026): the end-of-activity link to the next item in the site's review queue */
+a.next{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;text-align:center;padding:8px 14px}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+
+/* PHYS-150 additions (13 Dec 2026): plates with Watch / Predict / Your turn tabs, a scene with its controls and live numbers.
+   Same tokens as style.css: white, ink, cobalt, crimson only for a wrong answer, hairlines; square corners. */
+.pmenu{border-top:1px solid var(--ink)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow .pt{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font:800 19px/1.2 Inter,system-ui,sans-serif;text-align:left;padding:8px 0;min-height:52px;cursor:pointer;letter-spacing:-.015em}
+.prow .pt:hover{color:var(--acc)}
+.prow .pn{font:900 22px Inter,sans-serif;letter-spacing:-.04em;width:34px;flex:none;color:var(--ink)}
+.prow .pb{display:flex;gap:6px;flex-wrap:wrap}
+.prow .pb button{font:700 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.prow .pb button:first-child{border-color:var(--ink)}
+.prow .pb button:first-child::before{content:"";display:inline-block;border-left:7px solid var(--acc);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px}
+.prow .pb button:hover{border-color:var(--acc);color:var(--acc)}
+.prow .pb b{font-weight:800;color:var(--acc)}
+@media(max-width:560px){.prow{grid-template-columns:1fr}.prow .pt{min-height:40px;padding:4px 0}}
+.ptitle{font:900 17px Inter,sans-serif;letter-spacing:-.02em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--ink);margin:-6px 0 14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:800 15px Inter,system-ui,sans-serif;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--acc)}
+.tabs button:focus-visible,.ctl button:focus-visible,.prow button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fig .scene svg,.fig > svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.scene svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.rd{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font:800 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:6px 0 2px;min-height:30px}
+.rd:empty{display:none}
+.rd span{white-space:nowrap}.rd i{font-style:italic;font-weight:700;color:var(--mut);margin-right:6px}
+.ctl{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ctl button{flex:none;width:46px;height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.ctl button.pp{background:var(--ink);color:#fff}
+.ctl input{flex:1;accent-color:var(--acc);height:44px}
+.cap{margin:2px 0 8px;font:700 15px/1.35 Inter,system-ui,sans-serif;text-align:center;min-height:21px;color:var(--ink)}
+.cap:empty{visibility:hidden}
+/* exam problems (13 Dec 2026): the paper stays on screen, the figure changes state, the sheet fills part by part */
+.exh{font:900 15px Inter,sans-serif;margin:34px 0 0;padding-bottom:10px;letter-spacing:-.01em}
+.prow .pn.ex{font-size:14px;width:auto;min-width:34px;color:var(--acc);letter-spacing:0}
+.xfig{position:relative;border-bottom:1px solid var(--line);padding-top:26px;margin-bottom:10px}
+.xfig svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.xfig svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.xfig .chip{position:absolute;top:0;left:0;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px}
+@media(prefers-reduced-motion:no-preference){.xfig .chip{animation:chipin .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes chipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.paper{border:1px solid var(--line);margin:0 0 12px;font:500 15px/1.45 Inter,system-ui,sans-serif}
+.paper summary{cursor:pointer;font:800 14px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;box-sizing:border-box;list-style-position:inside}
+.paper .ptext{padding:0 12px 6px}
+.paper .parts{list-style:none;margin:0;padding:0 12px 10px}
+.paper .parts li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;color:var(--mut)}
+.paper .parts li b{color:var(--ink);flex:none}
+.paper .parts li.cur{color:var(--ink);font-weight:700}.paper .parts li.cur b{color:var(--acc)}
+.paper .parts .mk{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.paper .parts li.dn .mk{color:var(--acc)}
+.sheet h4{margin:8px 0 2px;font:900 13px Inter,sans-serif;color:var(--acc)}
+.trap{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;font:600 15px/1.45 Inter,system-ui,sans-serif}
+.next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+/* gaps (13 Dec 2026): what a wrong answer shows, where it broke, and the fix loop */
+.gtag{display:inline-block;font-weight:800;color:#fff;background:var(--bad,#C8102E);padding:0 6px;margin-right:4px}
+.broke{margin:12px 0;border-top:1px solid var(--ink)}
+.broke h3{font:900 15px Inter,sans-serif;margin:10px 0 2px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:700 16px/1.3 Inter,system-ui,sans-serif}
+.brow small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.brow button{flex:none;font:800 14px Inter,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gaps{margin-bottom:22px}.gaps .exh{margin-top:6px;color:var(--bad,#C8102E)}
+.pips{display:flex;gap:5px;margin-left:auto;flex:none}.pips i{width:14px;height:14px;border:2px solid var(--acc);display:block}.pips i.on{background:var(--acc)}
+.chip.fixc{display:inline-block;font:800 13px Inter,system-ui,sans-serif;color:#fff;background:var(--acc);padding:4px 9px;margin-bottom:8px}
+.why{font:600 17px/1.5 Inter,system-ui,sans-serif;margin:10px 0}
+/* answering by doing: type it, tap it, drag it */
+.num{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.num input{flex:1;min-width:0;font:800 22px Inter,system-ui,sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:0;height:56px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.num input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.num input.right{border-color:var(--acc);color:var(--acc)}
+.num .u{font:800 18px Inter,system-ui,sans-serif;flex:none}
+.num button,.chkc{flex:none;height:56px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chkc{width:100%;margin-top:6px}.num button:disabled,.chkc:disabled{background:#BDBDBD}
+.hint{font:700 14px Inter,system-ui,sans-serif;color:var(--mut);margin:8px 0}
+.hotz{fill:#1F4FE0;fill-opacity:.06;stroke:#1F4FE0;stroke-opacity:.5;stroke-width:1.4;stroke-dasharray:4 3;cursor:pointer}
+.hotz:hover{fill-opacity:.14}.hotz.right{fill-opacity:.22;stroke-dasharray:none;stroke-width:2.4}.hotz.wrong{fill:#C8102E;stroke:#C8102E;fill-opacity:.12}
+.cwrap{touch-action:none;user-select:none;-webkit-user-select:none}
+.crv{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0}
+.crv .hdl{cursor:grab}
+.crv text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+/* Spot the slip, First moves, Say why (13 Dec 2026): a worked answer to check line by line, and the method sheet */
+.slipl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--ink)}
+.slipl li{border-bottom:1px solid var(--line)}
+.slipl button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.5 Inter,system-ui,sans-serif;padding:10px 4px;min-height:48px;cursor:pointer}
+.slipl button:hover{background:var(--cur,#E3EAFD)}
+.slipl .pl{font-weight:900;color:var(--acc);margin-right:4px}
+.slipl button.wrong{color:var(--mut);background:none;cursor:default}
+.slipl button.found{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.fsheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.fsheet button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.3 Inter,system-ui,sans-serif;text-align:left;padding:9px 10px;min-height:48px;cursor:pointer}
+.fsheet button:hover{border-color:var(--acc)}
+.fsheet button.right{border:2px solid var(--acc);background:var(--cur,#E3EAFD)}
+.fsheet button.wrong{border-color:var(--bad,#C8102E);color:var(--mut)}
+.fsheet button:disabled{cursor:default}
+.whyq{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
+.fb.found{border-left-color:var(--bad,#C8102E)}
+/* Mark the polarities, Swap the parts, unit prefixes (13 Dec 2026, from the ECE-100 research) */
+.polg{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.pfx{display:flex;gap:6px;margin:6px 0 4px}
+.pfx button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.pfx button.on{border:2px solid var(--acc);color:var(--acc);background:var(--cur,#E3EAFD)}
+.pfx button:disabled{cursor:default}
+.swp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.swpp{border:1px solid var(--line);padding:8px}
+.swpp svg{width:100%;height:auto;display:block}
+.swpl{font:700 13px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin:4px 0 0}
+/* answers by doing (phys-do.js): free-body tray, bars, stages, graphs, vectors, aim */
+.dragw{touch-action:none;user-select:none;-webkit-user-select:none}
+.dragw .hdl{cursor:grab}
+.dragw text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tray button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
+.tray button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.tray button.right{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.tray button.wrong{border-color:#C8102E;color:#C8102E;background:#fff}
+.tray button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stg{border-top:1px solid var(--ink);margin:6px 0}
+.srow{padding:10px 0;border-bottom:1px solid var(--line)}
+.srow p{margin:0;font:600 15px/1.4 Inter,system-ui,sans-serif;display:flex;gap:10px}
+.srow .pn{font:900 15px Inter,sans-serif;color:var(--acc);flex:none}
+.aiml{display:flex;align-items:center;gap:10px;font:700 14px Inter,system-ui,sans-serif;margin:6px 0}
+.aiml input{flex:1;accent-color:var(--acc);height:36px}
+.aiml b{font-weight:900;width:46px;text-align:right}
+/* MATH-101 exam kinds (13 Dec 2026): tap a set, fill a table, proof blocks */
+.hotz.sel{fill-opacity:.28;stroke-dasharray:none;stroke-width:2.6}
+.ttw{overflow-x:auto;margin:8px 0}
+.tt{border-collapse:collapse;margin:0 auto;font:700 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.tt th{font-weight:800;border-bottom:1px solid var(--ink)}
+.tt .cur{background:var(--cur,#E3EAFD)}
+.tt td.cur{padding:2px}
+.tt button{width:44px;height:36px;border:1px solid var(--acc);background:#fff;color:var(--ink);font:900 16px Inter,sans-serif;cursor:pointer}
+.tt button.right{border-color:var(--acc);color:var(--acc)}
+.tt button.wrong{border:2px solid var(--bad,#C8102E);color:var(--bad,#C8102E)}
+.ordp{margin:8px 0;padding-left:26px;min-height:48px;border-top:1px solid var(--ink)}
+.ordp li{border-bottom:1px solid var(--line)}
+.ordp button,.ordpool button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.45 Inter,system-ui,sans-serif;padding:9px 6px;min-height:46px;cursor:pointer}
+.ordp button.wrong{background:#FBE7EA;box-shadow:inset 4px 0 0 var(--bad,#C8102E)}
+.ordp button.right{color:var(--acc)}
+.ordpool{display:grid;gap:6px;margin:6px 0}
+.ordpool button{border:1px dashed var(--acc)}
+.ordpool button:hover{background:var(--cur,#E3EAFD)}
+.fx{text-align:center;overflow-x:auto;padding:4px 0 10px;font-size:15px}
+.eu{border-collapse:collapse;margin:0 auto 10px;font:800 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.eu td{padding:3px 5px;text-align:right;color:#BBB}.eu tr.dn td{color:var(--ink)}.eu tr.cur td{color:var(--acc)}
+.degs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
+.degs div{border:1px solid var(--line);padding:8px 10px}.degs b{display:block;font:900 22px Inter,sans-serif;color:var(--acc)}.degs span{font:600 13px Inter,sans-serif;color:var(--mut)}
+/* typed maths (MATH-195): ∞ / DNE chips, maths keys for phones, the answer shown back as maths */
+.chips,.mkeys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips button,.mkeys button{min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button:hover,.mkeys button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button:disabled{opacity:.4}
+.mkeys button{border-color:#D6D6D6;font-weight:700}
+.expr .lhs{font:800 18px Inter,system-ui,sans-serif;flex:none;white-space:nowrap}
+.expr input{font-size:19px;font-variant-numeric:normal}
+.pv{min-height:30px;margin:6px 0 0;font-size:19px;color:var(--acc);overflow-x:auto;overflow-y:hidden}
+.pv.bad{font:600 14px Inter,system-ui,sans-serif;color:var(--mut)}
+
+:root{  }
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Statistics</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap" id="app"></div>
+<script>
+/* Built by src/labs/build.py from src/labs/stats101.js + engine.js. Edit those, not this file. */
+/* Shared helpers for the labs: numbers, sets, option checks, small SVG figures. */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n).sort((x, y) => x - y);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* sets as sorted arrays */
+const S = {
+  u: (a, b) => [...new Set([...a, ...b])].sort((x, y) => x - y),
+  i: (a, b) => a.filter((x) => b.includes(x)),
+  d: (a, b) => a.filter((x) => !b.includes(x)),
+  x: (a, b) => S.u(S.d(a, b), S.d(b, a)),
+  eq: (a, b) => a.length === b.length && a.every((x, k) => x === b[k]),
+};
+const setTeX = (a) => (a.length ? `\\{${a.join(',\\,')}\\}` : '\\varnothing');
+const set$ = (a) => `$${setTeX(a)}$`;
+/* options: the right one first, then distinct wrong ones; returns null if not enough distinct */
+function opts(right, wrongs, n = 3, key = (v) => JSON.stringify(v)) {
+  const seen = new Set([key(right)]); const out = [right];
+  for (const w of wrongs) { if (w === undefined || w === null) continue; const k = key(w); if (seen.has(k)) continue; seen.add(k); out.push(w); if (out.length === n) break; }
+  return out.length >= 2 ? out : null;
+}
+/* retry a generator until it returns a value (generators return null when an instance is unsuitable) */
+function retry(f, tries = 400) { for (let t = 0; t < tries; t++) { const v = f(); if (v) return v; } throw new Error('generator gave up'); }
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* a fraction p/q as TeX, reduced, sign in front */
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; if (q === 1) return `${p}`; return `${p < 0 ? '-' : ''}\\tfrac{${Math.abs(p)}}{${q}}`; }
+/* Three-set Venn diagram. regions: keys 'A','B','C','AB','AC','BC','ABC','out' -> label text; shade: set of keys */
+const VENN = { A: [100, 92], B: [160, 92], C: [130, 144] };
+const VPOS = { A: [76, 78], B: [184, 78], C: [130, 178], AB: [130, 66], AC: [96, 132], BC: [164, 132], ABC: [130, 108], out: [234, 194] };
+function venn({ labels = {}, shade = [], cur = null, names = ['A', 'B', 'C'], U = 'U' } = {}) {
+  const r = 52;
+  // shading: draw each region as the circle intersection via clip paths and masks
+  const has = (k) => shade.includes(k);
+  let defs = `<clipPath id="vA"><circle cx="${VENN.A[0]}" cy="${VENN.A[1]}" r="${r}"/></clipPath><clipPath id="vB"><circle cx="${VENN.B[0]}" cy="${VENN.B[1]}" r="${r}"/></clipPath><clipPath id="vC"><circle cx="${VENN.C[0]}" cy="${VENN.C[1]}" r="${r}"/></clipPath>`;
+  const inside = { A: 'A', B: 'B', C: 'C' };
+  defs += ['A', 'B', 'C'].map((k) => `<mask id="m${k}"><rect x="0" y="0" width="260" height="210" fill="white"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="black"/></mask>`).join('');
+  let fills = '';
+  const region = (k) => { // a region is an intersection of some circles minus the others
+    const inS = k === 'out' ? [] : k.split(''); const outS = ['A', 'B', 'C'].filter((x) => !inS.includes(x));
+    let el = `<rect x="6" y="6" width="248" height="198"/>`;
+    for (const o of outS) el = `<g mask="url(#m${o})">${el}</g>`;
+    for (const i of inS) el = `<g clip-path="url(#v${i})">${el}</g>`;
+    return el;
+  };
+  for (const k of ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out']) {
+    const on = has(k), c = cur === k;
+    fills += `<g class="fill" fill="${c ? 'var(--cur)' : 'var(--acc)'}" fill-opacity="${on ? 0.3 : c ? 0.9 : 0}">${region(k)}</g>`;
+  }
+  // glass: each set is a faintly tinted disc with a soft shadow; shaded regions are deeper glass; a sheen sits on top
+  const discs = ['A', 'B', 'C'].map((k) => `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="#1F4FE0" fill-opacity=".05" filter="url(#gsoft)"/>`).join('');
+  let s = `<svg viewBox="0 0 260 210" role="img" aria-label="Venn diagram of ${names.join(', ')}"><defs>${defs}</defs>${discs}${fills}`;
+  s += `<rect x="6" y="6" width="248" height="198" rx="10" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2"/>`;
+  for (const k of ['A', 'B', 'C']) s += `<circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="url(#gsheen)" opacity=".7"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r - 1.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="${VENN[k][0]}" cy="${VENN[k][1]}" r="${r}" fill="none" stroke="#1F4FE0" stroke-opacity=".75" stroke-width="1.3"/>`;
+  s += `<text x="16" y="24" font-style="italic" font-size="15" fill="var(--mut)">${U}</text>`;
+  s += `<text x="38" y="44" font-style="italic" font-size="17">${names[0]}</text><text x="212" y="44" font-style="italic" font-size="17">${names[1]}</text><text x="190" y="196" font-style="italic" font-size="17">${names[2]}</text>`;
+  for (const [k, t] of Object.entries(labels)) { if (t === '' || t === undefined) continue; const [x, y] = VPOS[k]; s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${String(t).length > 8 ? 11 : 14}" font-weight="700" fill="var(--ink)">${t}</text>`; }
+  return s + '</svg>';
+}
+/* digraph on points; edges [[u,v,cls]]; pos {id:[x,y]}; loops drawn above */
+function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
+  const mk = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--acc)"/></marker></defs>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Arrow diagram">${mk}`;
+  const pairs = new Set(edges.map(([u, v]) => u + '>' + v));
+  for (const [u, v, cls] of edges) {
+    const blue = cls === 'new'; const col = blue ? 'var(--acc)' : 'var(--ink)'; const m = blue ? 'ahb' : 'ah'; const sw = blue ? 2.4 : 1.3;
+    const [x1, y1] = pos[u], [x2, y2] = pos[v];
+    if (u === v) { s += `<path d="M${x1 - 6} ${y1 - 8}C${x1 - 22} ${y1 - 38} ${x1 + 22} ${y1 - 38} ${x1 + 6} ${y1 - 9}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`; continue; }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L; const r0 = bip ? 14 : 12;
+    const two = !bip && pairs.has(v + '>' + u); const off = two ? 6 : 0; const nx = -uy * off, ny = ux * off;
+    s += `<path d="M${(x1 + ux * r0 + nx).toFixed(1)} ${(y1 + uy * r0 + ny).toFixed(1)}L${(x2 - ux * r0 + nx).toFixed(1)} ${(y2 - uy * r0 + ny).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw}" marker-end="url(#${m})"/>`;
+  }
+  for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
+  return s + '</svg>';
+}
+
+/* Due today: one review queue across every lab on the site (spacing + interleaving).
+   Each finished activity is stored in localStorage 'stoa:due' under its page path + '#' + activity id, with a box:
+   a clean run moves it up a box (back in 1, 3, 7, 16, 35 days), a run with slips puts it back to box 0 (tomorrow).
+   An open gap is due now; a closed gap comes back when its check is due. The home page and course hubs list what
+   is due (assets/due.js); opening an item with ?due=1 shows "Next due" at the end, so the queue runs lab to lab. */
+const DUE = (() => {
+  const K = 'stoa:due', DAY = 864e5, BOX = [1, 3, 7, 16, 35];
+  const load = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
+  const put = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} };
+  const here = () => location.pathname;
+  const lab = () => (document.title || '').replace(/\s*·.*$/, '');
+  const course = () => (here().match(/\/([a-z]+-\d+)\//) || [])[1] || '';
+  const set = (act, fn) => { const d = load(), k = here() + '#' + act; const r = d[k] || { box: -1 }; fn(r); r.t = r.t || act; r.lab = lab(); r.c = course(); d[k] = r; put(d); };
+  return {
+    /* an activity finished: clean = no slips (or 90% of the marks) */
+    done(act, title, clean) { set(act, (r) => { r.t = title; r.box = clean ? Math.min(BOX.length - 1, r.box + 1) : 0; r.due = Date.now() + BOX[r.box] * DAY; r.last = Date.now(); }); },
+    /* a gap opened (due now) or was closed (due at its check, or never again) */
+    gap(act, title, due) { set(act, (r) => { r.t = title; r.gap = 1; r.box = 0; if (due === null) r.off = 1; else { delete r.off; r.due = due; } }); },
+    list(prefix = '') { const d = load(), now = Date.now(); return Object.entries(d).filter(([k, r]) => !r.off && r.due <= now && k.includes(prefix)).map(([k, r]) => ({ k, ...r })); },
+    /* the next due item after this one, preferring another lab (interleaving) */
+    next() {
+      const me = here() + location.hash, all = DUE.list().filter((r) => r.k !== me).sort((a, b) => (b.gap || 0) - (a.gap || 0) || a.due - b.due);
+      const other = all.find((r) => !r.k.startsWith(here() + '#'));
+      return other || all[0] || null;
+    },
+    /* the end-of-activity button: only when the learner came in from the queue */
+    btn() {
+      if (!/[?&]due=1/.test(location.search)) return '';
+      const n = DUE.next();
+      return n ? `<a class="next" href="${n.k.replace('#', '?due=1#')}">Next due · ${n.t.replace(/\$[^$]*\$/g, '').slice(0, 40)} ›</a>` : '<p class="hint">Nothing else is due. Well done.</p>';
+    },
+  };
+})();
+window.STOA_DUE = DUE;
+
+/* PHYS-150 helpers: numbers to three significant figures, and the scene's glass pieces as SVG strings.
+   Letters follow the final's equation sheet: velocity is u, normal force N, g = 9.8 m/s².
+   Scene text holds no $ (the engine reads $ as maths). Glass defs (#gbead, #gbeadOn, #gsheen, #gpane, #gsh, #gsoft)
+   come with the Stoa bar. */
+const g = 9.8;
+const DEG = Math.PI / 180;
+/* 3 significant figures, a real minus sign; trailing zeros kept (4.90) */
+const f3 = (v) => { if (!isFinite(v)) return '–'; if (Math.abs(v) < 5e-4) return '0'; let s = v.toPrecision(3); if (s.includes('e')) s = String(Number(s)); return s.replace('-', '−'); };
+const fx = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d) : v.toFixed(d)).replace('-', '−');
+/* a value with its unit, for options and readouts */
+const q3 = (v, u = '') => f3(v) + (u ? ' ' + u : '');
+/* options from numbers: the right one first, wrong ones dropped if they print the same */
+const nopts = (right, wrongs, u = '', n = 4) => { const r = opts(q3(right, u), wrongs.filter((w) => isFinite(w)).map((w) => q3(w, u)), n); if (r) r.num = { v: right, u, wrong: wrongs.filter((w) => isFinite(w) && q3(w, u) !== q3(right, u)) }; return r; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, s) => a + (b - a) * s;
+const ease = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
+const N1 = (n) => (+n).toFixed(1);
+
+/* ---- SVG pieces ---- */
+const svg = (body, w = 360, h = 210, label = 'Animation') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const txt = (x, y, s, { a = 'middle', c = '#111', size = 13, it = false, w = 800 } = {}) => `<text x="${N1(x)}" y="${N1(y)}" text-anchor="${a}" font-size="${size}" fill="${c}" font-weight="${w}"${it ? ' font-style="italic"' : ''}>${s}</text>`;
+const line = (x1, y1, x2, y2, { c = '#111', w = 1.2, dash = '', op = 1 } = {}) => `<path d="M${N1(x1)} ${N1(y1)}L${N1(x2)} ${N1(y2)}" stroke="${c}" stroke-width="${w}" fill="none"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+/* an arrow; c = cobalt for velocity and momentum, ink for forces, grey for components */
+function arr(x1, y1, x2, y2, o = {}) {
+  const c = o.c || '#1F4FE0', w = o.w || 2.4, op = o.op === undefined ? 1 : o.op;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 2) return o.lab && o.keep ? txt(x1 + (o.dx || 0), y1 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true }) : '';
+  const ux = dx / L, uy = dy / L, hl = Math.min(9, L * 0.5), hw = hl * 0.55, bx = x2 - ux * hl, by = y2 - uy * hl;
+  let s = `<g opacity="${op}"><path d="M${N1(x1)} ${N1(y1)}L${N1(bx)} ${N1(by)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${o.dash ? ' stroke-dasharray="4 3"' : ''}/><path d="M${N1(x2)} ${N1(y2)}L${N1(bx - uy * hw)} ${N1(by + ux * hw)}L${N1(bx + uy * hw)} ${N1(by - ux * hw)}Z" fill="${c}"/></g>`;
+  if (o.lab) s += txt(x2 + ux * 11 + (o.dx || 0), y2 + uy * 11 + 4.5 + (o.dy || 0), o.lab, { c, size: o.size || 13, it: true });
+  return s;
+}
+/* a glass bead (a ball, a particle); on = cobalt glass, off = clear glass */
+const ball = (x, y, r = 9, on = true) => on
+  ? `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbeadOn)" filter="url(#gsh)"/><circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gsheen)" opacity=".55"/>`
+  : `<circle cx="${N1(x)}" cy="${N1(y)}" r="${r}" fill="url(#gbead)" stroke="#1F4FE0" stroke-opacity=".5" stroke-width="1" filter="url(#gsh)"/>`;
+/* a glass block, its bottom-left corner at (x, y + h); rot in degrees about (cx, cy) */
+const box = (x, y, w, h, { rot = 0, cx, cy, lab = '', on = false } = {}) => {
+  const r = `<rect x="${N1(x)}" y="${N1(y)}" width="${N1(w)}" height="${N1(h)}" fill="url(#gpane)" stroke="#1F4FE0" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 2 : 1.2}" filter="url(#gsh)"/>${lab ? txt(x + w / 2, y + h / 2 + 4.5, lab, { size: 12 }) : ''}`;
+  return rot ? `<g transform="rotate(${N1(rot)} ${N1(cx === undefined ? x + w / 2 : cx)} ${N1(cy === undefined ? y + h : cy)})">${r}</g>` : r;
+};
+/* the ground: an ink line with grey hatching under it */
+const ground = (x1, x2, y) => { let s = line(x1, y, x2, y, { w: 1.4 }); for (let x = x1 + 4; x < x2; x += 9) s += line(x, y + 1, x - 6, y + 7, { c: '#C9C9C9', w: 1 }); return s; };
+/* a dotted trail through points [[x, y]] */
+const trail = (pts, { c = '#1F4FE0', op = 0.45, dash = '2 4', w = 1.6 } = {}) => (pts.length > 1 ? `<path d="M${pts.map(([x, y]) => N1(x) + ' ' + N1(y)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${op}"/>` : '');
+/* a small graph: f on [0, T], drawn in cobalt up to time t (faint ahead), a bead at t */
+function plot({ x, y, w, h, T, f, lo, hi, t = T, lab = '', tl = 't', n = 80, area = false, ghost = true }) {
+  const X = (s) => x + (s / T) * w, Y = (v) => y + h - ((v - lo) / (hi - lo)) * h, y0 = Y(clamp(0, lo, hi));
+  const pts = (a, b) => { const out = []; for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n; out.push([X(s), Y(f(s))]); } return out; };
+  const path = (P) => 'M' + P.map(([a, b]) => N1(a) + ' ' + N1(b)).join('L');
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, y0, x + w, y0, { w: 1 });
+  if (ghost) s += `<path d="${path(pts(0, T))}" fill="none" stroke="#D3D3D3" stroke-width="1.6"/>`;
+  const tt = clamp(t, 0, T);
+  if (tt > 0) {
+    const P = pts(0, tt);
+    if (area) s += `<path d="${path(P)}L${N1(X(tt))} ${N1(y0)}L${N1(X(0))} ${N1(y0)}Z" fill="#1F4FE0" fill-opacity=".14"/>`;
+    s += `<path d="${path(P)}" fill="none" stroke="#1F4FE0" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  s += `<circle cx="${N1(X(tt))}" cy="${N1(Y(f(tt)))}" r="4" fill="url(#gbeadOn)"/>`;
+  s += txt(x + 4, y + 2, lab, { a: 'start', size: 12, it: true }) + txt(x + w, y0 + 14, tl, { a: 'end', size: 11, it: true, c: '#777' });
+  return s;
+}
+/* glass bars from a baseline: items [[label, value, kind]] ; kind 'on' cobalt, 'pane' pale glass, 'heat' grey */
+function bars(x, base, items, max, hmax = 80, bw = 24, gap = 14) {
+  let s = line(x - 6, base, x + items.length * (bw + gap) - gap + 6, base, { w: 1 });
+  items.forEach(([lab, v, kind], i) => {
+    const hh = (Math.abs(v) / max) * hmax, xx = x + i * (bw + gap), yy = v >= 0 ? base - hh : base;
+    const fill = kind === 'heat' ? '#CFCFCF' : kind === 'pane' ? 'url(#gpane)' : '#1F4FE0';
+    if (hh > 0.3) s += `<rect x="${N1(xx)}" y="${N1(yy)}" width="${bw}" height="${N1(hh)}" fill="${fill}" stroke="#1F4FE0" stroke-opacity="${kind === 'heat' ? 0 : 0.5}" stroke-width="1"${kind === 'on' || !kind ? ' filter="url(#gsh)"' : ''}/>`;
+    s += txt(xx + bw / 2, base + 15, lab, { size: 12, it: true });
+  });
+  return s;
+}
+/* a spring as a zigzag from (x1, y) to (x2, y) */
+const spring = (x1, y, x2, { n = 8, amp = 7, c = '#111' } = {}) => { const L = x2 - x1; let d = `M${N1(x1)} ${N1(y)}L${N1(x1 + L * 0.1)} ${N1(y)}`; for (let k = 0; k < n; k++) d += `L${N1(x1 + L * (0.1 + (0.8 * (k + 0.5)) / n))} ${N1(y + (k % 2 ? amp : -amp))}`; d += `L${N1(x1 + L * 0.9)} ${N1(y)}L${N1(x2)} ${N1(y)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`; };
+/* a readout value */
+const rv = (v, u) => `${f3(v)}${u ? ' ' + u : ''}`;
+/* time-stepped motion, so a scene can be scrubbed: integrate once, then look the state up by t */
+function sim(step, s0, T, dt = 0.004) { const out = [s0]; let s = s0; for (let k = 1; k * dt <= T + 1e-9; k++) { s = step(s, dt, k * dt); out.push(s); } return (t) => out[Math.min(out.length - 1, Math.max(0, Math.round(t / dt)))]; }
+
+/* MATH-101 chapter 8, descriptive statistics, answered by doing (13 Dec 2026): tap the mode on the dot plot or the bar
+   chart, type the median, mean, range, variance and standard deviation, combine means, and update summary data.
+   Conventions from his lecture notes 8: variance = Σx²/n − x̄² (divide by n, the σ form, never n − 1); a grouped
+   mean uses class midpoints; for an even n the median is the average of the two middle values.
+   make(false) gives the homework's own numbers, make(true) new ones. */
+const K1 = '#1F4FE0', KI = '#111';
+const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
+const sum = (a) => a.reduce((t, v) => t + v, 0);
+const fmt = (v) => String(+v.toFixed(2));
+const sigma = (xs) => { const n = xs.length, m = sum(xs) / n; return Math.sqrt(sum(xs.map((x) => x * x)) / n - m * m); };
+const medOf = (s) => { const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+
+/* a dot plot: one stack of dots per value; zones on each stack (for tapping the mode) */
+function dotplot(xs, on = []) {
+  const lo = Math.min(...xs), hi = Math.max(...xs), X = (v) => 30 + ((v - lo) / Math.max(1, hi - lo)) * 300, cnt = {};
+  xs.forEach((v) => (cnt[v] = (cnt[v] || 0) + 1));
+  const top = Math.max(...Object.values(cnt)), base = 22 + top * 16; let s = line(20, base + 12, 340, base + 12, { c: '#CFCFCF', w: 1 }); const zones = [];
+  for (const [v, c] of Object.entries(cnt)) { const x = X(+v), hot = on.includes(+v);
+    for (let k = 0; k < c; k++) s += `<circle cx="${N1(x)}" cy="${base - k * 16}" r="6.5" fill="${hot ? K1 : KI}"/>`;
+    s += txt(x, base + 32, v, { size: 11, w: 800, c: '#555' }); zones.push([String(v), N1(x - 11), base - 10 - (c - 1) * 16, 22, c * 16 + 4]); }
+  return { s: svg(s, 360, base + 42, 'Dot plot of the data'), zones };
+}
+/* a bar chart (gap) or histogram (touching bars) of a frequency table; zones on each bar */
+function bars8(labs, fs, o = {}) {
+  const n = labs.length, mx = Math.max(...fs), bw = 300 / n, H = 140, zones = [];
+  let s = line(26, 160, 340, 160, { c: '#BDBDBD', w: 1 });
+  labs.forEach((l, i) => { const h = (fs[i] / mx) * H, x = 30 + i * bw + (o.hist ? 0 : bw * 0.18), w = o.hist ? bw : bw * 0.64, hot = (o.on || []).includes(i);
+    s += `<rect x="${N1(x)}" y="${N1(160 - h)}" width="${N1(w)}" height="${N1(h)}" fill="${hot ? K1 : '#E8ECF8'}" stroke="${hot ? K1 : '#9AAAD8'}" stroke-width="1"/>`;
+    s += txt(x + w / 2, 154 - h, String(fs[i]), { size: 11, w: 800, c: hot ? K1 : '#555' }) + txt(x + w / 2, 176, l, { size: n > 5 ? 9.5 : 11, w: 700, c: '#555' });
+    zones.push([String(i), N1(x), N1(160 - h), N1(w), N1(h)]); });
+  if (o.cap) s += txt(340, 14, o.cap, { size: 10, c: '#999', a: 'end' });
+  return { s: svg(s, 360, 186, o.label || 'Bar chart of the frequency table'), zones };
+}
+
+/* ---------- S1 a list of numbers (HW 1a) ---------- */
+function ms1(fresh) {
+  let xs = [12, 17, 22, 8, 11, 15, 12, 10, 8];
+  if (fresh) xs = retry(() => { const a = Array.from({ length: R(8, 10) }, () => R(5, 30)), c = {}; a.forEach((v) => (c[v] = (c[v] || 0) + 1)); const m = Math.max(...Object.values(c)), modes = Object.keys(c).filter((k) => c[k] === m); return m >= 2 && modes.length <= 2 ? a : null; });
+  const n = xs.length, s = xs.slice().sort((a, b) => a - b), Sx = sum(xs), Sxx = sum(xs.map((x) => x * x)), mean = Sx / n, vr = Sxx / n - mean * mean, sd = Math.sqrt(vr);
+  const c = {}; xs.forEach((v) => (c[v] = (c[v] || 0) + 1)); const mx = Math.max(...Object.values(c)), modes = Object.keys(c).filter((k) => c[k] === mx).map(Number);
+  const med = medOf(s), rawMid = n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2, D = dotplot(xs);
+  const vrRound = Sxx / n - r1(mean) ** 2;
+  const steps = [
+    { part: 'a', q: 'Tap every mode on the dot plot.', multi: { zones: D.zones, right: modes.map(String), test: (sel) => { const r = modes.map(String); if (sel.length === r.length && sel.every((x) => r.includes(x))) return null; const ex = sel.filter((x) => !r.includes(x)); if (ex.length) return ['mode-bi', `${ex.join(', ')} ${ex.length > 1 ? 'appear' : 'appears'} fewer times than the tallest stack.`, ex]; return ['mode-bi', 'Two stacks are equally tall: the data has two modes.', []]; }, hint: 'The mode is the tallest stack. There can be more than one.' }, w: `Mode${modes.length > 1 ? 's' : ''}: ${modes.join(' and ')}.`, line: `Mode${modes.length > 1 ? 's' : ''}: <b>${modes.join(', ')}</b>`, gap: 'mode-bi', state: 'd', after: 'm' },
+    { part: 'a', q: `Median (n = ${n}):`, num: { v: med, miss: [[rawMid, 'sort', 'That is the middle of the list as given. Put the values in order first.'], ...(n % 2 ? [] : [[s[n / 2 - 1], 'med-even', `n is even: average the ${n / 2}th and ${n / 2 + 1}th values.`], [s[n / 2], 'med-even', `n is even: average the ${n / 2}th and ${n / 2 + 1}th values.`]])] }, w: `In order: ${s.join(', ')}. ${n % 2 ? `The ${(n + 1) / 2}th value.` : `Average of the ${n / 2}th and ${n / 2 + 1}th.`}`, line: `In order: ${s.join(', ')}. Median <b>${fmt(med)}</b>`, gap: 'sort', state: 'm' },
+    { part: 'a', q: 'Mean:', num: { v: mean, miss: [[Sx / (n - 1), 'sd-n', `Divide by n = ${n}.`], [Sx, null, `That is Σx. Divide by n.`]] }, w: `$\\bar x = \\tfrac{${Sx}}{${n}} = ${fmt(mean)}$.`, line: `$\\bar x = \\dfrac{\\sum x}{n} = \\dfrac{${Sx}}{${n}} = ${fmt(r2(mean))}$`, gap: 'sd-n', state: 'm' },
+    { part: 'a', q: 'Range:', num: { v: s[n - 1] - s[0], miss: [[mx, 'range-x', 'Range is largest − smallest value.']] }, w: `$${s[n - 1]} - ${s[0]}$.`, line: `Range $= ${s[n - 1]} - ${s[0]} = ${s[n - 1] - s[0]}$`, gap: 'range-x', state: 'm' },
+    { part: 'a', q: `$\\sum x^2$ =`, num: { v: Sxx, miss: [[Sx * Sx, 'sumsq', '$\\sum x^2$ squares each value first, then adds. $(\\sum x)^2$ is a different number.']] }, w: `$${xs.map((x) => x + '^2').join(' + ')}$.`, line: `$\\sum x^2 = ${Sxx}$`, gap: 'sumsq', state: 'm' },
+    { part: 'a', q: 'Variance $\\sigma^2$:', num: { v: vr, miss: [[(Sxx - n * mean * mean) / (n - 1), 'sd-n', `His notes divide by n = ${n}, not n − 1.`], [Sxx / n, 'var-mean', `Subtract $\\bar x^2$: $\\tfrac{${Sxx}}{${n}} - ${fmt(r2(mean))}^2$.`], ...(Math.abs(vrRound - vr) / vr > 0.022 ? [[vrRound, 'round-early', `You squared the rounded mean ${r1(mean)}. Keep $\\bar x = ${fmt(mean)}…$ unrounded until the end.`]] : [])] }, w: `$\\tfrac{${Sxx}}{${n}} - (${fmt(mean)})^2$.`, line: `$\\sigma^2 = \\dfrac{\\sum x^2}{n} - \\bar x^2 = \\dfrac{${Sxx}}{${n}} - ${fmt(r2(mean))}^2 = ${fmt(r2(vr))}$`, gap: 'var-mean', state: 'm' },
+    { part: 'a', q: 'Standard deviation $\\sigma$:', num: { v: sd, miss: [[vr, 'sd-root', 'That is the variance. σ is its square root.'], [Math.sqrt((Sxx - n * mean * mean) / (n - 1)), 'sd-n', 'Divide by n, not n − 1.']] }, w: `$\\sqrt{${fmt(r2(vr))}}$.`, line: `$\\sigma = \\sqrt{${fmt(r2(vr))}} = ${fmt(r2(sd))}$`, gap: 'sd-root', state: 'm' },
+  ];
+  return { marks: 12, steps, states: {}, fig: (st) => (st === 'm' ? dotplot(xs, modes).s : D.s), text: `Find the mean, mode(s), median, range, variance and standard deviation of: ${xs.join(', ')}. Give answers to 1 decimal place.`,
+    parts: [['a', 12, 'Mean, mode(s), median, range, variance and standard deviation.']], trap: 'Sort before the median. Two equal tallest stacks means two modes. Variance divides by n, then subtracts the mean squared; keep the mean unrounded.' };
+}
+
+/* ---------- S2 a frequency table (HW 2, collar sizes) ---------- */
+function ms2(fresh) {
+  let xs = [15, 15.5, 16, 16.5, 17], fs = [4, 12, 32, 26, 8], what = 'collar size';
+  if (fresh) { const st = pick([[38, 1, 'shoe size'], [15, 0.5, 'collar size'], [1, 1, 'number of pets']]); xs = range(0, 4).map((i) => st[0] + i * st[1]); what = st[2]; fs = retry(() => { const f = xs.map(() => R(3, 30)), m = Math.max(...f); return f.filter((v) => v === m).length === 1 ? f : null; }); }
+  const n = sum(fs), Sfx = sum(xs.map((x, i) => x * fs[i])), Sfxx = sum(xs.map((x, i) => x * x * fs[i])), mean = Sfx / n, vr = Sfxx / n - mean * mean, sd = Math.sqrt(vr);
+  const mi = fs.indexOf(Math.max(...fs)), cum = fs.map((_, i) => sum(fs.slice(0, i + 1))), at = (k) => xs[cum.findIndex((c) => c >= k)];
+  const med = n % 2 ? at((n + 1) / 2) : (at(n / 2) + at(n / 2 + 1)) / 2, B = bars8(xs.map(String), fs, { cap: 'frequency' });
+  const steps = [
+    { part: 'a', q: 'Tap the mode on the chart.', tap: { zones: B.zones, right: String(mi), miss: {} }, w: `${xs[mi]}: frequency ${fs[mi]}, the tallest bar.`, line: `Mode: <b>${xs[mi]}</b> (frequency ${fs[mi]})`, gap: 'freq-w', state: 'b', after: 'mo' },
+    { part: 'a', q: `n = ${n}. The median is the average of which two positions? The first:`, num: { v: n % 2 ? (n + 1) / 2 : n / 2, miss: [[n % 2 ? n / 2 : (n + 1) / 2, 'med-pos', n % 2 ? `n is odd: the ${(n + 1) / 2}th value on its own.` : `n is even: the ${n / 2}th and ${n / 2 + 1}th values.`], [Math.ceil(xs.length / 2), 'med-pos', 'Count people, not columns: positions run up to n.']] }, w: n % 2 ? `The ${(n + 1) / 2}th value.` : `The ${n / 2}th and ${n / 2 + 1}th.`, gap: 'med-pos', state: 'mo' },
+    { part: 'a', q: 'Median:', num: { v: med, miss: [[xs[2], 'med-pos', 'That is the middle column. Count through the frequencies: running totals ' + cum.join(', ') + '.']].filter(([v]) => v !== med) }, w: `Running totals ${cum.join(', ')}.`, line: `Running totals ${cum.join(', ')}: median <b>${fmt(med)}</b>`, gap: 'med-pos', state: 'mo' },
+    { part: 'a', q: 'Mean $\\bar x = \\dfrac{\\sum fx}{\\sum f}$:', num: { v: mean, miss: [[Sfx / xs.length, 'freq-n', `Divide by $\\sum f = ${n}$, the number of items, not by ${xs.length} columns.`], [sum(xs) / xs.length, 'freq-w', 'That is the average of the column headings. Weight each value by its frequency.']] }, w: `$\\sum fx = ${fmt(Sfx)}$, $\\sum f = ${n}$.`, line: `$\\bar x = \\dfrac{${fmt(Sfx)}}{${n}} = ${fmt(r2(mean))}$`, gap: 'freq-w', state: 'mo' },
+    { part: 'b', q: `Which measure should the maker use to plan production of each ${what}?`, o: ['the mode: the size bought most often', 'the mean: it uses every value', 'the median: extreme values do not move it'], g: { 1: 'which', 2: 'which' }, w: 'The mode is an actual size and tells you which one sells most.', line: 'The <b>mode</b>: an actual value, the most common one.', gap: 'which', state: 'mo' },
+    { part: 'c', q: 'Range:', num: { v: xs[4] - xs[0], miss: [[Math.max(...fs) - Math.min(...fs), 'range-x', 'Range of the values, not of the frequencies.']] }, w: `$${xs[4]} - ${xs[0]}$.`, line: `Range $= ${xs[4]} - ${xs[0]} = ${fmt(xs[4] - xs[0])}$`, gap: 'range-x', state: 'mo' },
+    { part: 'c', q: '$\\sigma$:', num: { v: sd, miss: [[vr, 'sd-root', 'Square root of the variance.'], [Math.sqrt(Sfxx / n), 'var-mean', 'Subtract $\\bar x^2$ before the root.']] }, w: `$\\sigma^2 = \\tfrac{\\sum fx^2}{\\sum f} - \\bar x^2 = \\tfrac{${fmt(Sfxx)}}{${n}} - ${fmt(r2(mean))}^2$.`, line: `$\\sigma = \\sqrt{\\dfrac{${fmt(Sfxx)}}{${n}} - ${fmt(r2(mean))}^2} = ${fmt(r2(sd))}$`, gap: 'var-mean', state: 'mo' },
+  ];
+  return { marks: 10, steps, states: {}, fig: (st) => (st === 'mo' ? bars8(xs.map(String), fs, { cap: 'frequency', on: [mi] }).s : B.s), text: `A shop records ${what}s sold: ${xs.map((x, i) => `${x} (${fs[i]})`).join(', ')}, as value (frequency).`,
+    parts: [['a', 5, 'Mode, median and mean.'], ['b', 2, 'Which measure should guide production?'], ['c', 3, 'Range and standard deviation.']], trap: 'Weight every value by its frequency and divide by Σf, the number of items, never by the number of columns.' };
+}
+
+/* ---------- S3 grouped classes (HW 3, noise levels) ---------- */
+function ms3(fresh) {
+  let lo0 = 70, fs = [3, 5, 9, 14, 6, 2];
+  if (fresh) { lo0 = pick([10, 20, 40, 50, 60]); fs = retry(() => { const f = range(1, 6).map(() => R(1, 16)), m = Math.max(...f); return f.filter((v) => v === m).length === 1 ? f : null; }); }
+  const cls = fs.map((_, i) => [lo0 + 5 * i, lo0 + 5 * i + 4]), mids = cls.map(([a, b]) => (a + b) / 2), n = sum(fs), Sfx = sum(mids.map((m, i) => m * fs[i])), Sfxx = sum(mids.map((m, i) => m * m * fs[i]));
+  const mean = Sfx / n, sd = Math.sqrt(Sfxx / n - mean * mean), mi = fs.indexOf(Math.max(...fs)), cum = fs.map((_, i) => sum(fs.slice(0, i + 1)));
+  const pos = n % 2 ? (n + 1) / 2 : n / 2, medi = cum.findIndex((c) => c >= pos), labs = cls.map(([a, b]) => `${a}–${b}`), B = bars8(labs, fs, { hist: true, cap: 'frequency' });
+  const steps = [
+    { part: 'a', q: 'Tap the modal class.', tap: { zones: B.zones, right: String(mi), miss: {} }, w: `${labs[mi]}: the tallest bar.`, line: `Modal class: <b>${labs[mi]}</b>`, gap: 'freq-w', state: 'b' },
+    { part: 'a', q: `Tap the median class (n = ${n}).`, tap: { zones: B.zones, right: String(medi), miss: Object.fromEntries(fs.map((_, i) => [String(i), ['med-pos', `Count through: running totals ${cum.join(', ')}. The ${pos}th value is in ${labs[medi]}.`]]).filter(([k]) => +k !== medi)) }, w: `Running totals ${cum.join(', ')}.`, line: `Median class: <b>${labs[medi]}</b> (the ${n % 2 ? pos + 'th value' : `${pos}th and ${pos + 1}th values`})`, gap: 'med-pos', state: 'b', after: 'md' },
+    { part: 'b', q: `Midpoint of the class ${labs[0]}:`, num: { v: mids[0], miss: [[cls[0][0], 'mid', 'Midpoint = (lower + upper) / 2.'], [cls[0][1], 'mid', 'Midpoint = (lower + upper) / 2.'], [cls[0][0] + 2.5, 'mid', `Use the class limits as written: $(${cls[0][0]} + ${cls[0][1]})/2$.`]] }, w: `$(${cls[0][0]} + ${cls[0][1]})/2$.`, line: `Midpoints ${mids.join(', ')}`, gap: 'mid', state: 'md' },
+    { part: 'b', q: 'Estimated mean:', num: { v: mean, miss: [[Sfx / fs.length, 'freq-n', `Divide by $\\sum f = ${n}$.`], [sum(mids) / mids.length, 'freq-w', 'Weight each midpoint by its frequency.']] }, w: `$\\tfrac{\\sum f x}{\\sum f} = \\tfrac{${Sfx}}{${n}}$ with x the midpoints.`, line: `$\\bar x \\approx \\dfrac{${Sfx}}{${n}} = ${fmt(r2(mean))}$`, gap: 'freq-w', state: 'md' },
+    { part: 'b', q: 'Estimated $\\sigma$:', num: { v: sd, miss: [[Sfxx / n - mean * mean, 'sd-root', 'That is the variance. Take the square root.'], [Math.sqrt(Sfxx / n), 'var-mean', 'Subtract $\\bar x^2$ first.']] }, w: `$\\sqrt{\\tfrac{${Sfxx}}{${n}} - ${fmt(r2(mean))}^2}$.`, line: `$\\sigma \\approx \\sqrt{\\dfrac{${Sfxx}}{${n}} - ${fmt(r2(mean))}^2} = ${fmt(r2(sd))}$`, gap: 'var-mean', state: 'md' },
+    { part: 'c', q: 'Why are these only estimates?', o: ['each value is replaced by its class midpoint', 'the sample is too small', 'the classes have different frequencies'], g: { 1: 'mid', 2: 'mid' }, w: 'We do not know the actual values inside each class, only how many there are.', line: 'Every value is replaced by its <b>class midpoint</b>.', gap: 'mid', state: 'md' },
+  ];
+  return { marks: 10, steps, states: {}, fig: (st) => (st === 'md' ? bars8(labs, fs, { hist: true, cap: 'frequency', on: [medi] }).s : B.s), text: `Noise levels (dB) at ${n} places: ${labs.map((l, i) => `${l} (${fs[i]})`).join(', ')}, as class (frequency).`,
+    parts: [['a', 3, 'Modal class and median class.'], ['b', 5, 'Estimate the mean and standard deviation.'], ['c', 2, 'Why only estimates?']], trap: 'The median class comes from counting through the frequencies, not from the middle column.' };
+}
+
+/* ---------- S4 combining means (HW 4, 5, 6) ---------- */
+function ms4(fresh) {
+  let [n1, m1, n2, m2] = [24, 1.62, 32, 1.74], [k, mk, a, b, c, M] = [12, 68, -10, -4, 8, 66], [p, mp, mq, mt] = [18, 70, 74, 71];
+  if (fresh) {
+    [n1, m1, n2, m2] = [R(10, 30), r2(1.5 + R(0, 15) / 100), R(10, 30), r2(1.65 + R(0, 15) / 100)];
+    [k, mk, a, b, c, M] = retry(() => { const q = [R(8, 20), R(55, 80), -R(5, 12), -R(1, 4), R(3, 10), 0]; const tot = (q[0] + 3) * (q[1] - R(1, 4)); const x = (tot - q[0] * q[1] - (q[2] + q[3] + q[4])) / 3; q[5] = tot / (q[0] + 3); return Number.isInteger(x) && x > 40 && x < 95 ? q : null; });
+    [p, mp, mq, mt] = retry(() => { const q = [R(10, 24), R(60, 75), 0, 0]; q[2] = q[1] + R(3, 8); q[3] = q[1] + R(1, q[2] - q[1] - 1); const nn = (q[0] * (q[3] - q[1])) / (q[2] - q[3]); return Number.isInteger(nn) && nn > 1 ? q : null; });
+  }
+  const mAll = (n1 * m1 + n2 * m2) / (n1 + n2), T = (k + 3) * M, x = (T - k * mk - (a + b + c)) / 3, nn = (p * (mt - mp)) / (mq - mt);
+  const sg = (v) => (v < 0 ? `- ${-v}` : `+ ${v}`);
+  const steps = [
+    { part: 'a', q: 'Mean of the whole class:', num: { v: mAll, miss: [[(m1 + m2) / 2, 'comb-w', `The groups have different sizes: weight each mean by its n. $\\tfrac{${n1}(${m1}) + ${n2}(${m2})}{${n1 + n2}}$.`]] }, w: `$\\dfrac{n_1\\bar x_1 + n_2\\bar x_2}{n_1 + n_2}$.`, line: `$\\bar x = \\dfrac{${n1}(${m1}) + ${n2}(${m2})}{${n1 + n2}} = ${fmt(r2(mAll))}$`, gap: 'comb-w', state: 'a' },
+    { part: 'b', q: `Total of all ${k + 3} scores:`, num: { v: T, miss: [[k * M, 'comb-w', `There are ${k + 3} students now.`], [k * mk, 'comb-w', `That is the first ${k} only. Use the new mean ${M} for all ${k + 3}.`]] }, w: `$${k + 3} \\times ${M}$.`, line: `Total $= ${k + 3} \\times ${M} = ${T}$`, gap: 'comb-w', state: 'b' },
+    { part: 'b', q: 'x =', num: { v: x, miss: [[(T - k * mk) / 3, null, `The three scores add up to $3x ${sg(a + b + c)}$: account for the ${a + b + c}.`]] }, w: `$${k}(${mk}) + 3x ${sg(a + b + c)} = ${T}$.`, line: `$${k * mk} + 3x ${sg(a + b + c)} = ${T} \\Rightarrow x = ${x}$`, state: 'b' },
+    { part: 'c', q: 'How many students took it on the later day? n =', num: { v: nn, miss: [[nn + p, 'total', 'That is everyone. n is the later group.']] }, w: `$${p}(${mp}) + ${mq}n = ${mt}(${p} + n)$.`, line: `$${p}(${mp}) + ${mq}n = ${mt}(${p} + n) \\Rightarrow ${mq - mt}n = ${p * (mt - mp)} \\Rightarrow n = ${nn}$`, gap: 'total', state: 'c' },
+    { part: 'c', q: 'Total number of students:', num: { v: nn + p, miss: [[nn, 'total', `Add the first ${p}.`]] }, w: `$${p} + ${nn}$.`, line: `Total: <b>${p + nn}</b> students`, gap: 'total', state: 'c' },
+  ];
+  return { marks: 9, steps, states: {}, fig: () => `<div class="fx">$$\\bar x = \\dfrac{n_1\\bar x_1 + n_2\\bar x_2}{n_1 + n_2}$$</div>`,
+    text: `(a) ${n1} students have mean height ${m1} m, ${n2} others ${m2} m. (b) ${k} students averaged ${mk}; three more scored x ${sg(a)}, x ${sg(b)}, x ${sg(c)}, and the mean of all ${k + 3} is ${M}. (c) ${p} students averaged ${mp}; n more averaged ${mq}; the mean of all is ${mt}.`,
+    parts: [['a', 3, 'Mean height of all the students.'], ['b', 3, 'Find x.'], ['c', 3, 'Total number of students.']], trap: 'Means of groups of different sizes never average straight: go through the totals, n times the mean.' };
+}
+
+/* ---------- S5 summary data (HW 8) ---------- */
+function ms5(fresh) {
+  let n = 25, Sx = 136, Sxx = 878, add = [2, 6, 7];
+  if (fresh) { const d = Array.from({ length: R(15, 30) }, () => R(1, 12)); n = d.length; Sx = sum(d); Sxx = sum(d.map((v) => v * v)); add = [R(0, 4), R(4, 9), R(8, 15)]; }
+  const m = Sx / n, vr = Sxx / n - m * m, sd = Math.sqrt(vr), Sx2 = Sx + sum(add), Sxx2 = Sxx + sum(add.map((v) => v * v)), n2 = n + 3, m2 = Sx2 / n2, sd2 = Math.sqrt(Sxx2 / n2 - m2 * m2);
+  const more = sd2 > sd;
+  const steps = [
+    { part: 'a', q: 'Mean:', num: { v: m, miss: [[Sxx / n, null, 'Mean uses $\\sum x$, not $\\sum x^2$.']] }, w: `$\\tfrac{${Sx}}{${n}}$.`, line: `$\\bar x = \\tfrac{${Sx}}{${n}} = ${fmt(r2(m))}$`, state: 's' },
+    { part: 'a', q: '$\\sigma$:', num: { v: sd, miss: [[vr, 'sd-root', 'That is the variance.'], [Math.sqrt(Sxx / n), 'var-mean', 'Subtract $\\bar x^2$.'], [Math.sqrt((Sxx - n * m * m) / (n - 1)), 'sd-n', 'Divide by n.']] }, w: `$\\sqrt{\\tfrac{${Sxx}}{${n}} - ${fmt(r2(m))}^2}$.`, line: `$\\sigma = \\sqrt{\\tfrac{${Sxx}}{${n}} - ${fmt(r2(m))}^2} = ${fmt(r2(sd))}$`, gap: 'var-mean', state: 's' },
+    { part: 'b', q: `Add ${add.join(', ')}. New $\\sum x$:`, num: { v: Sx2, miss: [] }, w: `$${Sx} + ${add.join(' + ')}$.`, line: `New $\\sum x = ${Sx2}$, $n = ${n2}$`, state: 's' },
+    { part: 'b', q: 'New $\\sum x^2$:', num: { v: Sxx2, miss: [[Sxx + sum(add), 'sumsq', `Add the squares: $${add.map((v) => v + '^2').join(' + ')}$.`], [Sxx + sum(add) ** 2, 'sumsq', 'Square each new value separately, then add.']] }, w: `$${Sxx} + ${add.map((v) => v + '^2').join(' + ')}$.`, line: `New $\\sum x^2 = ${Sxx2}$`, gap: 'sumsq', state: 's' },
+    { part: 'b', q: 'New mean:', num: { v: m2, miss: [[Sx2 / n, 'total', `There are ${n2} values now.`]] }, w: `$\\tfrac{${Sx2}}{${n2}}$.`, line: `New $\\bar x = ${fmt(r2(m2))}$`, gap: 'total', state: 's' },
+    { part: 'b', q: 'New $\\sigma$:', num: { v: sd2, miss: [[Sxx2 / n2 - m2 * m2, 'sd-root', 'Square root.'], [Math.sqrt(Sxx2 / n2), 'var-mean', 'Subtract the new mean squared.']] }, w: `$\\sqrt{\\tfrac{${Sxx2}}{${n2}} - ${fmt(r2(m2))}^2}$.`, line: `New $\\sigma = ${fmt(r2(sd2))}$`, gap: 'var-mean', state: 's' },
+    { part: 'c', q: 'The data became…', o: more ? [`more spread out: σ grew from ${fmt(r2(sd))} to ${fmt(r2(sd2))}`, 'less spread out: the mean went down', 'the same: only three values were added'] : [`less spread out: σ fell from ${fmt(r2(sd))} to ${fmt(r2(sd2))}`, 'more spread out: there are more values', 'the same: only three values were added'], g: { 1: 'spread', 2: 'spread' }, w: 'Compare the two standard deviations.', line: `σ ${more ? 'grew' : 'fell'}: <b>${more ? 'more' : 'less'} spread out</b>`, gap: 'spread', state: 's' },
+  ];
+  return { marks: 10, steps, states: {}, fig: () => `<div class="fx">$$\\sum x = ${Sx}, \\quad \\sum x^2 = ${Sxx}, \\quad n = ${n}$$</div>`, text: `Summary data: $\\sum x = ${Sx}$, $\\sum x^2 = ${Sxx}$, $n = ${n}$. Then ${add.join(', ')} are added.`,
+    parts: [['a', 3, 'Mean and standard deviation.'], ['b', 5, 'The new mean and standard deviation.'], ['c', 2, 'More or less spread out?']], trap: 'New values add to Σx as themselves and to Σx² as their squares. Spread is read from σ, not from the mean.' };
+}
+
+const LAB = { key: 'm101s', title: 'Statistics', plates: [] };
+LAB.sheet = [
+  ['sort', 'Median: sort first; even n, average the middle two'],
+  ['mean', '$\\bar x = \\dfrac{\\sum x}{n}$, or $\\dfrac{\\sum fx}{\\sum f}$ from a table'],
+  ['var', '$\\sigma^2 = \\dfrac{\\sum x^2}{n} - \\bar x^2$ (divide by n)'],
+  ['mid', 'Grouped data: use class midpoints'],
+  ['mode', 'Mode: the most frequent value or class'],
+  ['comb', 'Combine through totals: $n\\bar x$'],
+  ['which', 'Mode for the most common item; median when there are extremes'],
+];
+const USE8 = { s1: 'mode', s2: { a: 'mode', b: 'which', c: 'var' }, s3: { a: 'mode', b: 'mid', c: 'mid' }, s4: 'comb', s5: { a: 'mean', b: 'var', c: 'var' } };
+const tag8 = (id, make) => (fresh) => { const X = make(fresh), u = USE8[id], seen = new Set(); X.steps.forEach((s) => { if (seen.has(s.part)) return; seen.add(s.part); s.use = typeof u === 'string' ? u : u[s.part]; }); return X; };
+LAB.exams = [
+  { id: 's1', src: 'HW 1', title: 'A list of numbers', make: ms1 },
+  { id: 's2', src: 'HW 2', title: 'A frequency table', make: ms2 },
+  { id: 's3', src: 'HW 3', title: 'Grouped classes', make: ms3 },
+  { id: 's4', src: 'HW 4–6', title: 'Combining means', make: ms4 },
+  { id: 's5', src: 'HW 8', title: 'Summary data', make: ms5 },
+];
+LAB.exams.forEach((e) => (e.make = tag8(e.id, e.make)));
+
+const listQ = () => { const xs = Array.from({ length: R(5, 8) }, () => R(1, 20)); return { xs, n: xs.length, s: xs.slice().sort((a, b) => a - b) }; };
+LAB.gaps = {
+  sort: { name: 'Sort before the median', why: 'The median is the middle value of the data in order. The middle of the list as written means nothing.', alt: 'Cross off the smallest and the largest, pair by pair, until one (or two) are left.',
+    drill: () => { const { xs, s } = listQ(); return { q: `Median of ${xs.join(', ')}:`, num: { v: medOf(s), miss: [] }, w: `In order: ${s.join(', ')}.` }; } },
+  'med-even': { name: 'Even n: average the middle two', why: 'With an even number of values there is no single middle: the median is the average of the two middle values.', alt: '6 values: the 3rd and 4th.',
+    drill: () => { const xs = Array.from({ length: 2 * R(2, 4) }, () => R(1, 30)), s = xs.slice().sort((a, b) => a - b), n = s.length; return { q: `Median of ${xs.join(', ')}:`, num: { v: medOf(s), miss: [[s[n / 2 - 1], 'med-even', 'Average the two middle values.'], [s[n / 2], 'med-even', 'Average the two middle values.']].filter(([v]) => v !== medOf(s)) }, w: `${s.join(', ')}: average of ${s[n / 2 - 1]} and ${s[n / 2]}.` }; } },
+  'mode-bi': { name: 'There can be two modes', why: 'The mode is the most frequent value. If two values tie for most frequent, both are modes (bimodal).', alt: 'Count how often each value appears; every value with the top count is a mode.',
+    drill: () => { const a = R(2, 9), b = a + R(2, 6), xs = shuffle([a, a, b, b, R(10, 14), R(15, 19), R(20, 25)]), D = dotplot(xs); return { q: 'Tap every mode.', multi: { zones: D.zones, right: [String(a), String(b)] }, fig: D.s, w: `${a} and ${b} both appear twice.` }; } },
+  'sd-n': { name: 'Divide by n (his σ)', why: 'His notes use the population form: $\\sigma^2 = \\frac{\\sum (x - \\bar x)^2}{n} = \\frac{\\sum x^2}{n} - \\bar x^2$. The n − 1 version (sample variance, often s) is not the one he uses.', alt: 'Calculators show both: σx divides by n, sx by n − 1. Use σx.',
+    drill: () => { const { xs, n } = listQ(), m = sum(xs) / n, vr = sum(xs.map((x) => x * x)) / n - m * m; return { q: `$\\sigma^2$ of ${xs.join(', ')}:`, num: { v: vr, miss: [[(vr * n) / (n - 1), 'sd-n', 'Divide by n.']] }, w: `$\\tfrac{\\sum x^2}{${n}} - \\bar x^2$.` }; } },
+  'var-mean': { name: 'Variance: subtract the mean squared', why: '$\\sigma^2 = \\frac{\\sum x^2}{n} - \\bar x^2$. Forgetting $- \\bar x^2$ gives the mean of the squares, which is not a spread at all.', alt: 'Data 5, 5, 5 has no spread: $\\frac{75}{3} - 5^2 = 0$. Without subtracting you would get 25.',
+    drill: () => { const xs = Array.from({ length: R(4, 6) }, () => R(1, 9)), n = xs.length, Sxx = sum(xs.map((x) => x * x)), m = sum(xs) / n; return { q: `${xs.join(', ')}: $\\sum x^2 = ${Sxx}$, $\\bar x = ${fmt(m)}$. $\\sigma^2$ =`, num: { v: Sxx / n - m * m, miss: [[Sxx / n, 'var-mean', 'Subtract $\\bar x^2$.']] }, w: `$\\tfrac{${Sxx}}{${n}} - ${fmt(m)}^2$.` }; } },
+  'sd-root': { name: 'σ is the square root of the variance', why: 'The standard deviation is $\\sigma = \\sqrt{\\sigma^2}$: back in the same units as the data.', alt: 'Heights in metres give a variance in m²; the root brings it back to metres.',
+    drill: () => { const v = R(2, 60); return { q: `$\\sigma^2 = ${v}$. $\\sigma$ =`, num: { v: Math.sqrt(v), miss: [[v, 'sd-root', 'Take the root.'], [v / 2, 'sd-root', 'Square root, not half.']] }, w: `$\\sqrt{${v}}$.` }; } },
+  'round-early': { name: 'Keep the mean unrounded', why: 'Squaring a rounded mean magnifies the rounding. Keep every digit (calculator memory) until the final answer, then round to 1 decimal place.', alt: '$12.78^2 = 163.3$ but $12.8^2 = 163.8$: half a unit off before you even subtract.',
+    drill: () => { const xs = Array.from({ length: 3 }, () => R(1, 20)), m = sum(xs) / 3; return { q: `Mean of ${xs.join(', ')}, squared, to 2 decimal places:`, num: { v: m * m, miss: [[r1(m) ** 2, 'round-early', 'You rounded the mean first.']].filter(([v]) => Math.abs(v - m * m) > 0.03 * m * m) }, w: `$(${fmt(m)}…)^2$.` }; } },
+  sumsq: { name: 'Σx² squares first', why: '$\\sum x^2$ means square each value, then add. $(\\sum x)^2$ adds first, then squares: a much bigger number.', alt: 'For 1, 2, 3: $\\sum x^2 = 1 + 4 + 9 = 14$, but $(\\sum x)^2 = 36$.',
+    drill: () => { const xs = Array.from({ length: 3 }, () => R(1, 9)); return { q: `$\\sum x^2$ for ${xs.join(', ')}:`, num: { v: sum(xs.map((x) => x * x)), miss: [[sum(xs) ** 2, 'sumsq', 'Square each first.']] }, w: xs.map((x) => `${x}²`).join(' + ') + '.' }; } },
+  'med-pos': { name: 'Find the median by running totals', why: 'With a frequency table, add the frequencies as you go (running totals) until you pass the middle position: that value or class holds the median.', alt: 'Positions count items, not columns: 82 items means positions 41 and 42.',
+    drill: () => { const fs = range(1, 5).map(() => R(2, 12)), n = sum(fs), cum = fs.map((_, i) => sum(fs.slice(0, i + 1))), p = n % 2 ? (n + 1) / 2 : n / 2, k = cum.findIndex((c) => c >= p), B = bars8(['A', 'B', 'C', 'D', 'E'], fs); return { q: `Tap the bar that holds the ${p}th item.`, tap: { zones: B.zones, right: String(k), miss: {} }, fig: B.s, w: `Running totals ${cum.join(', ')}.` }; } },
+  'freq-n': { name: 'Divide by Σf', why: 'From a table, $\\bar x = \\frac{\\sum fx}{\\sum f}$. Σf is how many items there are; the number of columns is irrelevant.', alt: 'Write the table out as a list: you would divide by its length, Σf.',
+    drill: () => { const xs = [1, 2, 3], fs = xs.map(() => R(2, 9)), n = sum(fs), S = sum(xs.map((x, i) => x * fs[i])); return { q: `Values 1, 2, 3 with frequencies ${fs.join(', ')}. Mean:`, num: { v: S / n, miss: [[S / 3, 'freq-n', 'Divide by Σf.']] }, w: `$\\tfrac{${S}}{${n}}$.` }; } },
+  'freq-w': { name: 'Weight by frequency', why: 'Each value counts as many times as its frequency: multiply, add, divide by Σf. The mode is the value with the biggest frequency.', alt: 'Averaging the column headings treats a size sold once like a size sold thirty times.',
+    drill: () => { const fs = [R(1, 4), R(10, 20), R(1, 4)]; return { q: `Sizes 40, 41, 42 sold ${fs.join(', ')} times. Mean size:`, num: { v: (40 * fs[0] + 41 * fs[1] + 42 * fs[2]) / sum(fs), miss: [[41, 'freq-w', 'Weight each size by its frequency.']].filter(([v]) => Math.abs(v - (40 * fs[0] + 41 * fs[1] + 42 * fs[2]) / sum(fs)) > 0.9) }, w: 'Σfx / Σf.' }; } },
+  'range-x': { name: 'Range: largest − smallest value', why: 'Range = $x_{\\max} - x_{\\min}$ of the data values, never of the frequencies.', alt: 'In a table the values are the headings; the frequencies only say how many.',
+    drill: () => { const { xs, s } = listQ(); return { q: `Range of ${xs.join(', ')}:`, num: { v: s[s.length - 1] - s[0], miss: [] }, w: `${s[s.length - 1]} − ${s[0]}.` }; } },
+  mid: { name: 'Class midpoints', why: 'Grouped data loses the actual values; each class is represented by its midpoint (lower + upper)/2, which is why results are estimates.', alt: '70–74 holds 70, 71, 72, 73, 74: the middle one is 72.',
+    drill: () => { const a = 5 * R(2, 18); return { q: `Midpoint of ${a}–${a + 4}:`, num: { v: a + 2, miss: [[a + 2.5, 'mid', `$(${a} + ${a + 4})/2$.`]] }, w: `$(${a} + ${a + 4})/2$.` }; } },
+  which: { name: 'Which average to use', why: 'Mode: the most common actual value (sizes to stock, qualitative data). Median: when extreme values would drag the mean. Mean: uses every value, but extremes move it.', alt: 'A shop stocks the size people buy most: the mode. House prices with a few mansions: the median.',
+    drill: () => pick([() => ({ q: 'Salaries in a firm with one very high earner: which average?', o: ['the median', 'the mean', 'the mode'], w: 'The extreme pulls the mean up; the median ignores it.' }), () => ({ q: 'A shop ordering shoe sizes: which average?', o: ['the mode', 'the mean', 'the median'], w: 'The size bought most often.' }), () => ({ q: 'Favourite colours of a class: which average?', o: ['the mode', 'the median', 'the mean'], w: 'Qualitative data: only the mode makes sense.' })])() },
+  'comb-w': { name: 'Combine means through totals', why: 'The combined mean is (total of everything)/(number of everything) = $\\frac{n_1\\bar x_1 + n_2\\bar x_2}{n_1 + n_2}$. Averaging the two means only works if the groups are the same size.', alt: '1 person scoring 100 and 99 people scoring 0: the mean is 1, not 50.',
+    drill: () => { const a = R(5, 30), b = R(5, 30), m1 = R(50, 80), m2 = R(50, 80); return { q: `${a} students averaged ${m1}, ${b} students averaged ${m2}. Mean of all:`, num: { v: (a * m1 + b * m2) / (a + b), miss: [[(m1 + m2) / 2, 'comb-w', 'Weight by group size.']].filter(([v]) => Math.abs(v - (a * m1 + b * m2) / (a + b)) > 0.5) }, w: `$\\tfrac{${a}(${m1}) + ${b}(${m2})}{${a + b}}$.` }; } },
+  total: { name: 'Count everyone at the end', why: 'After adding new values, n grows: divide by the new total, and when asked for the total number, add both groups.', alt: 'Write n₁, n₂ and n₁ + n₂ down before computing.',
+    drill: () => { const p = R(10, 25), q = R(2, 9); return { q: `${p} took the exam first and ${q} later. How many in total?`, num: { v: p + q, miss: [[q, 'total', 'Add both groups.']] }, w: `${p} + ${q}.` }; } },
+  spread: { name: 'Spread is read from σ', why: 'More or less spread out is a comparison of standard deviations (or variances). The mean says where the data sits, not how spread it is.', alt: 'Bigger σ: values further from the mean on average.',
+    drill: () => { const a = r2(R(10, 40) / 10), b = r2(R(10, 40) / 10); if (a === b) return { q: 'σ goes from 2 to 3. The data is…', o: ['more spread out', 'less spread out'], w: 'σ grew.' }; return { q: `σ goes from ${a} to ${b}. The data is…`, o: b > a ? ['more spread out', 'less spread out'] : ['less spread out', 'more spread out'], w: 'Compare σ.' }; } },
+};
+
+/* PHYS-150 lab engine: a lab is a list of plates, each with three tabs.
+   Watch: the scene plays (pause, replay, scrub), live numbers underneath.
+   Predict: the scene stops before the moment that matters; tap what happens, then it plays out.
+   Your turn: fresh numbers, one decision per screen, each right tap writes the next line of the exam answer.
+   LAB = {key, title, plates:[{id, title, watch:() => W, predict:() => P, turn:() => P}]}
+   W (a scene) = {dur, draw(t) => SVG, read?(t) => [[name, value]], cap?(t) => text, loop?}
+   P = {title, scene?: W, fig?: (k) => HTML, steps:[{q, o:[right, ...wrong], w, line?, at?, to?}], again?}
+   In Predict a step shows the scene at time `at` and, once answered, plays it on to `to`.
+   Exam problems (any course): LAB.exams = [{id, title, src, make: (fresh) => X}], listed under the plates.
+   X = {marks, text, parts:[[label, marks, question]], fig:(state) => SVG, states:{name: chip text}, trap,
+        steps:[{part, q, o:[right, ...wrong], w, line?, state?, after?}]}
+   The problem stays on screen, the figure redraws into each step's state (after: the state once answered),
+   right taps write the answer sheet part by part, and each miss costs a mark of that part. make(false) gives the
+   paper's own numbers, make(true) new ones.
+   Each exam also opens two other ways (13 Dec 2026, from the research on what works):
+   Spot the slip (s-<id>): the full worked answer with one line carrying a known slip; tap it, then type the right value.
+   First moves (m-<id>): only the problem; for each part tap the first move on the method sheet.
+   The method sheet is LAB.sheet = [[id, TeX]]; a step names its method in `use`, and a step with `why: true` asks,
+   once answered, which line of the sheet gives it (Say why). Finished work goes into the site's Due today queue. */
+{
+const app = document.getElementById('app');
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* KaTeX: render once per real change, never for the scene's own frames (they hold no maths) */
+const tex = () => { if (!window.renderMathInElement) return; mo.disconnect(); try { renderMathInElement(app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} mo.observe(app, { childList: true, subtree: true }); };
+const mo = new MutationObserver((rs) => { if (rs.some((r) => !(r.target.closest && r.target.closest('.live')))) tex(); });
+mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
+let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+LAB.exams = LAB.exams || [];
+LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
+  .concat(LAB.exams.flatMap((e) => [['x-' + e.id, e.title + ' · Exam', () => e.make(true)], ['s-' + e.id, e.title + ' · Spot the slip', () => e.make(true)], ['m-' + e.id, e.title + ' · First moves', () => e.make(true)]]));
+LAB.sheet = LAB.sheet || [];
+/* ---- gaps: every wrong answer names the misunderstanding it shows (step.gap, or step.g[index of the wrong option]).
+   LAB.gaps = {id: {name, see?: {plate, from, to}, why, alt, drill: () => {q, o, w, fig?}}}. A gap stays open until two
+   first-try right answers in a row in its fix loop; then it comes back about a day later for one check. ---- */
+LAB.gaps = LAB.gaps || {};
+const GK = LAB.key + ':gaps';
+let gaps = {}; try { gaps = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) {}
+const gsave = () => { try { localStorage.setItem(GK, JSON.stringify(gaps)); } catch (e) {} };
+const gapOf = (st, j) => { const g = (st.g && st.g[j]) || st.gap; return g && LAB.gaps[g] ? g : null; };
+function note(g) { if (!g || !LAB.gaps[g]) return null; const r = gaps[g] || { miss: 0 }; r.miss++; r.state = 'open'; r.last = Date.now(); delete r.due; gaps[g] = r; gsave(); DUE.gap('g-' + g, LAB.gaps[g].name, Date.now()); return g; }
+const broke = (hit) => (hit.size ? `<div class="broke"><h3>Where it broke</h3>${[...hit].map((g) => `<div class="brow"><span>${LAB.gaps[g].name}</span><button type="button" data-g="${g}">Fix it ›</button></div>`).join('')}</div>` : '');
+const wireBroke = () => app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start('g-' + b.dataset.g)));
+const due = (r) => r.state === 'closed' && r.due && Date.now() >= r.due;
+function gapMenu() {
+  const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || due(gaps[g])));
+  if (!rows.length) return '';
+  return `<div class="gaps"><h2 class="exh">Gaps to fill</h2>${rows.map((g) => `<div class="brow"><span>${LAB.gaps[g].name}<small>${gaps[g].state === 'open' ? 'missed ' + gaps[g].miss + '×' : 'check it stuck'}</small></span><button type="button" data-k="g-${g}">${gaps[g].state === 'open' ? 'Fix it' : 'Check'} ›</button></div>`).join('')}</div>`;
+}
+LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ steps: [0, 1, 2].map(() => LAB.gaps[g].drill()) })]));
+const TABS = [['', 'Watch'], ['-p', 'Predict'], ['-t', 'Your turn']];
+
+/* ---- the scene player ---- */
+let stopAll = () => {};
+function player(el, W, { controls = true, from = 0, to = W.dur, auto = true, onEnd = null } = {}) {
+  stopAll();
+  el.innerHTML = `<div class="scene live"></div><div class="rd live"></div>${controls ? `<div class="ctl"><button type="button" class="pp" aria-label="Pause">❚❚</button><button type="button" class="rw" aria-label="Replay">↺</button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div>` : ''}<p class="cap live"></p>`;
+  const sc = el.querySelector('.scene'), rd = el.querySelector('.rd'), cap = el.querySelector('.cap'), sl = el.querySelector('input'), pp = el.querySelector('.pp');
+  let t = from, playing = false, last = null, raf = 0, hold = 0, dead = false;
+  const paint = () => {
+    sc.innerHTML = W.draw(t);
+    rd.innerHTML = W.read ? W.read(t).map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('') : '';
+    const c = W.cap ? W.cap(t) : ''; if (cap.textContent !== c) cap.textContent = c;
+    if (sl) sl.value = Math.round((1000 * t) / W.dur);
+  };
+  const ui = () => { if (pp) { pp.textContent = playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); } };
+  const tick = (now) => {
+    if (!playing || dead) return;
+    if (last !== null) t = Math.min(to, t + Math.min(0.05, (now - last) / 1000) * (W.speed || 1));
+    last = now; paint();
+    if (t >= to) {
+      playing = false; ui();
+      if (controls && W.loop !== false) { hold = setTimeout(() => { t = 0; play(); }, 2200); }
+      if (onEnd) onEnd();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const play = () => { if (dead) return; if (t >= to) t = from; playing = true; last = null; ui(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const pause = () => { playing = false; clearTimeout(hold); cancelAnimationFrame(raf); ui(); };
+  const kill = () => { dead = true; pause(); };
+  stopAll = kill;
+  if (pp) pp.onclick = () => (playing ? pause() : play());
+  if (el.querySelector('.rw')) el.querySelector('.rw').onclick = () => { pause(); t = 0; paint(); play(); };
+  if (sl) sl.oninput = () => { pause(); t = (sl.value / 1000) * W.dur; paint(); };
+  paint();
+  if (window.LAB_FAST) { t = to; paint(); if (onEnd) onEnd(); }
+  else if (auto && motion) play();
+  else if (auto) { t = to; paint(); ui(); if (onEnd) onEnd(); }
+  else ui();
+  return { play, pause, kill, seek: (x) => { t = x; paint(); } };
+}
+
+/* ---- menu: one row per plate, three ways in ---- */
+function menu() {
+  stopAll();
+  app.innerHTML = `<h1>${LAB.title}</h1>${gapMenu()}<div class="pmenu">${LAB.plates.map((p, n) => `<div class="prow"><button type="button" class="pt" data-k="${p.id}"><span class="pn">${String(n + 1).padStart(2, '0')}</span><span>${p.title}</span></button><div class="pb">${TABS.map(([s, t]) => `<button type="button" data-k="${p.id + s}">${t}${s && done[p.id + s] ? `<b> ✓ ${done[p.id + s]}</b>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+  if (LAB.exams.length) app.innerHTML += `<h2 class="exh">Exam problems</h2><div class="pmenu">${LAB.exams.map((e) => { const X = e.make(false); return `<div class="prow"><button type="button" class="pt" data-k="x-${e.id}"><span class="pn ex">${e.src || ''}</span><span>${e.title}</span></button><div class="pb">${[['x', X.marks + ' marks'], ['s', 'Spot the slip'], ['m', 'First moves']].filter(([m]) => m === 'x' || (m === 's' ? slipOf(X) : LAB.sheet.length && X.steps.some((s) => s.use))).map(([m, t]) => `<button type="button" data-k="${m}-${e.id}">${t}${done[m + '-' + e.id] ? `<b> ✓ ${done[m + '-' + e.id]}</b>` : ''}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+  app.querySelectorAll('.pmenu button, .gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const head = (p, s, extra = '') => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra || `<span class="ptitle">${p.title}</span>`}</div><div class="tabs" role="tablist">${TABS.map(([x, t]) => `<button type="button" role="tab" data-k="${p.id + x}" aria-selected="${x === s}">${t}</button>`).join('')}</div>`;
+const wire = () => { document.getElementById('back').onclick = menu; app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => start(b.dataset.k))); };
+function start(k, fresh = false) {
+  if (k.startsWith('g-')) { const g = k.slice(2); if (!LAB.gaps[g]) return menu(); history.replaceState(null, '', '#' + k); return fix(g); }
+  const xm = k.match(/^([xsm])-(.+)$/);
+  if (xm) { const e = LAB.exams.find((x) => x.id === xm[2]); if (!e) return menu(); history.replaceState(null, '', '#' + k); const X = e.make(fresh || xm[1] !== 'x'); return xm[1] === 'x' ? exam(e, X) : xm[1] === 's' ? spot(e, X) : moves(e, X); }
+  const m = k.match(/^(.*?)(-p|-t)?$/); const p = LAB.plates.find((x) => x.id === m[1]);
+  if (!p) return menu();
+  const s = m[2] || '';
+  history.replaceState(null, '', '#' + k);
+  if (!s) return watch(p);
+  run(p, s, (s === '-p' ? p.predict : p.turn)());
+}
+function watch(p) {
+  const W = p.watch();
+  app.innerHTML = head(p, '') + `<div class="card"><div class="fig" id="fig"></div><button class="next" id="go" type="button">Predict ›</button></div>`;
+  wire(); player(document.getElementById('fig'), W);
+  document.getElementById('go').onclick = () => start(p.id + '-p');
+}
+function run(p, s, P) {
+  const id = p.id + s;
+  let i = 0, slips = 0, slipped = false; const lines = [], hit = new Set(); const N = P.steps.length;
+  const bar = () => `<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`;
+  const sheet = () => (lines.length ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
+  const figure = (k, step) => { // a scene shown still at the step's time, or a drawn figure
+    const f = document.getElementById('fig');
+    const sc = (step && step.scene) || P.scene;
+    if (step && step.nofig && k < N) { stopAll(); f.innerHTML = ''; return null; }
+    if (sc) return player(f, sc, { controls: false, from: step && step.at !== undefined ? step.at : 0, to: step && step.at !== undefined ? step.at : 0, auto: false });
+    stopAll(); f.innerHTML = typeof P.fig === 'function' ? P.fig(k) : P.fig || '';
+    return null;
+  };
+  const show = () => {
+    if (i === N) {
+      const sc = Math.max(0, N - slips);
+      done[id] = sc + '/' + N; save(); if (s === '-t') DUE.done(id, p.title + ' · Your turn', slips === 0);
+      app.innerHTML = head(p, s) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="score">${sc}/${N}</div><p>${slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.'}</p>${broke(hit)}${s === '-t' ? DUE.btn() : ''}<button class="next" id="nx" type="button">${s === '-p' ? 'Your turn ›' : P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      wire();
+      const last = P.steps[N - 1]; figure(N, last && last.to !== undefined ? { ...last, at: last.to } : last);
+      document.getElementById('nx').onclick = () => (s === '-p' ? start(p.id + '-t') : P.again ? start(id) : menu()); wireBroke();
+      document.getElementById('nx').focus();
+      return;
+    }
+    const st = P.steps[i]; slipped = false;
+    app.innerHTML = head(p, s, bar()) + `<div class="card"><div class="fig" id="fig"></div>${sheet()}<div class="q">${st.part ? `<span class="part">(${st.part})</span>` : ''}${st.q}</div>${ansHTML(st)}</div>`;
+    wire();
+    const pl = figure(i, st);
+    if (st.tap || st.multi || st.pol) { const f = document.getElementById('fig'); f.innerHTML = hot(f.innerHTML, st); }
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { slips++; slipped = true; } }, () => {
+      if (st.line) lines.push(st.line);
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      if (st.to !== undefined && (st.scene || P.scene)) { // play it out, then wait for a tap
+        const sc = st.scene || P.scene;
+        player(document.getElementById('fig'), sc, { controls: false, from: st.at || 0, to: st.to, auto: true, onEnd: () => {
+          if (document.getElementById('nq')) return;
+          const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+          btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+        } });
+        return;
+      }
+      if (typeof P.fig === 'function' && !P.scene) document.getElementById('fig').innerHTML = P.fig(i + 1);
+      if (!st.o) { const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›'; btn.onclick = nxt; document.querySelector('.card').appendChild(btn); return; }
+      setTimeout(nxt, 1250);
+    });
+    void pl;
+  };
+  show();
+}
+/* ---- answering by doing: a step is answered in one of four ways ----
+   o: [right, ...wrong]                      pick one (kept for quick concept checks)
+   num: {v, u, miss: [[value, gap, note]], chips?, keys?, show?}   type the number; a typed wrong value that matches a known slip
+      names it. Fractions, roots and π are read (−4/5, sqrt(5)); v may be Infinity, -Infinity or 'dne' (chips: ∞ −∞ DNE buttons)
+   expr: {f, vars?: ['x'], miss: [[text, gap, note]], tex?, lhs?, dom?}   type an expression; equal by value at random points
+   slope: {f, x0, xr, yr, m, gaps?: {sign, size}}   drag a line through (x0, f(x0)) until it is the tangent (slope m)
+   tap: {zones: [[id, x, y, w, h, r?]], right, miss: {id: [gap, note]}}   tap the part on the figure
+   curve: {T, lo, hi, x0, xf, tau, u, lab, gaps: {x0, xf, tau}}      drag the start, the end and the τ point
+   multi: {zones, right: [ids], miss: {id: [gap, note]}, lack?: [gap, note], test?(sel) => null | [gap, note, ids], hint?}   tap a set of parts, then check
+   grid: {head, rows, col, ans: [...], why?(badRows, vals) => [gap, note]}    fill one column of a table, cell by cell
+   order: {lines: [in order], extra?: [[line, gap, note]], why?(line, pos)}   proof blocks: tap the lines into order
+   A tap miss whose third entry is 'soft' (a tie) says why and costs nothing.
+   pol: {items: [{id, name, a: [x, y], b: [x, y], zone: [x, y, w, h], right: 'a'|'b', gap, note}]}
+        Mark the polarities: tap each part on the figure to put its + at end a or end b (which end is higher now)
+   swap: {panels: [[id, chip]], items: [[id, x, y, w, h]], opts: {id: [stand-in, ...]}, right: {panel: {id: stand-in}},
+          miss: {panel: {stand-in: [gap, note]}}, draw: (panel, {id: stand-in}) => SVG}
+        Swap the parts: for each instant, tap each L or C until it shows its stand-in (wire, open, source)
+   With LAB.prefix set, a typed number also needs its unit prefix (µ m · k), and right digits with the wrong prefix
+   are named as that slip (gap 'prefix').
+   ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
+   dragged answer show the worked answer and let you go on. */
+const close = (x, v) => Math.abs(x - v) <= Math.max(0.021 * Math.abs(v), 0.006);
+const polG = (it, set) => { const [pa, pb] = set === 'a' ? ['+', '−'] : set === 'b' ? ['−', '+'] : ['?', '?']; const c = set ? '#1F4FE0' : '#9A9A9A';
+  return `<text class="polg" data-pg="${it.id}a" x="${it.a[0]}" y="${it.a[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pa}</text><text class="polg" data-pg="${it.id}b" x="${it.b[0]}" y="${it.b[1] + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${pb}</text>`; };
+/* ---- typed maths (MATH-195, 13 Dec 2026): answers like -4/5, sqrt(5), 24x^7 + 2, (3 - 8x - 3x^2)/(x^2 + 1)^2.
+   MX.parse(text, vars) gives a tree, MX.tex(tree) its TeX (shown back as you type), MX.fn(text, vars) a function of
+   {x: …}, MX.same(f, g, vars, dom) compares two functions at random points. No eval. ---- */
+const MX = (() => {
+  const FN = { sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, abs: Math.abs, exp: Math.exp };
+  const TF = { sqrt: (a) => `\\sqrt{${a}}`, cbrt: (a) => `\\sqrt[3]{${a}}`, abs: (a) => `\\left|${a}\\right|`, exp: (a) => `e^{${a}}`, sin: (a) => `\\sin\\left(${a}\\right)`, cos: (a) => `\\cos\\left(${a}\\right)`, tan: (a) => `\\tan\\left(${a}\\right)`, ln: (a) => `\\ln\\left(${a}\\right)` };
+  const NAMES = Object.keys(FN).sort((a, b) => b.length - a.length);
+  function lex(s, vars) {
+    s = s.replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').toLowerCase();
+    const out = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const num = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+      if (num) { out.push({ k: 'n', v: parseFloat(num[1]), s: num[1] }); i += num[1].length; continue; }
+      if (/[a-z]/.test(c)) {
+        const rest = s.slice(i), fn = NAMES.find((n) => rest.startsWith(n));
+        if (fn) { out.push({ k: 'f', f: fn }); i += fn.length; continue; }
+        if (rest.startsWith('pi')) { out.push({ k: 'n', v: Math.PI, s: '\\pi' }); i += 2; continue; }
+        if (vars.includes(c)) { out.push({ k: 'v', n: c }); i++; continue; }
+        if (c === 'e') { out.push({ k: 'n', v: Math.E, s: 'e' }); i++; continue; }
+        throw new Error(`no letter ${c} here${vars.length ? ' (use ' + vars.join(', ') + ')' : ''}`);
+      }
+      if ('+-*/^()'.includes(c)) { out.push({ k: c }); i++; continue; }
+      throw new Error(`can't read “${c}”`);
+    }
+    return out;
+  }
+  function parse(text, vars = []) {
+    const T = lex(String(text), vars); let p = 0;
+    if (!T.length) throw new Error('type something');
+    const peek = () => T[p] || { k: 'end' }, eat = (k) => { if (peek().k !== k) throw new Error(k === ')' ? 'a bracket is not closed' : `expected ${k}`); return T[p++]; };
+    const starts = (t) => t.k === 'n' || t.k === 'v' || t.k === 'f' || t.k === '(';
+    function expr() { let a = term(); while (peek().k === '+' || peek().k === '-') { const o = T[p++].k; a = { t: o, a, b: term() }; } return a; }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const t = peek();
+        if (t.k === '*' || t.k === '/') { p++; a = { t: t.k, a, b: unary() }; }
+        else if (starts(t)) a = { t: '*', a, b: power(), imp: true };
+        else return a;
+      }
+    }
+    function unary() { if (peek().k === '-') { p++; return { t: 'neg', a: unary() }; } if (peek().k === '+') { p++; return unary(); } return power(); }
+    function power() { const b = primary(); if (peek().k === '^') { p++; return { t: '^', a: b, b: unary() }; } return b; }
+    function primary() {
+      const t = peek();
+      if (t.k === 'n') { p++; return { t: 'n', v: t.v, s: t.s }; }
+      if (t.k === 'v') { p++; return { t: 'v', n: t.n }; }
+      if (t.k === 'f') { p++; const a = peek().k === '(' ? primary() : power(); return { t: 'f', f: t.f, a }; }
+      if (t.k === '(') { p++; const a = expr(); eat(')'); return { t: 'p', a }; }
+      if (t.k === 'end') throw new Error('it stops too soon');
+      throw new Error(`“${t.k}” in the wrong place`);
+    }
+    const tree = expr();
+    if (p < T.length) throw new Error(peek().k === ')' ? 'one bracket too many' : 'something is left over');
+    return tree;
+  }
+  function ev(n, env) {
+    switch (n.t) {
+      case 'n': return n.v; case 'v': return env[n.n]; case 'p': return ev(n.a, env); case 'neg': return -ev(n.a, env);
+      case '+': return ev(n.a, env) + ev(n.b, env); case '-': return ev(n.a, env) - ev(n.b, env);
+      case '*': return ev(n.a, env) * ev(n.b, env); case '/': return ev(n.a, env) / ev(n.b, env);
+      case '^': { const b = ev(n.a, env), e = ev(n.b, env); if (b < 0 && !Number.isInteger(e)) { const q = Math.round(1 / e); if (Math.abs(1 / e - q) < 1e-9 && q % 2) return -Math.pow(-b, e); } return Math.pow(b, e); }
+      case 'f': return FN[n.f](ev(n.a, env));
+    }
+    return NaN;
+  }
+  const bare = (n) => (n.t === 'p' ? n.a : n);
+  const atom = (n) => n.t === 'n' || n.t === 'v' || n.t === 'p' || n.t === 'f';
+  function tex(n) {
+    switch (n.t) {
+      case 'n': return n.s; case 'v': return n.n; case 'p': return `\\left(${tex(n.a)}\\right)`;
+      case 'neg': return '-' + (n.a.t === '+' || n.a.t === '-' ? `\\left(${tex(n.a)}\\right)` : tex(n.a));
+      case '+': return tex(n.a) + ' + ' + tex(n.b);
+      case '-': return tex(n.a) + ' - ' + (n.b.t === '+' || n.b.t === '-' ? `\\left(${tex(n.b)}\\right)` : tex(n.b));
+      case '*': { const w = (x) => (x.t === '+' || x.t === '-' ? `\\left(${tex(x)}\\right)` : tex(x)); const L = w(n.a), R = w(n.b); const dot = !n.imp || /^[\d.-]/.test(R) || n.b.t === 'neg'; return L + (dot ? ' \\cdot ' : ' ') + R; }
+      case '/': return `\\dfrac{${tex(bare(n.a))}}{${tex(bare(n.b))}}`;
+      case '^': return (atom(n.a) && !(n.a.t === 'n' && n.a.v < 0) ? tex(n.a) : `\\left(${tex(n.a)}\\right)`) + `^{${tex(bare(n.b)).replace(/\\dfrac/g, '\\tfrac')}}`;
+      case 'f': return TF[n.f](tex(bare(n.a)));
+    }
+    return '';
+  }
+  const fn = (text, vars = ['x']) => { const t = parse(text, vars); return (env) => ev(t, env); };
+  const val = (text) => ev(parse(text, []), {});
+  /* equal as functions: compared at up to 14 random points where both are finite (dom = {var: [lo, hi]}) */
+  function same(f, g, vars = ['x'], dom = {}) {
+    let n = 0;
+    for (let k = 0; k < 40 && n < 8; k++) {
+      const env = {}; vars.forEach((v) => { const [a, b] = dom[v] || (v === 'h' ? [0.15, 1.4] : [0.35, 2.7]); env[v] = a + (b - a) * ((k * 0.6180339887 + vars.indexOf(v) * 0.37) % 1); });
+      const x = f(env), y = g(env);
+      if (!isFinite(y) || Math.abs(y) > 1e7) continue;
+      if (!isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
+      n++;
+    }
+    return n >= 3;
+  }
+  return { parse, tex, fn, val, same };
+})();
+window.MX = MX;
+/* a typed number: a decimal, a fraction (-4/5), a root (sqrt(5), √(2/5)), π; or ∞, −∞, DNE (does not exist) */
+const readNum = (raw) => {
+  const t = String(raw).trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (/^(dne|doesnotexist|none|undefined|nolimit)$/.test(t)) return 'dne';
+  if (/^\+?(∞|inf|infinity|oo)$/.test(t)) return Infinity;
+  if (/^-(∞|inf|infinity|oo)$/.test(t)) return -Infinity;
+  try { return MX.val(t.replace(/(\d),(\d)/g, '$1.$2')); } catch (e) { return NaN; }
+};
+const same = (x, v) => (typeof x === 'number' && typeof v === 'number' && isFinite(x) && isFinite(v) ? close(x, v) : x === v);
+const fin = (v) => typeof v === 'number' && isFinite(v);
+const showV = (N) => (N.show ? `$${N.show}$` : N.v === 'dne' ? 'does not exist' : N.v === Infinity ? '∞' : N.v === -Infinity ? '−∞' : f3(N.v));
+const kx = (tx) => { try { return window.katex ? katex.renderToString(tx, { throwOnError: false }) : ''; } catch (e) { return ''; } };
+/* a key row for phones: the characters a maths answer needs that a phone keyboard hides */
+const keyRow = (keys) => `<div class="mkeys" aria-label="Maths keys">${keys.map((k) => `<button type="button" data-k="${k}">${k === 'sqrt(' ? '√' : k}</button>`).join('')}</div>`;
+const wireKeys = (inp) => app.querySelectorAll('.mkeys button').forEach((b) => (b.onclick = () => { if (inp.disabled) return; const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.dataset.k + inp.value.slice(z); const c = a + b.dataset.k.length; inp.focus({ preventScroll: true }); inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input')); }));
+const hot = (svgStr, st) => { if (st && st.pol) return svgStr.replace(/<\/svg>\s*$/, st.pol.items.map((it) => `<g data-pol="${it.id}">${polG(it, null)}<rect class="hotz" x="${it.zone[0]}" y="${it.zone[1]}" width="${it.zone[2]}" height="${it.zone[3]}" rx="4"/></g>`).join('') + '</svg>'); const T = st && (st.tap || st.multi); return T ? svgStr.replace(/<\/svg>\s*$/, T.zones.map(([id, x, y, w, h, r]) => (r ? `<circle class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" cx="${x}" cy="${y}" r="${r}"/>` : `<rect class="hotz" data-hot="${id}" data-c="${id === T.right ? 1 : 0}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)).join('') + '</svg>') : svgStr; };
+/* unit prefixes: 'ms' -> ['m', 's']; units with no plain prefix form (%, s⁻¹) -> null */
+const PF = { 'µ': 1e-6, m: 1e-3, '': 1, k: 1e3 }, BASE = ['V', 'A', 'Ω', 'J', 's', 'H', 'W', 'F'];
+const splitU = (u) => (!u ? null : BASE.includes(u) ? ['', u] : u.length === 2 && u[0] in PF && BASE.includes(u[1]) ? [u[0], u[1]] : null);
+const pfxOn = (st) => LAB.prefix && st.num && splitU(st.num.u);
+function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts are not drawn yet
+  const W = 360, H = 210, x = 40, y = 16, w = 300, h = 160, X = (t) => x + (t / C.T) * w, Y = (v) => y + h - ((v - C.lo) / (C.hi - C.lo)) * h;
+  let s = line(x, y, x, y + h, { w: 1 }) + line(x, Y(Math.max(C.lo, Math.min(C.hi, 0))), x + w, Y(Math.max(C.lo, Math.min(C.hi, 0))), { w: 1 });
+  s += txt(x + 4, y + 2, C.lab, { a: 'start', size: 12, it: true }) + txt(x + w, y + h - 6, 't (ms)', { a: 'end', size: 11, c: '#777', it: true });
+  for (let k = 1; k <= 4; k++) { const t = (C.T * k) / 4; s += line(X(t), y + h, X(t), y + h + 4, { w: 1 }) + txt(X(t), y + h + 16, f3(t), { size: 10, c: '#777' }); }
+  const path = (a, b, tau, c, dash) => { let d = ''; for (let k = 0; k <= 90; k++) { const t = (C.T * k) / 90; d += (k ? 'L' : 'M') + N1(X(t)) + ' ' + N1(Y(b + (a - b) * Math.exp(-t / tau))); } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${dash ? 2.4 : 2.6}"${dash ? ' stroke-dasharray="6 4"' : ''}/>`; };
+  s += path(u.x0, u.xf, u.tau, '#111', false);
+  if (u.show) s += path(C.x0, C.xf, C.tau, '#1F4FE0', true);
+  const yt = Y(u.xf + (u.x0 - u.xf) * Math.exp(-1));
+  s += line(x, Y(u.xf), x + w, Y(u.xf), { c: '#9A9A9A', dash: '3 3' }) + line(X(u.tau), y, X(u.tau), y + h, { c: '#9A9A9A', dash: '3 3' });
+  s += `<circle class="hdl" data-h="x0" cx="${N1(x)}" cy="${N1(Y(u.x0))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + 16, Y(u.x0) - 8, 'start ' + f3(u.x0), { a: 'start', size: 11, c: '#1F4FE0' });
+  s += `<rect class="hdl" data-h="xf" x="${N1(x + w - 26)}" y="${N1(Y(u.xf) - 12)}" width="26" height="24" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(x + w - 26, Y(u.xf) + (u.xf > u.x0 ? -12 : 20), 'end ' + f3(u.xf), { a: 'end', size: 11, c: '#1F4FE0' });
+  s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
+  return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
+}
+/* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
+const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
+const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
+const kindOf = (st) => window.KINDS && Object.keys(window.KINDS).find((k) => st[k]);
+function ansHTML(st) {
+  const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
+  if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.expr) return `<form class="num expr" autocomplete="off">${st.expr.lhs ? `<span class="lhs">${st.expr.lhs}</span>` : ''}<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${st.expr.ph || 'type it, e.g. 3x^2 - 1/x'}"><button type="submit">Check</button></form>${keyRow((st.expr.vars || ['x']).concat(['^', '/', 'sqrt(', '(', ')']))}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.slope) return `<div class="cwrap"></div><p class="hint">Drag the cobalt handle: turn the line until it just touches the curve at the dot.</p><button type="button" class="chkc">Check my tangent</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.pol) return `<p class="hint">Tap each part to put its + on the higher end. Tap again to flip.</p><button type="button" class="chkc">Check my signs</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.swap) return `<p class="hint">Tap each part until it shows what it acts as at that instant.</p><div class="swp">${st.swap.panels.map(([id, chip]) => `<div class="swpp" data-sp="${id}"><span class="chip">${chip}</span><div class="swpf"></div><p class="swpl"></p></div>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.tap) return `<p class="hint">Tap it on the figure.</p><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.multi) return `<p class="hint">${st.multi.hint || 'Tap each one on the figure, then check.'}</p><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.grid) return gridHTML(st.grid) + `<button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  if (st.order) { const pool = shuf(st.order.lines.map((l, j) => [l, j]).concat((st.order.extra || []).map(([l], j) => [l, 'x' + j]))); return `<p class="hint">Tap the lines in order. Tap a placed line to take it back.</p><ol class="ordp" aria-label="Your proof"></ol><div class="ordpool">${pool.map(([l, j]) => `<button type="button" data-j="${j}">${l}</button>`).join('')}</div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.curve) return `<div class="cwrap"></div><p class="hint">Drag the start, the end, and τ (the point 63% of the way).</p><button type="button" class="chkc">Check my curve</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  const opts = shuf(st.o.map((o, j) => [o, j === 0, j]));
+  const long = opts.some(([o]) => o.replace(/<[^>]+>/g, '').replace(/\\[a-z]+/g, 'x').replace(/[${}]/g, '').length > 18);
+  return `<div class="opts ${opts.length === 2 && !long ? 'two' : long ? 'long' : ''}">${opts.map(([o, c, j]) => `<button type="button" data-c="${c ? 1 : 0}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+}
+function ansBind(st, onMiss, onRight) {
+  const fb = () => document.getElementById('fb');
+  let tries = 0, over = false;
+  if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
+  const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
+  const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
+  const KD = kindOf(st); // a kind from phys-do.js: it draws, checks and reports through these helpers
+  if (KD) return KINDS[KD].bind(st, { ok, no, miss: (g) => onMiss(g, true), tries: () => tries, give: (extra) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' ' + (extra || '') + ' ' + st.w; onRight(false); } });
+  if (st.slip) {
+    const bs = app.querySelectorAll('.slipl button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (+b.dataset.j === st.slip.bad) {
+        over = true; b.classList.add('found'); bs.forEach((q) => (q.onclick = null));
+        if (!st.slip.fix) { fb().className = 'fb ok'; fb().innerHTML = '✓ Found it. ' + (st.slip.note || ''); window.LAB_SOLVE = null; return onRight(tries === 0); }
+        const F = { num: st.slip.fix, w: st.w, gap: st.gap };
+        fb().outerHTML = `<p class="fb ok found">✓ Found it. ${st.slip.note || ''}</p><div class="q">Now type the right value.</div>` + ansHTML(F);
+        return ansBind(F, onMiss, (clean) => onRight(clean && tries === 0));
+      }
+      b.classList.add('wrong'); b.disabled = true; no(st.gap, 'That line holds. Check each number follows from the lines it uses.');
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.slipl button[data-j="${st.slip.bad}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.slipl button:not([data-j="${st.slip.bad}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.pick) {
+    const bs = app.querySelectorAll('.fsheet:not(.w) button');
+    bs.forEach((b) => (b.onclick = () => {
+      if (over) return;
+      if (b.dataset.s === st.pick.right) { b.classList.add('right'); bs.forEach((q) => (q.disabled = true)); return ok('✓ Right.'); }
+      b.classList.add('wrong'); b.disabled = true; const m = (st.pick.miss || {})[b.dataset.s] || [st.gap, 'Not the first thing to do here.']; no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; const r = app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`); if (r) r.classList.add('right'); bs.forEach((q) => (q.disabled = true)); fb().innerHTML += ' ' + st.w; onRight(false); }
+    }));
+    window.LAB_SOLVE = () => app.querySelector(`.fsheet:not(.w) button[data-s="${st.pick.right}"]`).dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector(`.fsheet:not(.w) button:not([data-s="${st.pick.right}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.num) {
+    const N = st.num, f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv'), su = pfxOn(st);
+    let pf = null; const pbs = app.querySelectorAll('.pfx button');
+    const setP = (k) => { pf = k; pbs.forEach((b) => { const on = b.dataset.p === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
+    pbs.forEach((b) => (b.onclick = () => { if (!over) setP(b.dataset.p); }));
+    const check = () => {
+      if (over) return;
+      let x = readNum(inp.value);
+      if (inp.value.trim() === '' || (typeof x === 'number' && isNaN(x))) { fb().className = 'fb no'; fb().innerHTML = N.chips ? 'Type a number, or tap ∞, −∞ or does not exist.' : 'Type a number (a fraction like −4/5 is fine).'; return; }
+      if (su && pf === null) { fb().className = 'fb no'; fb().innerHTML = 'Pick the unit too.'; return; }
+      const typedV = x; if (su && fin(x)) x = (x * PF[pf]) / PF[su[0]]; // into the step's own unit
+      if (same(x, N.v)) { pbs.forEach((q) => (q.disabled = true)); inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (N.miss || []).find(([v]) => (typeof v === 'number' && isNaN(v) ? false : same(x, v)));
+      const off = su && fin(x) && fin(N.v) && N.v !== 0 && [1e3, 1e-3, 1e6, 1e-6].find((k) => close(x * k, N.v));
+      if (m) no(m[1], m[2]); else if (off) no('prefix', `Right digits, wrong size: ${f3(typedV)} ${pf}${su[1]} is ${off > 1 ? 'too small' : 'too big'} by a factor of ${f3(off > 1 ? off : 1 / off)}. Check the prefixes you multiplied.`); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    inp.oninput = () => { const t = inp.value.trim(); if (!/[a-z√π/(^]/i.test(t) || /^[-−+]?(∞|inf|dne)/i.test(t)) { pv.innerHTML = ''; return; } try { pv.innerHTML = '= ' + kx(MX.tex(MX.parse(t.replace(/[−–]/g, '-'), [])))} catch (e) { pv.innerHTML = ''; } };
+    app.querySelectorAll('.chips button').forEach((c) => (c.onclick = () => { if (over) return; inp.value = c.dataset.c; pv.innerHTML = ''; check(); }));
+    if (N.keys) wireKeys(inp);
+    const typed = (v) => (v === 'dne' ? 'DNE' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v));
+    window.LAB_SOLVE = () => { inp.value = typed(N.v); if (su) setP(su[0]); check(); };
+    window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; if (su) setP(su[0]); check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.expr) { // type an expression; checked by value at random points, shown back as maths while you type
+    const E = st.expr, vars = E.vars || ['x'], f = app.querySelector('form.num'), inp = f.querySelector('input'), pv = app.querySelector('.pv');
+    const ans = MX.fn(E.f, vars), dom = E.dom || {};
+    inp.oninput = () => { const t = inp.value.trim(); if (!t) { pv.innerHTML = ''; return; } try { pv.innerHTML = (E.lhs ? '' : '= ') + kx((E.lt || '') + MX.tex(MX.parse(t, vars))); pv.classList.remove('bad'); } catch (e) { pv.textContent = e.message; pv.classList.add('bad'); } };
+    wireKeys(inp);
+    const check = () => {
+      if (over) return;
+      let g; try { g = MX.fn(inp.value, vars); } catch (e) { fb().className = 'fb no'; fb().innerHTML = 'I can’t read that yet: ' + e.message + '.'; return; }
+      if (MX.same(g, ans, vars, dom)) { inp.disabled = true; f.querySelector('button').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
+      inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+      const m = (E.miss || []).find(([mt]) => { try { return MX.same(g, MX.fn(mt, vars), vars, dom); } catch (e) { return false; } });
+      if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Do one piece at a time, then put them together.' : 'Not yet. Check each term and try again.');
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: $${E.tex || MX.tex(MX.parse(E.f, vars))}$.</b> ${st.w}`; onRight(false); }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); check(); };
+    window.LAB_SOLVE = () => { inp.value = E.f; check(); };
+    window.LAB_WRONG = () => { inp.value = '12345' + vars[0]; check(); };
+    if (!window.LAB_FAST) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return;
+  }
+  if (st.slope) { // drag a line through a point on the curve until it is the tangent
+    const S = st.slope, wrap = app.querySelector('.cwrap'), y0 = S.f(S.x0), dx = (S.xr[1] - S.xr[0]) * 0.2;
+    const u = { m: S.start === undefined ? (S.m > 0 ? -0.6 : 0.6) * Math.max(1, Math.abs(S.m)) : S.start, show: false };
+    const W = 360, H = 220, px = 30, py = 12, pw = 316, ph = 186;
+    const X = (x) => px + ((x - S.xr[0]) / (S.xr[1] - S.xr[0])) * pw, Y = (y) => py + ph - ((y - S.yr[0]) / (S.yr[1] - S.yr[0])) * ph;
+    const draw = () => {
+      const cid = 'sc' + Math.random().toString(36).slice(2, 7);
+      let s = `<defs><clipPath id="${cid}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+      if (S.yr[0] < 0 && S.yr[1] > 0) s += line(px, Y(0), px + pw, Y(0), { c: '#BBB', w: 1 });
+      if (S.xr[0] < 0 && S.xr[1] > 0) s += line(X(0), py, X(0), py + ph, { c: '#BBB', w: 1 });
+      let d = ''; for (let k = 0; k <= 200; k++) { const x = S.xr[0] + ((S.xr[1] - S.xr[0]) * k) / 200, y = S.f(x); if (isFinite(y)) d += (d ? 'L' : 'M') + N1(X(x)) + ' ' + N1(Y(y)); }
+      s += `<g clip-path="url(#${cid})"><path d="${d}" fill="none" stroke="#111" stroke-width="2.2"/>`;
+      const tl = (m, c, w, dash) => line(X(S.xr[0]), Y(y0 + m * (S.xr[0] - S.x0)), X(S.xr[1]), Y(y0 + m * (S.xr[1] - S.x0)), { c, w, dash });
+      if (u.show) s += tl(S.m, '#1F4FE0', 2.4, '6 4');
+      s += tl(u.m, u.show ? '#111' : '#1F4FE0', 2, '') + '</g>';
+      s += ball(X(S.x0), Y(y0), 6) + `<circle class="hdl" data-h="m" cx="${N1(X(S.x0 + dx))}" cy="${N1(Y(y0 + u.m * dx))}" r="13" fill="url(#gbeadOn)" filter="url(#gsh)"/>`;
+      s += txt(px + 4, py + 12, S.lab || 'y = f(x)', { a: 'start', size: 12, it: true }) + (u.show ? txt(px + pw - 4, py + 12, 'slope ' + f3(S.m), { a: 'end', size: 12, c: '#1F4FE0' }) : '');
+      wrap.innerHTML = `<svg class="crv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Drag the handle to set the slope of the line">${s}</svg>`;
+    };
+    draw();
+    let drag = false;
+    wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-h]') || u.show) return; drag = true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => { if (!drag) return; const r = wrap.querySelector('svg').getBoundingClientRect(), yy = ((e.clientY - r.top) / r.height) * H; const yv = S.yr[0] + ((py + ph - yy) / ph) * (S.yr[1] - S.yr[0]); u.m = Math.round(((yv - y0) / dx) * 20) / 20; draw(); });
+    const up = () => (drag = false); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      if (over) return;
+      if (Math.abs(u.m - S.m) <= Math.max(0.3, 0.15 * Math.abs(S.m))) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed line is the true tangent.'); }
+      const G = S.gaps || {};
+      if (Math.sign(u.m) !== Math.sign(S.m) && Math.abs(S.m) > 0.2) no(G.sign || st.gap, S.m > 0 ? 'The curve is going up here, so the slope is positive.' : 'The curve is going down here, so the slope is negative.');
+      else no(G.size || st.gap, u.m > S.m ? 'Too steep: the line cuts through the curve.' : 'Not steep enough: the line cuts through the curve.');
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed line is the true tangent. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { u.m = S.m; check(); };
+    window.LAB_WRONG = () => { u.m = -S.m - 2; check(); };
+    return;
+  }
+  if (st.tap) {
+    const zs = app.querySelectorAll('[data-hot]');
+    zs.forEach((z) => (z.onclick = () => {
+      if (over) return;
+      if (z.dataset.c === '1') { z.classList.add('right'); zs.forEach((q) => (q.onclick = null)); return ok('✓ Right.'); }
+      const m = (st.tap.miss || {})[z.dataset.hot] || [st.gap, 'Not that one.'];
+      if (m[2] === 'soft') { fb().className = 'fb'; fb().innerHTML = m[1]; return; } // a tie: say so, no mark lost
+      z.classList.add('wrong'); no(m[0], m[1]);
+    }));
+    window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
+    window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.pol) {
+    const set = {}, its = st.pol.items, btn = app.querySelector('.chkc');
+    const paint = (it, cls) => { const g = app.querySelector(`[data-pol="${it.id}"]`); if (!g) return; g.querySelectorAll('.polg').forEach((t) => t.remove()); g.insertAdjacentHTML('afterbegin', polG(it, set[it.id] || null)); const z = g.querySelector('.hotz'); z.classList.remove('right', 'wrong'); if (cls) z.classList.add(cls); };
+    its.forEach((it) => { const g = app.querySelector(`[data-pol="${it.id}"]`); if (g) g.onclick = () => { if (over) return; set[it.id] = set[it.id] === 'a' ? 'b' : 'a'; paint(it); }; });
+    const reveal = () => its.forEach((it) => { set[it.id] = it.right; paint(it, 'right'); });
+    const check = () => {
+      if (over) return;
+      const un = its.filter((it) => !set[it.id]); if (un.length) { fb().className = 'fb no'; fb().innerHTML = `Mark every part first (${un.map((it) => it.name).join(', ')}).`; return; }
+      const bad = its.filter((it) => set[it.id] !== it.right);
+      its.forEach((it) => paint(it, bad.includes(it) ? 'wrong' : 'right'));
+      if (!bad.length) { btn.disabled = true; return ok('✓ Every sign right.'); }
+      bad.forEach((it, n) => { if (n === 0) no(it.gap || st.gap, bad.map((b) => `<b>${b.name}:</b> ${b.note}`).join(' ')); else onMiss(it.gap || st.gap); });
+      if (tries >= 2 && !over) { reveal(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' The blue signs are the right ones. ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { its.forEach((it) => (set[it.id] = it.right)); check(); };
+    window.LAB_WRONG = () => { its.forEach((it) => (set[it.id] = it.right === 'a' ? 'b' : 'a')); check(); };
+    return;
+  }
+  if (st.swap) {
+    const S = st.swap, sel = {}, btn = app.querySelector('.chkc');
+    S.panels.forEach(([p]) => { sel[p] = {}; S.items.forEach(([id]) => (sel[p][id] = S.opts[id][0])); });
+    const NAME = { L: 'inductor', C: 'capacitor', wire: 'wire', open: 'open (a gap)', isrc: 'current source', vsrc: 'voltage source' };
+    const draw = (p, cls = {}) => {
+      const el = app.querySelector(`[data-sp="${p}"]`);
+      const zs = S.items.map(([id, x, y, w, h]) => `<rect class="hotz${cls[id] ? ' ' + cls[id] : ''}" data-sw="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('');
+      el.querySelector('.swpf').innerHTML = S.draw(p, sel[p]).replace(/<\/svg>\s*$/, zs + '</svg>');
+      el.querySelector('.swpl').textContent = S.items.map(([id]) => `${id}: ${NAME[sel[p][id]] || sel[p][id]}`).join(' · ');
+      el.querySelectorAll('[data-sw]').forEach((z) => (z.onclick = () => { if (over) return; const o = S.opts[z.dataset.sw]; sel[p][z.dataset.sw] = o[(o.indexOf(sel[p][z.dataset.sw]) + 1) % o.length]; draw(p); }));
+    };
+    S.panels.forEach(([p]) => draw(p));
+    const check = () => {
+      if (over) return;
+      const bad = [];
+      S.panels.forEach(([p, chip]) => { const cls = {}; S.items.forEach(([id]) => { const r = S.right[p][id], g = sel[p][id]; cls[id] = g === r ? 'right' : 'wrong'; if (g !== r) { const m = ((S.miss || {})[p] || {})[g] || [st.gap, `Not ${NAME[g] || g}.`]; bad.push([m[0], `<b>${chip}:</b> ${m[1]}`]); } }); draw(p, cls); });
+      if (!bad.length) { btn.disabled = true; return ok('✓ All right.'); }
+      bad.forEach(([g, nt], n) => { if (n === 0) no(g, bad.map((b) => b[1]).join(' ')); else onMiss(g); });
+      if (tries >= 2 && !over) { S.panels.forEach(([p]) => { S.items.forEach(([id]) => (sel[p][id] = S.right[p][id])); const cls = {}; S.items.forEach(([id]) => (cls[id] = 'right')); draw(p, cls); }); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ' Now each part shows its stand-in. ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { S.panels.forEach(([p]) => S.items.forEach(([id]) => (sel[p][id] = S.right[p][id]))); check(); };
+    window.LAB_WRONG = () => { S.panels.forEach(([p]) => S.items.forEach(([id]) => (sel[p][id] = S.opts[id].find((o) => o !== S.right[p][id])))); check(); };
+    return;
+  }
+  if (st.multi) { // tap a set of parts on the figure (Kruskal: every line of this length that goes in), then check
+    const M = st.multi, sel = new Set(), zs = app.querySelectorAll('[data-hot]'), btn = app.querySelector('.chkc');
+    zs.forEach((z) => (z.onclick = () => { if (over) return; const id = z.dataset.hot; if (sel.has(id)) { sel.delete(id); z.classList.remove('sel'); } else { sel.add(id); z.classList.add('sel'); } }));
+    const check = () => {
+      if (over) return;
+      let m, bad = [];
+      if (M.test) { const t = M.test([...sel]); if (t) { m = t; bad = t[2] || []; } }
+      else { const extra = [...sel].filter((id) => !M.right.includes(id)), lack = M.right.filter((id) => !sel.has(id)); bad = extra; if (extra.length) m = (M.miss || {})[extra[0]] || [st.gap, 'One of those should not go in.']; else if (lack.length) m = M.lack || [st.gap, 'You left one out.']; }
+      if (!m) { zs.forEach((z) => { z.onclick = null; if (sel.has(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((id) => { const z = app.querySelector(`[data-hot="${id}"]`); if (z) { z.classList.add('wrong'); setTimeout(() => z.classList.remove('wrong'), 900); } });
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; zs.forEach((z) => { z.onclick = null; z.classList.toggle('sel', false); if (M.right.includes(z.dataset.hot)) z.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { sel.clear(); M.right.forEach((id) => sel.add(id)); check(); };
+    window.LAB_WRONG = () => { const w = [...zs].find((z) => !M.right.includes(z.dataset.hot)); sel.clear(); if (w) sel.add(w.dataset.hot); else M.right.slice(1).forEach((id) => sel.add(id)); check(); };
+    return;
+  }
+  if (st.grid) { // fill a column of a table cell by cell: tap a cell to cycle blank → T → F
+    const G = st.grid, cells = app.querySelectorAll('.tt button[data-r]'), btn = app.querySelector('.chkc'), val = G.ans.map(() => '');
+    const vals = G.vals || ['T', 'F'];
+    cells.forEach((c) => (c.onclick = () => { if (over) return; const r = +c.dataset.r; val[r] = vals[(vals.indexOf(val[r]) + 1) % vals.length] || vals[0]; c.textContent = val[r]; c.classList.remove('wrong'); }));
+    const check = () => {
+      if (over) return;
+      if (val.some((v) => v === '')) { fb().className = 'fb no'; fb().innerHTML = 'Fill every cell first.'; return; }
+      const bad = G.ans.map((a, r) => (val[r] === a ? -1 : r)).filter((r) => r >= 0);
+      if (!bad.length) { cells.forEach((c) => { c.onclick = null; c.classList.add('right'); }); btn.disabled = true; return ok('✓ Right.'); }
+      bad.forEach((r) => cells[r].classList.add('wrong'));
+      const m = (G.why && G.why(bad, val)) || [st.gap, `${bad.length} cell${bad.length > 1 ? 's' : ''} wrong (marked).`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; cells.forEach((c, r) => { c.onclick = null; c.textContent = G.ans[r]; c.classList.remove('wrong'); c.classList.add('right'); }); btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { G.ans.forEach((a, r) => { val[r] = a; cells[r].textContent = a; }); check(); };
+    window.LAB_WRONG = () => { G.ans.forEach((a, r) => { val[r] = r === 0 ? vals.find((v) => v !== a) : a; cells[r].textContent = val[r]; }); check(); };
+    return;
+  }
+  if (st.order) { // proof blocks: tap lines into order; extra lines are real slips that do not belong
+    const O = st.order, out = app.querySelector('.ordp'), pool = app.querySelector('.ordpool'), btn = app.querySelector('.chkc'), seq = [];
+    const draw = () => { out.innerHTML = seq.map((j) => `<li><button type="button" data-j="${j}">${j.startsWith('x') ? O.extra[+j.slice(1)][0] : O.lines[+j]}</button></li>`).join(''); pool.querySelectorAll('button').forEach((b) => (b.hidden = seq.includes(b.dataset.j))); out.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.splice(seq.indexOf(b.dataset.j), 1); draw(); })); };
+    pool.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (over) return; seq.push(b.dataset.j); draw(); }));
+    const check = () => {
+      if (over) return;
+      const x = seq.find((j) => j.startsWith('x'));
+      if (x) { const [, g, note] = O.extra[+x.slice(1)]; out.querySelector(`button[data-j="${x}"]`).classList.add('wrong'); return no(g, note); }
+      if (seq.length < O.lines.length) { fb().className = 'fb no'; fb().innerHTML = 'Some lines are still missing.'; return; }
+      const k = seq.findIndex((j, n) => +j !== n);
+      if (k < 0) { out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; return ok('✓ Right.'); }
+      out.querySelectorAll('button')[k].classList.add('wrong');
+      const m = (O.why && O.why(+seq[k], k)) || [st.gap, `Line ${k + 1} is out of place. What does it need before it?`];
+      no(m[0], m[1]);
+      if (tries >= 2 && !over) { over = true; window.LAB_SOLVE = null; seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); out.querySelectorAll('button').forEach((b) => { b.onclick = null; b.classList.add('right'); }); pool.hidden = true; btn.disabled = true; fb().innerHTML += ' ' + st.w; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); draw(); check(); };
+    window.LAB_WRONG = () => { seq.length = 0; O.lines.forEach((_, n) => seq.push(String(n))); if (seq.length > 1) [seq[0], seq[1]] = [seq[1], seq[0]]; draw(); check(); };
+    return;
+  }
+  if (st.curve) {
+    const C = st.curve, wrap = app.querySelector('.cwrap');
+    const u = { x0: (C.lo + C.hi) / 2, xf: (C.lo + C.hi) / 2, tau: C.T / 2, show: false };
+    let G = null, drag = null;
+    const draw = () => { G = curveSVG(C, u); wrap.innerHTML = G.s; };
+    draw();
+    const pt = (e) => { const svgEl = wrap.querySelector('svg'), r = svgEl.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * G.W, ((e.clientY - r.top) / r.height) * (G.H + 18)]; };
+    const snap = (v, step) => Math.round(v / step) * step;
+    const vstep = (C.hi - C.lo) / 80, tstep = C.T / 120;
+    wrap.addEventListener('pointerdown', (e) => { const h = e.target.closest('[data-h]'); if (!h || u.show) return; drag = h.dataset.h; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!drag) return; const [px, py] = pt(e);
+      if (drag === 'tau') u.tau = clamp(snap(((px - G.x) / G.w) * C.T, tstep), C.T / 60, C.T * 0.95);
+      else u[drag] = clamp(snap(C.lo + ((G.y + G.h - py) / G.h) * (C.hi - C.lo), vstep), C.lo, C.hi);
+      draw();
+    });
+    const up = () => (drag = null); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const btn = app.querySelector('.chkc');
+    const check = () => {
+      const R = C.hi - C.lo, bad = [];
+      if (Math.abs(u.x0 - C.x0) > 0.06 * R) bad.push(['x0', `The start should be ${f3(C.x0)} ${C.u}.`]);
+      if (Math.abs(u.xf - C.xf) > 0.06 * R) bad.push(['xf', `The end should be ${f3(C.xf)} ${C.u}.`]);
+      if (Math.abs(u.tau - C.tau) > 0.15 * C.tau) bad.push(['tau', `τ should be ${f3(C.tau)} ms.`]);
+      if (!bad.length) { u.show = true; draw(); btn.disabled = true; return ok('✓ Right: the dashed blue curve is the true one.'); }
+      bad.forEach(([k, note], n) => { if (n === 0) no((C.gaps || {})[k] || st.gap, bad.map((b) => b[1]).join(' ')); else onMiss((C.gaps || {})[k]); });
+      if (tries >= 2 && !over) { u.show = true; draw(); btn.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` The dashed blue curve is the true one. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { Object.assign(u, { x0: C.x0, xf: C.xf, tau: C.tau }); check(); };
+    window.LAB_WRONG = () => { u.x0 = C.lo; u.xf = C.lo; check(); };
+    return;
+  }
+  app.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.c === '1') { b.classList.add('right'); app.querySelectorAll('.opts button').forEach((z) => (z.disabled = true)); return ok('✓ Right.'); }
+    b.classList.add('wrong', 'shake'); b.disabled = true;
+    const j = +b.dataset.j, g = (st.g && st.g[j]) || st.gap; no(g, 'Not that. ' + st.w);
+  }));
+  window.LAB_SOLVE = null; window.LAB_WRONG = null;
+}
+/* ---- Say why: once a step is right, tap the line of the method sheet that gives it. A miss names the gap but costs
+   no mark (the answer was right); two misses show the line. ---- */
+function sayWhy(st, onMiss, cont) {
+  const card = app.querySelector('.card'); if (!card) return cont();
+  card.insertAdjacentHTML('beforeend', `<div class="whyq"><div class="q">Why? Tap the line on your sheet that gives this.</div>${sheetHTML(null, true)}<div class="fb" id="fbw" role="status" aria-live="polite"></div></div>`);
+  const bs = card.querySelectorAll('.fsheet.w button'), fw = document.getElementById('fbw'); let n = 0, over = false;
+  const end = () => { over = true; window.LAB_SOLVE = null; bs.forEach((q) => (q.disabled = true)); cont(); };
+  bs.forEach((b) => (b.onclick = () => {
+    if (over) return;
+    if (b.dataset.s === st.use) { b.classList.add('right'); fw.className = 'fb ok'; fw.innerHTML = '✓ That is the reason.'; return end(); }
+    n++; b.classList.add('wrong'); b.disabled = true; onMiss(st.gap, true); fw.className = 'fb no'; fw.innerHTML = '✗ That line does not give it.';
+    if (n >= 2) { const r = card.querySelector(`.fsheet.w button[data-s="${st.use}"]`); if (r) r.classList.add('right'); fw.innerHTML += ' This one does.'; end(); }
+  }));
+  window.LAB_SOLVE = () => card.querySelector(`.fsheet.w button[data-s="${st.use}"]`).dispatchEvent(new Event('click'));
+  window.LAB_WRONG = () => { const w = card.querySelector(`.fsheet.w button:not([data-s="${st.use}"]):not(.wrong)`); if (w) w.dispatchEvent(new Event('click')); };
+  if (!window.LAB_FAST) card.querySelector('.whyq').scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' });
+}
+/* ---- Spot the slip: the exam's own worked answer, with one line carrying a slip the problem already knows about
+   (a typed-answer miss tagged with a gap). The wrong value replaces the right one where that line ends. ---- */
+function slipOf(X) {
+  const out = [], forms = [f3, (v) => f3(v).replace('−', '-'), (v) => String(v), (v) => String(v).replace('-', '−')]; // whole numbers print plain in maths
+  X.steps.forEach((st, i) => {
+    if (!st.line || !st.num || !fin(st.num.v)) return;
+    for (const [v, g, note] of st.num.miss || []) {
+      if (!g || !fin(v) || close(v, st.num.v)) continue;
+      for (const fm of forms) {
+        const a = fm(st.num.v), b = fm(v); if (a === b) continue;
+        let k = st.line.length, hitAt = -1;
+        while ((k = st.line.lastIndexOf(a, k - 1)) >= 0) { const pre = st.line[k - 1] || ' ', post = st.line[k + a.length] || ' '; if (!/[\d.]/.test(pre) && !/\d/.test(post)) { hitAt = k; break; } if (k === 0) break; }
+        if (hitAt < 0) continue;
+        out.push({ i, line: st.line.slice(0, hitAt) + b + st.line.slice(hitAt + a.length), gap: g, note }); break;
+      }
+    }
+  });
+  return out.length ? out : null;
+}
+function spot(e, X) {
+  stopAll();
+  const id = 's-' + e.id, C = slipOf(X); if (!C) return menu();
+  const c = C[Math.floor(Math.random() * C.length)], hit = new Set(); let miss = 0;
+  const rows = X.steps.map((st, i) => [st, i]).filter(([st]) => st.line);
+  const bad = rows.findIndex(([, i]) => i === c.i), S = X.steps[c.i];
+  const lines = rows.map(([st, i], j) => `<span class="pl">(${st.part})</span> ${i === c.i ? c.line : st.line}`);
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const step = { q: 'One line of this worked answer has a slip. Tap it.', slip: { lines, bad, fix: { v: S.num.v, u: S.num.u, miss: [] }, note: c.note }, w: S.w, gap: c.gap };
+  app.innerHTML = top(`<span class="ptitle">${e.title} · Spot the slip</span>`) + `<div class="card"><div class="xfig">${X.fig(X.steps[0].state)}</div><details class="paper"><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => `<li><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${P[1]}</span></li>`).join('')}</ol></details><div class="q">${step.q}</div>${ansHTML(step)}</div>`;
+  document.getElementById('back').onclick = menu;
+  ansBind(step, (g) => { miss++; const gp = miss === 1 && note(g); if (gp) hit.add(gp); }, (clean) => {
+    const sc = clean && !miss ? 2 : miss <= 1 ? 1 : 0;
+    done[id] = sc + '/2'; save(); DUE.done(id, e.title + ' · Spot the slip', sc === 2);
+    if (!hit.size && c.gap && LAB.gaps[c.gap]) hit.add(c.gap);
+    const card = app.querySelector('.card');
+    card.insertAdjacentHTML('beforeend', `<div class="score">${sc}/2</div><div class="trap"><b>The slip.</b> ${c.gap && LAB.gaps[c.gap] ? `<span class="gtag">${LAB.gaps[c.gap].name}</span> ` : ''}${c.note}</div>${sc < 2 ? broke(hit) : ''}${DUE.btn()}<button class="next" id="nx" type="button">Another slip</button><button class="next ghost" id="mn" type="button">Back to menu</button>`);
+    document.getElementById('nx').onclick = () => start(id, true); document.getElementById('mn').onclick = menu; wireBroke();
+  });
+}
+/* ---- First moves: only the problem; for each part, tap the method you would start with. Built from the first step
+   of each part that names its method (`use`), and run as a short exam, one mark a part. ---- */
+function moves(e, X) {
+  const lab = (u) => ((LAB.sheet.find((r) => r[0] === u) || [])[1] || u);
+  const steps = X.parts.map((P) => { const st = X.steps.find((s) => s.part === P[0] && s.use); return st && { part: P[0], q: 'Your first move for this part?', pick: { right: st.use }, w: '', gap: st.gap, state: X.steps.find((s) => s.part === P[0]).state, line: 'First: ' + lab(st.use) }; }).filter(Boolean);
+  return exam(e, { ...X, steps, marks: steps.length, parts: X.parts.filter((P) => steps.some((s) => s.part === P[0])).map((P) => [P[0], 1, P[2]]), trap: null }, 'm');
+}
+/* ---- an exam problem: the paper on top, the figure changing state, the answer sheet by parts, marks ---- */
+function exam(e, X, mode = 'x') {
+  stopAll();
+  const id = mode + '-' + e.id, N = X.steps.length, lost = {}, hit = new Set();
+  let i = 0, slipped = false, open = true; const lines = [];
+  const pm = (P) => Math.max(0, P[1] - (lost[P[0]] || 0));
+  const paper = (cur) => `<details class="paper"${open ? ' open' : ''}><summary>The problem · ${X.marks} marks</summary><div class="ptext">${X.text}</div><ol class="parts">${X.parts.map((P) => { const st = X.steps.findIndex((s) => s.part === P[0]); const last = X.steps.map((s) => s.part).lastIndexOf(P[0]); const dn = i > last; return `<li class="${P[0] === cur ? 'cur' : dn ? 'dn' : ''}"><b>(${P[0]})</b><span class="pq">${P[2]}</span><span class="mk">${dn ? pm(P) + '/' : ''}${P[1]}</span></li>`; }).join('')}</ol></details>`;
+  const sheet = () => { if (!lines.length) return ''; let h = '', lp = ''; for (const [pt, l] of lines) { if (pt !== lp) { h += `<h4>(${pt})</h4>`; lp = pt; } h += `<p>${l}</p>`; } return `<div class="sheet">${h}</div>`; };
+  const fig = (state, st) => `<div class="xfig">${state && X.states && X.states[state] ? `<span class="chip">${X.states[state]}</span>` : ''}${hot(X.fig(state), st)}</div>`;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const keep = () => { const d = app.querySelector('details.paper'); if (d) d.ontoggle = () => (open = d.open); };
+  const show = () => {
+    if (i === N) {
+      const got = X.parts.reduce((a, P) => a + pm(P), 0);
+      done[id] = got + '/' + X.marks; save(); DUE.done(id, e.title + (mode === 'm' ? ' · First moves' : ' · Exam'), got >= 0.9 * X.marks);
+      app.innerHTML = top(`<span class="ptitle">${e.title}</span>`) + `<div class="card">${fig(X.steps[N - 1].after || X.steps[N - 1].state)}${paper('')}${sheet()}<div class="score">${got}/${X.marks}</div>${broke(hit)}${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}${DUE.btn()}<button class="next" id="nx" type="button">Same problem, new numbers</button><button class="next ghost" id="mn" type="button">Back to menu</button></div>`;
+      document.getElementById('back').onclick = menu; document.getElementById('mn').onclick = menu; keep();
+      document.getElementById('nx').onclick = () => start(id, true); wireBroke();
+      return;
+    }
+    const st = X.steps[i]; slipped = false;
+    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
+    document.getElementById('back').onclick = menu; keep();
+    ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) hit.add(gp); if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } }, () => {
+      if (st.line) lines.push([st.part, st.line]);
+      if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
+      const nxt = () => { i++; show(); };
+      if (window.LAB_FAST) return setTimeout(nxt, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = 'Next ›';
+      btn.onclick = nxt; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
+  };
+  show();
+}
+/* ---- the fix loop: see it (a scene or a figure, and the idea in a sentence), then fresh questions on just that idea.
+   Two first-try right in a row closes it (a check of a closed gap needs one). A miss shows the idea another way. ---- */
+function fix(g) {
+  stopAll();
+  const G = LAB.gaps[g], r = gaps[g] || { miss: 0, state: 'open' };
+  let need = r.state === 'closed' ? 1 : 2;
+  let streak = 0, n = 0, slipped = false, other = false;
+  const top = (extra) => `<div class="top"><button id="back" type="button">‹ Menu</button>${extra}</div>`;
+  const pips = () => `<span class="pips">${Array.from({ length: need }, (_, k) => `<i class="${k < streak ? 'on' : ''}"></i>`).join('')}</span>`;
+  const see = () => {
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><span class="chip fixc">${need === 1 ? 'Check it stuck' : 'Fix the gap'}</span><div class="fig" id="fig"></div><p class="why">${G.why}</p><button class="next" id="go" type="button">Try it ›</button></div>`;
+    document.getElementById('back').onclick = menu;
+    const pl = G.see && LAB.plates.find((p) => p.id === G.see.plate);
+    if (pl) player(document.getElementById('fig'), pl.watch(), { from: G.see.from || 0, to: G.see.to === undefined ? undefined : G.see.to });
+    else document.getElementById('fig').innerHTML = G.fig ? G.fig() : '';
+    document.getElementById('go').onclick = ask;
+    if (window.LAB_FAST) ask();
+  };
+  const finish = (ok) => {
+    stopAll();
+    if (ok) { gaps[g] = { ...r, state: 'closed', closed: Date.now(), due: need === 2 ? Date.now() + 20 * 3600e3 : undefined }; if (need === 1) delete gaps[g].due; gsave(); DUE.gap('g-' + g, G.name, need === 2 ? gaps[g].due : null); }
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>`) + `<div class="card"><div class="score">${ok ? '✓' : '…'}</div><p class="why">${ok ? (need === 2 ? 'Gap closed. It comes back tomorrow for one quick check, to see it stuck.' : 'It stuck. Gap closed for good.') : 'Still open. Watch the scene once more, then try again later: it stays at the top of the menu.'}</p>${DUE.btn()}<button class="next" id="nx" type="button">Back to menu</button>${ok ? '' : '<button class="next ghost" id="again" type="button">See it again</button>'}</div>`;
+    document.getElementById('back').onclick = menu; document.getElementById('nx').onclick = menu;
+    if (!ok) document.getElementById('again').onclick = () => { n = 0; streak = 0; see(); };
+  };
+  const ask = () => {
+    if (streak >= need) return finish(true);
+    if (n >= 8) return finish(false);
+    stopAll(); n++; slipped = false;
+    const D = G.drill();
+    app.innerHTML = top(`<span class="ptitle">${G.name}</span>${pips()}`) + `<div class="card">${D.fig ? `<div class="fig">${hot(D.fig, D)}</div>` : ''}${other ? `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>` : ''}<div class="q">${D.q}</div>${ansHTML(D)}</div>`;
+    document.getElementById('back').onclick = menu;
+    ansBind(D, () => {
+      if (slipped) return; slipped = true; streak = 0; other = true; r.miss = (r.miss || 0) + 1; r.state = 'open'; delete r.due; need = 2; gaps[g] = { ...r }; gsave();
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (!app.querySelector('.card .trap')) app.querySelector('.card .q').insertAdjacentHTML('beforebegin', `<div class="trap"><b>Another way to see it.</b> ${G.alt}</div>`);
+    }, () => {
+      if (!slipped) streak++;
+      const p = app.querySelector('.pips'); if (p) p.outerHTML = pips();
+      if (window.LAB_FAST) return setTimeout(ask, 40);
+      const btn = document.createElement('button'); btn.className = 'next'; btn.id = 'nq'; btn.type = 'button'; btn.textContent = streak >= need ? 'Done ›' : 'Next ›';
+      btn.onclick = ask; document.querySelector('.card').appendChild(btn); btn.focus({ preventScroll: true });
+    });
+  };
+  see();
+}
+/* Spot the slip only where the exam has a known slip to plant */
+LAB.acts = LAB.acts.filter(([k]) => !/^s-/.test(k) || slipOf(LAB.exams.find((e) => 's-' + e.id === k).make(false)));
+window.LAB_RUN = { start, menu };
+const h = location.hash.slice(1);
+if (h) start(h); else menu();
+}
+
+</script></body></html>

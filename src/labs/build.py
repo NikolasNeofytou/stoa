@@ -27,12 +27,16 @@ LABS = {  # source -> (course folder, output, title, search text)
     'energy.js': ('phys-150', 'energy-lab.html', 'Energy conservation · PHYS-150', 'A PHYS-150 lab on potential energy and conservation: energy bars on a track, friction as W other, and a spring launcher.'),
     'rl.js': ('ece-100', 'rl-lab.html', 'RL circuits · ECE-100', 'An ECE-100 lab on first-order RL circuits: the current rising through an inductor, a switch opening and the inductor voltage jumping, what the time constant L/R does, and two switchings in turn.'),
     'exam101.js': ('math-101', 'exam-lab.html', 'Exam problems · MATH-101', 'MATH-101 practice-paper questions answered by doing: fill the truth table, order the induction proof, run Euclid, give verdicts with witnesses for Kn and degrees, run Dijkstra and Kruskal on the figure.'),
+    'exam101a.js': ('math-101', 'exam1-lab.html', 'Chapters 1–3 problems · MATH-101', 'MATH-101 Practice Midterm 1 answered by doing: tap the elements of each set on the Venn, fill the counting diagram from the centre out, tap the pairs of a relation, add the pairs a closure needs, build the Hasse diagram, type the inverse and the composition, and pigeonhole.'),
+    'stats101.js': ('math-101', 'stats-lab.html', 'Statistics · MATH-101', 'MATH-101 descriptive statistics answered by doing: mean, median, mode, range and standard deviation from a list, a frequency table and grouped classes, combined means, and summary data with sums of x and x squared.'),
+    'limits101.js': ('math-101', 'graph-lab.html', 'Limits from a graph · MATH-101', 'MATH-101 introduction to calculus answered by doing: read values and one-sided limits off a graph, decide where a limit exists, and tap where the function is not continuous or not differentiable.'),
     'limits.js': ('math-195', 'limits-lab.html', 'Limits · MATH-195', 'A MATH-195 lab on limits: a bead sliding into a 0/0 hole from both sides, one-sided infinite limits, limits at infinity, the square root of x squared, and sin x over x, with every answer typed.'),
     'continuity.js': ('math-195', 'continuity-lab.html', 'Continuity · MATH-195', 'A MATH-195 lab on continuity: piecewise functions that meet or jump, finding k so the pieces join, and every point where a fraction breaks.'),
     'derivative.js': ('math-195', 'derivative-lab.html', 'The derivative · MATH-195', 'A MATH-195 lab on the derivative: the secant turning into the tangent, the power rule, the slope traced as a graph, and the product and quotient rules, with derivatives typed and checked.'),
     'momentum.js': ('phys-150', 'momentum-lab.html', 'Momentum · PHYS-150', 'A PHYS-150 lab on momentum, impulse and collisions: a ball bouncing off a wall, gliders that stick or bounce, and the ballistic pendulum.'),
 }
-PH_ENGINE = {'exam101.js'}  # MATH-101 exam problems run on the plate engine (exam plates, gaps, doing answers)
+PH_ENGINE = {'exam101.js', 'exam101a.js', 'stats101.js', 'limits101.js'}
+CALC = {'limits101.js'}  # MATH-101 labs that also draw graph panels  # MATH-101 exam problems run on the plate engine (exam plates, gaps, doing answers)
 CHAP = {}  # per-lab colour overrides (none: Agora uses one cobalt everywhere)
 shell = (here / 'shell.html').read_text()
 common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').read_text(), (here / 'style.css').read_text()
@@ -47,7 +51,7 @@ for src, (course, out, title, search) in LABS.items():
         continue
     cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100', 'math-195') or src in PH_ENGINE
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
-    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + calc_js if course == 'math-195' else '') + ('\n' + do_js if course == 'phys-150' else '') if ph else ''
+    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + calc_js if course == 'math-195' or src in CALC else '') + ('\n' + do_js if course == 'phys-150' else '') if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
             .replace('{{SRC}}', src).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', (here / src).read_text())
             .replace('{{ENGINE}}', ph_engine if ph else engine))
