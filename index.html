@@ -4,9 +4,9 @@
 <title>Varro · UNIC study tools</title>
 <link rel="icon" href="favicon.svg">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Free study tools for UNIC courses: tap-through drills and step-by-step animations.">
+<meta name="description" content="Per aspera ad astra: through hardship to the stars. Hands-on labs for five UNIC courses. Free, no sign-up.">
 <meta property="og:title" content="Varro · UNIC study tools">
-<meta property="og:description" content="Tap-through drills and step-by-step animations, one course at a time.">
+<meta property="og:description" content="Per aspera ad astra: through hardship to the stars. Hands-on labs for five UNIC courses. Free, no sign-up.">
 <script>/* launch: once per visit, never with reduced motion */try{if(!sessionStorage.getItem('stoa-launch')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('launch')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,sys
 .top span{font:700 13px Inter,sans-serif;color:var(--mut)}
 .top .logo{font:900 24px Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
 h1{font:900 clamp(60px,15vw,150px)/.86 Inter,sans-serif;letter-spacing:-.065em;margin:44px 0 18px}
+.gl{font:italic 600 19px Inter,sans-serif;color:var(--ink);margin:-4px 0 6px}
 .lede{font:600 16px Inter,sans-serif;color:var(--mut);margin:0 0 40px}
 .list{border-top:1px solid var(--ink)}
 a.c{display:grid;grid-template-columns:minmax(0,1fr) 120px 28px;gap:16px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
@@ -67,8 +68,9 @@ a.c:hover .cm{transform:translateY(-3px) rotate(-2deg)}
 <script>{const L=document.getElementById('launch');const end=()=>{document.documentElement.classList.remove('launch');try{sessionStorage.setItem('stoa-launch','1')}catch(e){}};if(document.documentElement.classList.contains('launch')){L.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2100)}}</script>
 <div class="wrap">
 <header class="top"><span class="logo"><img src="assets/varro/mark.webp" alt="" width="29" height="40"><span>VARRO<i>.</i></span></span><span>UNIC study tools</span></header>
-<h1>Learn it<br>by doing it<span class="dot">.</span></h1>
-<p class="lede">Drills and animations, one tap at a time.</p>
+<h1 lang="la">Per aspera<br>ad astra<span class="dot">.</span></h1>
+<p class="gl">Through hardship to the stars.</p>
+<p class="lede">Hands-on labs for five UNIC courses. Free, no sign-up.</p>
 <figure class="fx" id="fx"><canvas id="fxc" aria-label="Nine classical figures drawn in maths characters, each holding the instrument of one discipline" role="img"></canvas></figure>
 <div id="due" hidden></div>
 <div class="list">
