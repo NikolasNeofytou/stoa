@@ -65,6 +65,18 @@ select{max-width:100%;padding-right:8px}#ex{flex:1 1 220px;max-width:360px}
 .note a{color:var(--co)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font:700 14px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+/* predict first */
+button[aria-pressed="true"]{background:var(--ink);color:#fff}
+#gbox{display:none;margin-bottom:14px}#gbox.on{display:block}
+#guess{width:100%;height:110px;border:2px solid var(--co);border-radius:0;padding:10px 12px;font:14px/1.5 var(--mono);resize:vertical}
+.cmp{border-top:1px solid var(--line);padding:10px 12px}
+.cmp table{border-collapse:collapse;width:100%;font:13px/1.45 var(--mono)}
+.cmp td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:pre-wrap;word-break:break-word}
+.cmp th{font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:0 6px 4px}
+.cmp td:first-child{width:1.6em;font-family:Inter,sans-serif;font-weight:900}
+.cmp .y td:first-child{color:var(--co)}.cmp .x td:first-child{color:var(--cr)}.cmp .x td:nth-child(2){color:var(--cr)}
+.cmp p{margin:8px 0 0;font-size:14px;color:#333}.cmp .v{font:800 15px Inter,sans-serif;margin:0 0 8px;color:var(--ink)}.cmp .v.good{color:var(--co)}
+#score{color:var(--mut);font-weight:600;font-size:13px}
 </style></head><body>
 <!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">COMP-113</a><i>›</i><span aria-current="page">Playground</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
 <div class="wrap">
@@ -74,6 +86,8 @@ select{max-width:100%;padding-right:8px}#ex{flex:1 1 220px;max-width:360px}
 <div class="bar">
  <button id="run" type="button">Run<kbd>Ctrl ↵</kbd></button>
  <select id="ex" aria-label="Start from an example"><option value="">Start from an example…</option></select>
+ <button id="pred" type="button" aria-pressed="false" title="Run waits until you have typed what you think it prints">Predict first</button>
+ <button id="step" type="button" title="Step line by line and see memory, in Python Tutor">Step through ↗</button>
  <span class="sp"></span>
  <button id="share" type="button">Share link</button>
  <button id="clear" type="button">New</button>
@@ -85,6 +99,8 @@ select{max-width:100%;padding-right:8px}#ex{flex:1 1 220px;max-width:360px}
   <div class="ed"><div class="gut" id="gut" aria-hidden="true"></div><div class="box"><pre id="hi" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="C++ code"></textarea></div></div>
  </div>
  <div>
+  <div id="gbox"><div class="lbl"><span>What will it print?</span><small id="score"></small></div>
+  <textarea id="guess" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your prediction of the output" placeholder="Work it out on paper, as in the exam, then type it here"></textarea></div>
   <div class="lbl"><span>Input</span><small>what you would type at the keyboard, all of it up front</small></div>
   <textarea id="stdin" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Input for cin" placeholder="e.g.  5  9 6 8 6 7"></textarea>
   <div class="out" aria-live="polite">
@@ -494,6 +510,7 @@ async function run() {
   if (busy) { busy.abort(); return; }
   const src = code.value, input = stdin.value;
   if (!src.trim()) return;
+  if (pred && !guess.value.trim()) { status('', 'First type what you think it prints, then Check.'); guess.focus(); return; }
   save();
   const ctl = new AbortController(); busy = ctl;
   $('run').firstChild.textContent = 'Stop';
@@ -506,7 +523,7 @@ async function run() {
     if (ctl.signal.aborted) { r = 'stop'; }
     else { try { via = 'Wandbox'; r = await viaWB(src, input, ctl.signal); } catch (e2) { r = ctl.signal.aborted ? 'stop' : null; } }
   }
-  clearInterval(tick); busy = null; $('run').firstChild.textContent = 'Run';
+  clearInterval(tick); busy = null; $('run').firstChild.textContent = pred ? 'Check' : 'Run';
   if (r === 'stop') { status('', 'Stopped.'); return; }
   if (!r) { status('bad', 'Couldn\'t reach the compiler.', ''); $('msgs').innerHTML = '<li class="r"><b>Offline?</b><p>The program is run by a free online service and it couldn\'t be reached. Check the connection and press Run again.</p></li>'; return; }
   const secs = ((Date.now() - t0) / 1000).toFixed(1) + ' s';
@@ -515,12 +532,65 @@ async function run() {
   if (rt) r.msgs.unshift(rt);
   if (r.truncated) r.msgs.push({ kind: 'r', text: 'The output was cut short: too much of it.', help: 'A loop printing far more than you expect?' });
   if (!r.out && !rt && /cin\s*>>/.test(src) && !input.trim()) r.msgs.push({ kind: 'r', text: 'It read from cin, but the Input box was empty.', help: 'Type the input in the Input box, then Run again.' });
+  if (pred) { show(r); compare(r.out); }
+  else show(r);
   status(rt ? 'bad' : 'ok', rt ? rt.text : `Ran${r.code ? `, returned ${r.code}` : ''}.` + (r.msgs.some((m) => m.kind === 'w') ? ' Warnings below.' : ''), secs + ' · ' + via);
-  show(r);
 }
+
+/* ---- predict first: Run waits for a guess, then shows it against the real output ---- */
+const guess = $('guess'), PK = 'stoa_play_pred';
+let pred = false;
+try { pred = localStorage.getItem(PK) === '1'; } catch (e) {}
+const score = () => { try { const t = JSON.parse(localStorage.getItem(PK + ':n') || '[0,0]'); $('score').textContent = t[1] ? `${t[0]} of ${t[1]} exactly right` : ''; } catch (e) {} };
+const setPred = (on) => {
+  pred = on; $('pred').setAttribute('aria-pressed', on); $('gbox').classList.toggle('on', on);
+  $('run').firstChild.textContent = on ? 'Check' : 'Run';
+  try { localStorage.setItem(PK, on ? '1' : '0'); } catch (e) {}
+  score();
+};
+$('pred').onclick = () => { setPred(!pred); if (pred) guess.focus(); };
+const tally = (ok) => { try { const t = JSON.parse(localStorage.getItem(PK + ':n') || '[0,0]'); t[1]++; if (ok) t[0]++; localStorage.setItem(PK + ':n', JSON.stringify(t)); } catch (e) {} score(); };
+const nums = (l) => (l.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+const slip = (g, o) => {
+  if (!g.length) return '';
+  const gn = g.join('\n').trim().split(/\s+/).join(' '), on = o.join('\n').trim().split(/\s+/).join(' ');
+  if (gn === on) return 'Right values, but the line breaks or spaces differ. Check where each endl and " " is printed.';
+  if (g.length > 1 && g.join('\n') === o.slice().reverse().join('\n')) return 'Same lines in reverse order. In recursion, what is printed after the call runs on the way back up.';
+  const i = g.findIndex((l, k) => l.trim() !== (o[k] || '').trim());
+  if (i < 0) return o.length > g.length ? `The program prints ${o.length - g.length} more line${o.length - g.length > 1 ? 's' : ''} than you wrote. Count the loop's runs again.` : '';
+  const a = nums(g[i]), b = nums(o[i] || '');
+  for (let k = 0; k < Math.min(a.length, b.length); k++) {
+    if (a[k] === b[k]) continue;
+    if (Math.abs(a[k] - b[k]) === 1 && Number.isInteger(a[k]) && Number.isInteger(b[k])) return `Line ${i + 1} is off by one. Check < against <=, and where the counter starts.`;
+    if (!Number.isInteger(a[k]) && Number.isInteger(b[k]) && Math.trunc(a[k]) === b[k]) return `Line ${i + 1}: int divided by int keeps only the whole part, so ${a[k]} becomes ${b[k]}.`;
+    if (Number.isInteger(a[k]) && !Number.isInteger(b[k]) && Math.trunc(b[k]) === a[k]) return `Line ${i + 1}: a double is involved here, so the decimals are kept.`;
+    break;
+  }
+  if (o.length < g.length) return `You wrote ${g.length - o.length} line${g.length - o.length > 1 ? 's' : ''} more than it prints. Does a loop stop earlier than you thought?`;
+  return `The first difference is on line ${i + 1}. Trace it again from there, writing each variable's value as it changes.`;
+};
+const compare = (out) => {
+  const g = guess.value.replace(/\s+$/, '').split('\n'), o = out.replace(/\s+$/, '').split('\n');
+  const exact = g.join('\n') === o.join('\n');
+  const n = Math.max(g.length, o.length), rows = [];
+  for (let k = 0; k < n; k++) { const y = (g[k] ?? '').trimEnd(), r = (o[k] ?? '').trimEnd(), ok = y === r; rows.push(`<tr class="${ok ? 'y' : 'x'}"><td>${ok ? '✓' : '✗'}</td><td>${esc(y) || '<i>(nothing)</i>'}</td><td>${esc(r) || '<i>(nothing)</i>'}</td></tr>`); }
+  tally(exact);
+  const tip = exact ? '' : slip(g.map((l) => l.trimEnd()), o.map((l) => l.trimEnd()));
+  const li = document.createElement('li'); li.className = 'cmp';
+  li.innerHTML = `<div class="v ${exact ? 'good' : ''}">${exact ? 'Exactly right.' : 'Not quite.'}</div><table><tr><th></th><th>You</th><th>It printed</th></tr>${rows.join('')}</table>${tip ? `<p>${esc(tip)}</p>` : ''}`;
+  $('msgs').prepend(li);
+};
+
+/* ---- step through: the same code in Python Tutor's C++ visualiser (stack, heap, pointer arrows) ---- */
+$('step').onclick = () => {
+  const src = code.value;
+  if (src.length > 2000) { toast('Too long to step through: keep it under 2,000 characters'); return; }
+  let u = 'https://pythontutor.com/visualize.html#code=' + encodeURIComponent(src).replace(/\+/g, '%2B') + '&mode=display&py=cpp&rawInputLstJSON=' + encodeURIComponent(JSON.stringify(stdin.value.trim() ? stdin.value.trim().split(/\s+/) : [])) + '&curInstr=0';
+  window.open(u, '_blank', 'noopener');
+};
 $('run').onclick = run;
-$('ex').onchange = () => { const e = EX[$('ex').value]; if (!e) return; code.value = e[1]; stdin.value = e[2]; $('ex').value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); };
-$('clear').onclick = () => { code.value = START; stdin.value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); code.focus(); };
+$('ex').onchange = () => { const e = EX[$('ex').value]; if (!e) return; code.value = e[1]; stdin.value = e[2]; guess.value = ''; $('ex').value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); };
+$('clear').onclick = () => { code.value = START; stdin.value = ''; guess.value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); code.focus(); };
 const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); };
 $('share').onclick = async () => {
   const url = location.origin + location.pathname + '#c=' + b64e(code.value) + (stdin.value ? '&i=' + b64e(stdin.value) : '');
@@ -529,7 +599,7 @@ $('share').onclick = async () => {
 };
 window.addEventListener('hashchange', () => { if (location.hash.includes('c=')) { load(); changed(); } });
 window.PLAY_WRAP = wrap; // for the tests
-load(); paint(); where();
+load(); paint(); where(); setPred(pred);
 }
 </script>
 </body></html>

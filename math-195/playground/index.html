@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="Type any function, drag the tangent along it, see the secant become the tangent, and check your own derivative or limit."><meta property="og:title" content="Function playground · Varro"><meta property="og:description" content="Type any function, drag the tangent along it, see the secant become the tangent, and check your own derivative or limit."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-195/playground/"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Function playground · MATH-195 · Varro</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../../assets/play.css">
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.fx{display:flex;align-items:center;gap:8px;flex:1 1 320px}
+.fx b{font:italic 800 18px Inter,sans-serif;white-space:nowrap}
+.fx input{flex:1;font:16px var(--mono);min-height:48px}
+.fx input.err{border-color:var(--cr)}
+#err{color:var(--cr);font-size:13px;font-weight:700;min-height:1.3em;margin:-6px 0 8px}
+.plot{position:relative;border:1px solid var(--ink);height:min(62vh,560px);touch-action:none;cursor:grab;background:#fff}
+.plot.drag{cursor:grabbing}
+.plot canvas{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;padding:0;font-size:20px;background:rgba(255,255,255,.92)}
+.key{position:absolute;left:10px;top:8px;font:700 13px Inter,sans-serif;display:flex;flex-direction:column;gap:2px;pointer-events:none;background:rgba(255,255,255,.85);padding:4px 6px}
+.key i{display:inline-block;width:18px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key .d i{border-top:2px dashed var(--co)}.key .t i{border-top:2px solid var(--co)}.key .u i{border-top:2px dashed var(--cr)}
+.read{font:15px/1.6 var(--mono)}
+.read .big{font:800 26px Inter,sans-serif;letter-spacing:-.02em}
+.read .c{color:var(--co)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#hrow{display:none;align-items:center;gap:10px;margin:6px 0}#hrow.on{display:flex}
+#hrow input{flex:1;min-height:auto;padding:0}
+table.lt{width:100%;border-collapse:collapse;font:13px var(--mono);margin-top:8px}
+table.lt td,table.lt th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+table.lt th{font:800 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{flex:1 1 140px}
+.side h2:first-child{margin-top:0}
+</style>
+</head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-195</a><i>›</i><span aria-current="page">Function playground</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap">
+<h1>Function playground<em>.</em></h1>
+<p class="lede">Type any function. Drag the point to slide the tangent along it, then check your own derivative or limit.</p>
+<div class="bar">
+ <label class="fx"><b>f(x) =</b><input id="f" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="f of x" placeholder="x^3 - 3x"></label>
+ <select id="ex" aria-label="Examples"><option value="">Examples…</option></select>
+ <button id="share" type="button">Share link</button>
+</div>
+<div id="err" role="status"></div>
+<div class="grid">
+ <div>
+  <div class="plot" id="plot"><canvas id="cv"></canvas>
+   <div class="key" id="key"><span><i></i>f</span><span class="d" id="kd" hidden><i></i>f′</span><span class="t"><i></i>tangent</span><span class="u" id="ku" hidden><i></i>yours</span></div>
+   <div class="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zfit" type="button" aria-label="Reset view" style="font-size:13px">fit</button></div>
+  </div>
+  <div class="tog">
+   <button id="tD" type="button" aria-pressed="false">Show f′</button>
+   <button id="tS" type="button" aria-pressed="false">Secant</button>
+   <button id="tL" type="button" aria-pressed="false">Zoom into the point</button>
+  </div>
+  <div id="hrow"><span>h</span><input type="range" id="h" min="0" max="1000" value="800" aria-label="h"><span id="hv" class="read"></span></div>
+  <p class="note">Write powers with ^, e.g. x^2, and functions as sin(x), cos, tan, sqrt, ln, log, exp, abs. 2x and x(x+1) mean multiply. pi and e work.</p>
+ </div>
+ <div class="side">
+  <h2>At the point</h2>
+  <div class="read" id="read"></div>
+  <h2>Check my derivative</h2>
+  <div class="row"><b style="font-style:italic;white-space:nowrap">f′(x) =</b><input id="g" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Your derivative" placeholder="your answer"><button id="gc" type="button">Check</button></div>
+  <div class="verdict" id="gv"></div>
+  <h2>Check a limit</h2>
+  <div class="row"><span style="white-space:nowrap">x →</span><input id="la" inputmode="decimal" aria-label="x tends to" placeholder="a, e.g. 1, 0, inf" style="flex:0 1 110px"><span>my answer</span><input id="lv" inputmode="decimal" aria-label="Your limit" placeholder="L, inf or dne" style="flex:0 1 110px"><button id="lc" type="button">Check</button></div>
+  <div class="verdict" id="lres"></div>
+  <div id="ltab"></div>
+ </div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+/* ---------- a small maths parser: f(x) text -> JS function ---------- */
+const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan, sec: (x) => 1 / Math.cos(x), csc: (x) => 1 / Math.sin(x), cot: (x) => 1 / Math.tan(x), asin: Math.asin, acos: Math.acos, atan: Math.atan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, sqrt: Math.sqrt, ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs, cbrt: Math.cbrt };
+const CONST = { pi: Math.PI, e: Math.E };
+function parse(src) {
+  const s = src.replace(/π/g, 'pi').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/√/g, 'sqrt');
+  const T = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)))) { T.push({ t: 'n', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+    if ((m = /^[a-z]+/i.exec(s.slice(i)))) {
+      let w = m[0].toLowerCase(); i += w.length;
+      // split runs like "xsin" or "2pix": take known names greedily from the left
+      while (w) {
+        const names = Object.keys(FN).concat(Object.keys(CONST), ['x']).sort((a, b) => b.length - a.length);
+        const n = names.find((k) => w.startsWith(k));
+        if (!n) throw new Error(`I don't know "${w}". Use x, pi, e, or sin, cos, tan, sqrt, ln, log, exp, abs.`);
+        T.push(FN[n] ? { t: 'f', v: n } : n === 'x' ? { t: 'x' } : { t: 'n', v: CONST[n] });
+        w = w.slice(n.length);
+      }
+      continue;
+    }
+    if ('+-*/^()|'.includes(c)) { T.push({ t: c }); i++; continue; }
+    throw new Error(`What is "${c}"?`);
+  }
+  let p = 0;
+  const peek = () => T[p] || { t: 'end' }, eat = (t) => { if (peek().t !== t) throw new Error(t === ')' ? 'A ( is never closed.' : `Expected ${t}.`); p++; };
+  const starts = (k) => ['n', 'x', 'f', '('].includes(k.t);
+  function expr() { let a = term(); while (peek().t === '+' || peek().t === '-') { const o = T[p++].t, b = term(), A = a; a = o === '+' ? (x) => A(x) + b(x) : (x) => A(x) - b(x); } return a; }
+  function term() { let a = unary(); for (;;) { const k = peek(); if (k.t === '*' || k.t === '/') { p++; const b = unary(), A = a; a = k.t === '*' ? (x) => A(x) * b(x) : (x) => A(x) / b(x); } else if (starts(k)) { const b = power(), A = a; a = (x) => A(x) * b(x); } else return a; } }
+  function unary() { if (peek().t === '-') { p++; const a = unary(); return (x) => -a(x); } if (peek().t === '+') { p++; return unary(); } return power(); }
+  function power() { const a = prim(); if (peek().t === '^') { p++; const b = unary(); return (x) => pw(a(x), b(x)); } return a; }
+  function prim() {
+    const k = peek();
+    if (k.t === 'n') { p++; const v = k.v; return () => v; }
+    if (k.t === 'x') { p++; return (x) => x; }
+    if (k.t === '(') { p++; const a = expr(); eat(')'); return a; }
+    if (k.t === '|') { p++; const a = expr(); eat('|'); return (x) => Math.abs(a(x)); }
+    if (k.t === 'f') {
+      p++; const f = FN[k.v]; let ex = null;
+      if (peek().t === '^') { p++; ex = prim(); } // sin^2(x)
+      const a = peek().t === '(' ? (p++, (() => { const r = expr(); eat(')'); return r; })()) : power();
+      return ex ? (x) => pw(f(a(x)), ex(x)) : (x) => f(a(x));
+    }
+    if (k.t === 'end') throw new Error('Something is missing at the end.');
+    throw new Error(`Unexpected "${k.t}".`);
+  }
+  const pw = (a, b) => (a < 0 && Number.isFinite(b) && Math.abs(b * 3 - Math.round(b * 3)) < 1e-9 && Math.round(b * 3) % 3 !== 0 && Math.round(b * 3) % 2 !== 0 ? -Math.pow(-a, b) : Math.pow(a, b));
+  if (!T.length) throw new Error('Type a function of x.');
+  const f = expr();
+  if (p < T.length) throw new Error(T[p].t === ')' ? 'There is a ) with no (.' : 'Something is out of place near the end.');
+  return (x) => { const y = f(x); return Number.isFinite(y) ? y : NaN; };
+}
+window.PLAY_PARSE = parse; // for the tests
+
+/* ---------- derivatives by numbers ---------- */
+const hOf = (x) => 1e-5 * Math.max(1, Math.abs(x));
+const d1 = (f, x) => { const h = hOf(x); return (f(x + h) - f(x - h)) / (2 * h); };
+const sides = (f, x) => { const h = 1e-6 * Math.max(1, Math.abs(x)), y = f(x); return [(y - f(x - h)) / h, (f(x + h) - y) / h]; };
+
+/* ---------- state ---------- */
+const EX = [['x^3 - 3x', 'A cubic: where is it flat?'], ['x^2', ''], ['sin(x)', ''], ['abs(x - 1)', 'A corner at 1'], ['(x^2 - 1)/(x - 1)', 'A hole at 1'], ['sin(x)/x', 'Limit at 0'], ['sqrt(x)', ''], ['1/x', ''], ['e^x', ''], ['ln(x)', ''], ['x sin(1/x)', 'Wild near 0'], ['(x+1)^2 (x-2)', '']];
+$('ex').innerHTML += EX.map((e, i) => `<option value="${i}">${e[0]}${e[1] ? '  ·  ' + e[1] : ''}</option>`).join('');
+let F = null, G = null, x0 = 1, h = 1, showD = false, sec = false, view = null;
+const KEY = 'varro:m195play';
+const fit = () => { view = { cx: 0, cy: 0, sx: 6 }; };
+fit();
+
+/* ---------- drawing ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d'), plot = $('plot');
+let W = 0, H = 0, R = 1;
+const size = () => { const r = plot.getBoundingClientRect(); R = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * R; cv.height = H * R; draw(); };
+const sy = () => view.sx * (H / W); // half-height in units
+const X = (x) => ((x - view.cx) / view.sx + 1) * W / 2, Y = (y) => (1 - (y - view.cy) / sy()) * H / 2;
+const ux = (px) => view.cx + (px / (W / 2) - 1) * view.sx;
+const nice = (span) => { const r = span / 8, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
+const fmt = (v, d = 4) => { if (!Number.isFinite(v)) return '—'; if (Math.abs(v) < 1e-10) return '0'; const s = Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3 ? v.toExponential(2) : String(+v.toFixed(d)); return s.replace('-', '−'); };
+function curve(f, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
+  let pen = false, py = 0; const span = 2 * sy();
+  for (let px = 0; px <= W; px += 1) {
+    const x = ux(px), y = f(x);
+    if (!Number.isFinite(y)) { pen = false; continue; }
+    const yy = Y(y);
+    if (pen && Math.abs(y - py) > span * 1.5) pen = false;
+    if (pen) ctx.lineTo(px, Math.max(-H, Math.min(2 * H, yy))); else ctx.moveTo(px, Math.max(-H, Math.min(2 * H, yy)));
+    pen = true; py = y;
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function draw() {
+  if (!W) return;
+  ctx.setTransform(R, 0, 0, R, 0, 0); ctx.clearRect(0, 0, W, H);
+  const st = nice(2 * view.sx), x1 = ux(0), x2 = ux(W), y1 = view.cy - sy(), y2 = view.cy + sy();
+  ctx.font = '600 11px Inter, sans-serif'; ctx.lineWidth = 1;
+  for (let x = Math.ceil(x1 / st) * st; x <= x2; x += st) { ctx.strokeStyle = '#EFEFEF'; ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); ctx.stroke(); if (Math.abs(x) > st / 2) { ctx.fillStyle = '#999'; ctx.fillText(fmt(x, 3), X(x) + 3, Math.min(H - 4, Math.max(12, Y(0) + 13))); } }
+  for (let y = Math.ceil(y1 / st) * st; y <= y2; y += st) { ctx.strokeStyle = '#EFEFEF'; ctx.beginPath(); ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); ctx.stroke(); if (Math.abs(y) > st / 2) { ctx.fillStyle = '#999'; ctx.fillText(fmt(y, 3), Math.min(W - 30, Math.max(3, X(0) + 4)), Y(y) - 3); } }
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.stroke();
+  if (!F) return;
+  if (showD) curve((x) => d1(F, x), '#1F4FE0', 2, [7, 5]);
+  if (G) curve(G, '#C8102E', 2, [4, 4]);
+  curve(F, '#111', 3);
+  const y0 = F(x0);
+  if (Number.isFinite(y0)) {
+    const [l, r] = sides(F, x0), m = d1(F, x0), corner = Math.abs(l - r) > 1e-3 * (1 + Math.abs(l) + Math.abs(r));
+    ctx.strokeStyle = '#1F4FE0'; ctx.lineWidth = 2;
+    if (sec) {
+      const yh = F(x0 + h);
+      if (Number.isFinite(yh)) { const ms = (yh - y0) / h; ctx.beginPath(); ctx.moveTo(0, Y(y0 + ms * (x1 - x0))); ctx.lineTo(W, Y(y0 + ms * (x2 - x0))); ctx.stroke(); dot(x0 + h, yh, false); ctx.strokeStyle = '#BBB'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(x0), Y(y0)); ctx.lineTo(X(x0 + h), Y(y0)); ctx.lineTo(X(x0 + h), Y(yh)); ctx.stroke(); ctx.setLineDash([]); }
+    } else if (!corner && Number.isFinite(m)) { ctx.beginPath(); ctx.moveTo(0, Y(y0 + m * (x1 - x0))); ctx.lineTo(W, Y(y0 + m * (x2 - x0))); ctx.stroke(); }
+    else if (corner) { for (const [s, dir] of [[l, -1], [r, 1]]) { ctx.beginPath(); ctx.moveTo(X(x0), Y(y0)); const xe = dir < 0 ? x1 : x2; ctx.lineTo(X(xe), Y(y0 + s * (xe - x0))); ctx.stroke(); } }
+    dot(x0, y0, true);
+  } else if (Number.isFinite(near(x0))) { const yh = near(x0); ctx.beginPath(); ctx.arc(X(x0), Y(yh), 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#1F4FE0'; ctx.lineWidth = 2.5; ctx.stroke(); readout(); return;
+  } else { ctx.strokeStyle = '#C8102E'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(x0), 0); ctx.lineTo(X(x0), H); ctx.stroke(); ctx.setLineDash([]); }
+  readout();
+}
+function dot(x, y, main) {
+  ctx.beginPath(); ctx.arc(X(x), Y(y), main ? 9 : 6, 0, 7);
+  const g = ctx.createRadialGradient(X(x) - 3, Y(y) - 3, 1, X(x), Y(y), main ? 10 : 7);
+  g.addColorStop(0, main ? '#A9BEF8' : '#fff'); g.addColorStop(.5, main ? '#1F4FE0' : '#EEF2FD'); g.addColorStop(1, main ? '#14389F' : '#C3D2F7');
+  ctx.fillStyle = g; ctx.fill(); if (!main) { ctx.strokeStyle = '#1F4FE0'; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function readout() {
+  const y0 = F(x0); let h_ = `<div>x₀ = <b>${fmt(x0)}</b></div>`;
+  if (!Number.isFinite(y0)) { const yh = near(x0); $('read').innerHTML = h_ + (Number.isFinite(yh) ? `<div class="bad">f(x₀) is not defined: a hole.</div><div>Near it f gets close to</div><div class="big c">${fmt(yh)}</div><div>so the limit is ${fmt(yh)}.</div>` : `<div class="bad">f is not defined at x₀.</div>`); return; }
+  const [l, r] = sides(F, x0), m = d1(F, x0), corner = Math.abs(l - r) > 1e-3 * (1 + Math.abs(l) + Math.abs(r));
+  h_ += `<div>f(x₀) = <b>${fmt(y0)}</b></div>`;
+  if (sec) { const yh = F(x0 + h); h_ += `<div>secant slope = <span class="c">(f(x₀+h) − f(x₀)) / h</span></div><div class="big c">${fmt((yh - y0) / h)}</div><div>with h = ${fmt(h)}. Slide h to 0: it heads for f′(x₀) = ${corner ? 'no single value' : fmt(m)}.</div>`; }
+  else if (corner) h_ += `<div class="big bad">No tangent</div><div>A corner: slope ${fmt(l, 3)} from the left, ${fmt(r, 3)} from the right. f is not differentiable here.</div>`;
+  else if (!Number.isFinite(m) || Math.abs(m) > 1e6) h_ += `<div class="big bad">Vertical</div><div>The slope grows without bound: no derivative here.</div>`;
+  else h_ += `<div>f′(x₀) ≈</div><div class="big c">${fmt(m)}</div><div>tangent: y = ${fmt(m)}(x − ${fmt(x0)}) + ${fmt(y0)}</div>${Math.abs(m) < 1e-6 ? '<div class="c"><b>Flat here: a turning point?</b></div>' : ''}`;
+  $('read').innerHTML = h_;
+}
+
+/* ---------- input ---------- */
+const setF = (txt, keep) => {
+  $('f').value = txt;
+  try { F = parse(txt); $('f').classList.remove('err'); $('err').textContent = ''; } catch (e) { F = null; $('f').classList.add('err'); $('err').textContent = e.message; }
+  if (!keep) { G = null; $('ku').hidden = true; $('gv').textContent = ''; $('lres').textContent = ''; $('ltab').innerHTML = ''; }
+  try { localStorage.setItem(KEY, txt); } catch (e) {}
+  draw();
+};
+let tT; $('f').addEventListener('input', () => { clearTimeout(tT); tT = setTimeout(() => setF($('f').value, false), 250); });
+$('ex').onchange = () => { const e = EX[$('ex').value]; if (e) { fit(); x0 = 1; setF(e[0]); } $('ex').value = ''; };
+const press = (b, on) => b.setAttribute('aria-pressed', on);
+$('tD').onclick = () => { showD = !showD; press($('tD'), showD); $('kd').hidden = !showD; draw(); };
+$('tS').onclick = () => { sec = !sec; press($('tS'), sec); $('hrow').classList.toggle('on', sec); draw(); };
+const hset = () => { const v = +$('h').value / 1000; h = Math.sign(v) * Math.pow(10, -3 + 3.3 * v) || 1e-3; $('hv').textContent = fmt(h); draw(); };
+$('h').oninput = hset;
+$('tL').onclick = () => { const on = $('tL').getAttribute('aria-pressed') !== 'true'; press($('tL'), on); if (on) zoomTo(x0, 0.02); else fit(); draw(); };
+let anim = null;
+const near = (x) => { if (!F) return NaN; const y = F(x); if (Number.isFinite(y)) return y; const h = 1e-7 * Math.max(1, Math.abs(x)), a = F(x - h), b = F(x + h); return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 1e-4 * (1 + Math.abs(a)) ? (a + b) / 2 : NaN; };
+const zoomTo = (x, target) => { cancelAnimationFrame(anim); const y = near(x), s0 = view.sx, c0x = view.cx, c0y = view.cy, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3); view.sx = s0 * Math.pow(target / s0, e); view.cx = c0x + (x - c0x) * e; view.cy = c0y + ((Number.isFinite(y) ? y : 0) - c0y) * e; draw(); if (k < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); };
+$('zin').onclick = () => { view.sx /= 1.6; draw(); };
+$('zout').onclick = () => { view.sx *= 1.6; draw(); };
+$('zfit').onclick = () => { fit(); press($('tL'), false); draw(); };
+
+/* ---------- drag: the point (near it) or the view ---------- */
+const pts = new Map(); let mode = null, last = null, pinch = null;
+plot.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  plot.setPointerCapture(e.pointerId); const r = plot.getBoundingClientRect(); const p = { x: e.clientX - r.left, y: e.clientY - r.top }; pts.set(e.pointerId, p);
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), sx: view.sx }; mode = 'pinch'; return; }
+  const y0 = F ? F(x0) : NaN;
+  mode = F && Number.isFinite(y0) && Math.hypot(p.x - X(x0), p.y - Y(y0)) < 28 ? 'pt' : (F && !Number.isFinite(y0) && Math.abs(p.x - X(x0)) < 20 ? 'pt' : 'pan');
+  last = p; plot.classList.add('drag');
+});
+plot.addEventListener('pointermove', (e) => {
+  if (!pts.has(e.pointerId)) return; const r = plot.getBoundingClientRect(); const p = { x: e.clientX - r.left, y: e.clientY - r.top }; pts.set(e.pointerId, p);
+  if (mode === 'pinch' && pts.size === 2) { const [a, b] = [...pts.values()]; view.sx = pinch.sx * pinch.d / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)); draw(); return; }
+  if (mode === 'pt') { x0 = ux(p.x); const st = nice(2 * view.sx) / 10; if (Math.abs(x0 - Math.round(x0 / st) * st) < st / 4) x0 = +(Math.round(x0 / st) * st).toFixed(10); draw(); }
+  else if (mode === 'pan') { view.cx -= (p.x - last.x) * 2 * view.sx / W; view.cy += (p.y - last.y) * 2 * sy() / H; last = p; draw(); }
+});
+const up = (e) => { pts.delete(e.pointerId); if (!pts.size) { mode = null; plot.classList.remove('drag'); } else if (mode === 'pinch') { mode = 'pan'; last = [...pts.values()][0]; } };
+plot.addEventListener('pointerup', up); plot.addEventListener('pointercancel', up);
+plot.addEventListener('wheel', (e) => { e.preventDefault(); const r = plot.getBoundingClientRect(), x = ux(e.clientX - r.left), k = Math.exp(e.deltaY * 0.0015); view.cx = x + (view.cx - x) * k; view.sx *= k; draw(); }, { passive: false });
+addEventListener('resize', size);
+
+/* ---------- check my derivative ---------- */
+$('gc').onclick = () => {
+  if (!F) return; let g;
+  try { g = parse($('g').value); } catch (e) { $('gv').className = 'verdict bad'; $('gv').textContent = e.message; return; }
+  G = g; $('ku').hidden = false;
+  const a = ux(0), b = ux(W); let bad = null, n = 0;
+  for (let k = 0; k <= 200; k++) {
+    const x = a + (b - a) * (k + 0.37) / 201, m = d1(F, x), [l, r] = sides(F, x), y = g(x);
+    if (!Number.isFinite(m) || Math.abs(l - r) > 1e-3 * (1 + Math.abs(l) + Math.abs(r)) || Math.abs(m) > 1e6) continue;
+    n++;
+    if (!Number.isFinite(y) || Math.abs(y - m) > 1e-4 * (1 + Math.abs(m))) { bad = { x, y, m }; break; }
+  }
+  const v = $('gv');
+  if (!n) { v.className = 'verdict'; v.textContent = 'f has no derivative on this view. Move or zoom out.'; }
+  else if (!bad) { v.className = 'verdict ok'; v.textContent = '✓ Matches f′ everywhere on the screen.'; }
+  else { v.className = 'verdict bad'; v.textContent = `✗ Not f′. At x = ${fmt(bad.x, 3)} yours gives ${fmt(bad.y, 3)}, the slope is ${fmt(bad.m, 3)}. Turn on “Show f′” to compare.`; x0 = bad.x; }
+  draw();
+};
+$('g').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('gc').click(); });
+
+/* ---------- check a limit ---------- */
+const lim = (seq) => { const v = seq.map(F); const L = v[v.length - 1], P = v[v.length - 2]; if (!Number.isFinite(L)) return null; if (Math.abs(L) > 1e4 && Math.abs(L) > 5 * Math.abs(P)) return L > 0 ? Infinity : -Infinity; if (Math.abs(L - P) > 1e-3 * (1 + Math.abs(L))) return NaN; return Math.abs(L - Math.round(L * 1e4) / 1e4) < 1e-6 ? Math.round(L * 1e4) / 1e4 : L; };
+const pv = (s) => { s = String(s).trim().toLowerCase().replace('−', '-').replace(',', '.'); if (/^(\+)?(inf|infinity|∞)$/.test(s)) return Infinity; if (/^-(inf|infinity|∞)$/.test(s)) return -Infinity; if (/^(dne|none|no)$/.test(s)) return 'dne'; if (!s) return undefined; try { return parse(s)(0); } catch (e) { return undefined; } };
+$('lc').onclick = () => {
+  if (!F) return;
+  const a = pv($('la').value), mine = pv($('lv').value), out = $('lres');
+  if (a === undefined || a === 'dne') { out.className = 'verdict bad'; out.textContent = 'Type the number x tends to (or inf).'; return; }
+  const ks = [1, 2, 3, 4, 5, 6], rows = [];
+  let left, right;
+  if (Number.isFinite(a)) {
+    const L = ks.map((k) => a - Math.pow(10, -k)), Rr = ks.map((k) => a + Math.pow(10, -k));
+    left = lim(L); right = lim(Rr);
+    ks.forEach((k, i) => rows.push(`<tr><td>${fmt(L[i], 7)}</td><td>${fmt(F(L[i]), 6)}</td><td>${fmt(Rr[i], 7)}</td><td>${fmt(F(Rr[i]), 6)}</td></tr>`));
+    $('ltab').innerHTML = `<table class="lt"><tr><th>x ↗</th><th>f(x)</th><th>x ↘</th><th>f(x)</th></tr>${rows.join('')}</table>`;
+    zoomTo(a, 1.5); x0 = a;
+  } else {
+    const xs = ks.map((k) => Math.sign(a) * Math.pow(10, k)); left = right = lim(xs);
+    $('ltab').innerHTML = `<table class="lt"><tr><th>x</th><th>f(x)</th></tr>${xs.map((x) => `<tr><td>${fmt(x)}</td><td>${fmt(F(x), 6)}</td></tr>`).join('')}</table>`;
+  }
+  const word = (v) => v === null ? 'undefined' : Number.isNaN(v) ? 'no single value' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : fmt(v);
+  let truth, why;
+  if (Number.isFinite(a) && (left !== right && !(Number.isFinite(left) && Number.isFinite(right) && Math.abs(left - right) < 1e-3))) { truth = 'dne'; why = `From the left it heads for ${word(left)}, from the right for ${word(right)}.`; }
+  else if (left === null || Number.isNaN(left)) { truth = 'dne'; why = 'The values never settle.'; }
+  else { truth = left; why = `${Number.isFinite(a) ? 'Both sides head for' : 'It heads for'} ${word(left)}.`; }
+  if (mine === undefined) { out.className = 'verdict'; out.textContent = why; }
+  else { const ok = truth === 'dne' ? mine === 'dne' || (Math.abs(mine) === Infinity && truth === 'dne' && left === right) : (Math.abs(truth) === Infinity ? mine === truth : Number.isFinite(mine) && Math.abs(mine - truth) < 1e-3 * (1 + Math.abs(truth))); out.className = 'verdict ' + (ok ? 'ok' : 'bad'); out.textContent = (ok ? '✓ ' : '✗ ') + why; }
+  draw();
+};
+$('lv').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lc').click(); });
+
+/* ---------- share ---------- */
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); };
+$('share').onclick = async () => { const u = location.origin + location.pathname + '#f=' + encodeURIComponent($('f').value); try { await navigator.clipboard.writeText(u); toast('Link copied'); } catch (e) { prompt('Copy this link', u); } };
+
+const hp = new URLSearchParams(location.hash.slice(1));
+let start = hp.get('f'); if (!start) { try { start = localStorage.getItem(KEY); } catch (e) {} }
+hset(); setF(start || EX[0][0]); size();
+}
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="Mechanics problems to work out on paper, then test in free PhET simulations: projectiles, forces, energy, collisions, vectors."><meta property="og:title" content="Simulations · Varro"><meta property="og:description" content="Mechanics problems to work out on paper, then test in free PhET simulations: projectiles, forces, energy, collisions, vectors."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/sims/"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulations · PHYS-150 · Varro</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../../assets/play.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));column-gap:36px}
+.c{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.c .n{font:900 30px/1 Inter,sans-serif;letter-spacing:-.05em;grid-row:span 3;padding-top:2px}
+.c h3{margin:0;font:800 19px/1.2 Inter,sans-serif;letter-spacing:-.02em}
+.c h3 small{font:700 13px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.c .goal{margin:2px 0 6px;color:#333}
+.c .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.c .row input{width:7.5em}
+.c .r{font:800 14px Inter,sans-serif}
+.c .goal,.c .row,.c .work,.c .q{grid-column:2}
+.c .q{font:800 14px Inter,sans-serif;margin:0 0 4px}
+.c .work{display:none;margin:8px 0 0;font-size:15px}.c .work.on{display:block}
+.c .work p{margin:4px 0}
+.c.done .n{color:var(--co)}
+/* the sim view */
+#view{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:30}
+#view.on{display:flex}
+.vbar{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--ink)}
+.vbar button{border:0;background:var(--ink);color:#fff;font:800 14px Inter,sans-serif;padding:8px 14px;min-height:44px}
+.vbar button:hover{background:var(--co);color:#fff}
+.vbar span{font:900 18px Inter,sans-serif;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task{padding:8px 14px;border-bottom:1px solid var(--line);font:600 14px/1.4 Inter,sans-serif;color:#333}
+.task b{color:var(--co)}
+#fr{flex:1;width:100%;border:0}
+.credit{font-size:12px;color:var(--mut);padding:4px 14px;border-top:1px solid var(--line)}
+.credit a{color:var(--mut)}
+</style>
+</head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">PHYS-150</a><i>›</i><span aria-current="page">Simulations</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap">
+<h1>Simulations<em>.</em></h1>
+<p class="lede">Work it out on paper, type your answer, then open the simulation and make it happen.</p>
+<div class="list" id="list"></div>
+<p class="note">Simulations by PhET Interactive Simulations, University of Colorado Boulder, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> (<a href="https://phet.colorado.edu" target="_blank" rel="noopener">https://phet.colorado.edu</a>). They use g = 9.81 m/s², so the answers here do too.</p>
+</div>
+<div id="view"><div class="vbar"><button id="back" type="button">‹ Simulations</button><span id="vt"></span></div><div class="task" id="task"></div><iframe id="fr" title="PhET simulation" allow="fullscreen"></iframe><div class="credit">Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY-NC 4.0 (<a href="https://phet.colorado.edu" target="_blank" rel="noopener">https://phet.colorado.edu</a>).</div></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const sim = (n) => `https://phet.colorado.edu/sims/html/${n}/latest/${n}_all.html`;
+/* [lecture, title, sim, goal (what to do in the sim), question, answers (any one is right), unit, working (TeX lines)] */
+const g = 9.81;
+const S = [
+ ['1', 'Add two vectors', 'vector-addition', 'In <b>Explore 2D</b>, draw <b>a</b> = (4, 3) and <b>b</b> = (−1, 2), turn on the sum, and read its length.', '|a + b| =', [Math.hypot(3, 5)], '', ['\\vec a + \\vec b = (4 - 1,\\; 3 + 2) = (3, 5)', '|\\vec a + \\vec b| = \\sqrt{3^2 + 5^2} = 5.83', '\\theta = \\tan^{-1}(5/3) = 59.0^\\circ']],
+ ['3', 'Hit the target', 'projectile-motion', 'In <b>Intro</b>, set height 0 m and speed 15 m/s. Put the target at 20 m and find an angle that hits it.', 'An angle that lands at 20 m (°)', [Math.asin((20 * g) / 225) * 90 / Math.PI, 90 - Math.asin((20 * g) / 225) * 90 / Math.PI], '°', ['R = \\dfrac{u^2 \\sin 2\\theta}{g} \\Rightarrow \\sin 2\\theta = \\dfrac{20 \\cdot 9.81}{15^2} = 0.872', '2\\theta = 60.7^\\circ \\text{ or } 119.3^\\circ', '\\theta = 30.4^\\circ \\text{ or } 59.6^\\circ \\text{ (both land at 20 m)}']],
+ ['3', 'Fired sideways', 'projectile-motion', 'In <b>Intro</b>, raise the cannon to 10 m, angle 0°, speed 12 m/s. Fire, then tap the landing point on the path to read its range.', 'It lands at x = (m)', [12 * Math.sqrt((2 * 10) / g)], 'm', ['y: \\; 10 = \\tfrac12 (9.81)\\, t^2 \\Rightarrow t = 1.43\\text{ s}', 'x: \\; x = 12 \\cdot 1.43 = 17.1\\text{ m}']],
+ ['4', 'Push a box', 'forces-and-motion-basics', 'In <b>Acceleration</b>, no friction, a 50 kg box. Push with 100 N and turn on the acceleration readout.', 'a = (m/s²)', [2], 'm/s²', ['F = ma \\Rightarrow a = \\dfrac{100}{50} = 2\\text{ m/s}^2']],
+ ['4', 'Friction takes its share', 'forces-and-motion-basics', 'In <b>Friction</b>, a 50 kg box. Push hard enough that it slides, then read the push and the friction force (turn on Forces and Values).', 'If you push 200 N and friction reads 94 N, a = (m/s²)', [(200 - 94) / 50], 'm/s²', ['\\Sigma F = 200 - 94 = 106\\text{ N}', 'a = \\dfrac{106}{50} = 2.12\\text{ m/s}^2', '\\mu_k = \\dfrac{94}{50 \\cdot 9.81} = 0.19']],
+ ['7', 'Speed at the bottom', 'energy-skate-park-basics', 'In <b>Intro</b>, turn on the grid and the speed meter. Drop the skater from 5 m above the bottom of the ramp, no friction.', 'Speed at the bottom (m/s)', [Math.sqrt(2 * g * 5)], 'm/s', ['mgh = \\tfrac12 m v^2 \\Rightarrow v = \\sqrt{2gh}', 'v = \\sqrt{2 \\cdot 9.81 \\cdot 5} = 9.90\\text{ m/s}', '\\text{The mass cancels: try another skater.}']],
+ ['7', 'Halfway down', 'energy-skate-park-basics', 'Same drop from 5 m. Turn on the bar graph and watch the bars when the skater is 2.5 m up.', 'Speed at 2.5 m (m/s)', [Math.sqrt(2 * g * 2.5)], 'm/s', ['K = mg(5 - 2.5) \\Rightarrow v = \\sqrt{2 \\cdot 9.81 \\cdot 2.5} = 7.00\\text{ m/s}', '\\text{Half the height lost, half the energy kinetic, but not half the speed.}']],
+ ['8', 'A bounce', 'collision-lab', 'In <b>Explore 1D</b>, elasticity 100%. Ball 1: 0.5 kg at 1.0 m/s. Ball 2: 1.5 kg at rest. Predict ball 1 after the hit.', 'v₁ after (m/s)', [(0.5 - 1.5) / 2 * 1], 'm/s', ['v_1 = \\dfrac{m_1 - m_2}{m_1 + m_2}\\,u_1 = \\dfrac{0.5 - 1.5}{2.0}(1.0) = -0.5\\text{ m/s}', 'v_2 = \\dfrac{2m_1}{m_1 + m_2}\\,u_1 = 0.5\\text{ m/s}', '\\text{Check: } p = 0.5 \\text{ before and } 0.5(-0.5) + 1.5(0.5) = 0.5 \\text{ after}']],
+ ['8', 'They stick', 'collision-lab', 'Same balls, elasticity 0% (they stick together).', 'Speed together (m/s)', [0.5 / 2], 'm/s', ['m_1 u_1 = (m_1 + m_2)\\,v', 'v = \\dfrac{0.5 \\cdot 1.0}{2.0} = 0.25\\text{ m/s}', 'K \\text{ before} = 0.25\\text{ J},\\; K\\text{ after} = 0.0625\\text{ J: 75\\% turned to heat}']],
+];
+const KEY = 'varro:p150sims';
+let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const tex = (s, el) => { if (window.katex) { try { katex.render(s, el, { throwOnError: false }); return; } catch (e) {} } el.textContent = s; };
+const num = (s) => Number(String(s).trim().replace(',', '.').replace('−', '-'));
+const draw = () => {
+ $('list').innerHTML = S.map((s, i) => `<article class="c${done[i] ? ' done' : ''}" id="c${i}"><span class="n">0${s[0]}</span><h3>${s[1]}<small>L${s[0]}</small></h3><p class="goal">${s[3]}</p><p class="q">${s[4]}</p>
+  <div class="row"><input inputmode="decimal" id="a${i}" aria-label="${s[4]}" autocomplete="off"><button type="button" data-k="${i}">Check</button><span class="r" id="r${i}"></span><button class="go" type="button" data-o="${i}" ${done[i] ? '' : 'disabled'} title="Check your answer first">Try it in the sim</button></div>
+  <div class="work" id="w${i}">${s[7].map(() => '<p></p>').join('')}</div></article>`).join('');
+ S.forEach((s, i) => { $('w' + i).querySelectorAll('p').forEach((p, k) => tex(s[7][k], p)); if (done[i]) $('w' + i).classList.add('on'); });
+};
+const check = (i) => {
+ const s = S[i], x = num($('a' + i).value), r = $('r' + i);
+ if (!$('a' + i).value.trim() || isNaN(x)) { r.textContent = ''; return; }
+ const ok = s[5].some((v) => Math.abs(x - v) <= Math.max(0.02, Math.abs(v) * 0.02));
+ r.className = 'r ' + (ok ? 'ok' : 'bad');
+ r.textContent = ok ? '✓ now test it' : '✗ try again, or open the sim and find out';
+ $('w' + i).classList.toggle('on', ok);
+ document.querySelector(`[data-o="${i}"]`).disabled = false;
+ if (ok) { done[i] = 1; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} $('c' + i).classList.add('done'); }
+};
+const open = (i) => { const s = S[i]; $('vt').textContent = s[1]; $('task').innerHTML = s[3]; $('fr').src = sim(s[2]); $('view').classList.add('on'); document.body.style.overflow = 'hidden'; history.pushState({ v: i }, '', '#' + s[2]); };
+const close = () => { $('view').classList.remove('on'); $('fr').src = 'about:blank'; document.body.style.overflow = ''; };
+$('back').onclick = () => { if (history.state && history.state.v != null) history.back(); else close(); };
+addEventListener('popstate', () => close());
+$('list').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) check(+b.dataset.k); if (b.dataset.o) open(+b.dataset.o); });
+$('list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id && e.target.id[0] === 'a') check(+e.target.id.slice(1)); });
+if (window.katex) draw(); else { draw(); addEventListener('load', draw); }
+}
+</script>
+</body></html>

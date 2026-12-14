@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="Draw any graph and see what it is: degrees, Euler, Hamilton, planar bounds. Run Dijkstra, Kruskal, Prim, BFS and DFS on it one step at a time."><meta property="og:title" content="Graph sandbox · Varro"><meta property="og:description" content="Draw any graph and see what it is: degrees, Euler, Hamilton, planar bounds. Run Dijkstra, Kruskal, Prim, BFS and DFS on it one step at a time."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/sandbox/"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph sandbox · MATH-101 · Varro</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../../assets/play.css">
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.board{border:1px solid var(--ink);background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{display:block;width:100%;height:auto}
+.board text{font-family:Inter,sans-serif}
+.e line{stroke:#111;stroke-width:2.2}
+.e .hit{stroke:transparent;stroke-width:22;cursor:pointer}
+.e.sel line.v{stroke:var(--co);stroke-width:4}
+.e.tree line.v{stroke:var(--co);stroke-width:6}
+.e.try line.v{stroke:var(--co);stroke-width:3;stroke-dasharray:7 5}
+.e.rej line.v{stroke:var(--cr);stroke-width:2.5;stroke-dasharray:3 5;opacity:.7}
+.e.dim line.v{stroke:#D5D5D5}
+.e .w{font:800 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5;stroke-linejoin:round;pointer-events:none}
+.e.tree .w,.e.try .w{fill:var(--co)}
+.e .ord{font:900 12px Inter,sans-serif;fill:#fff}
+.e .ordb{fill:var(--co)}
+.v circle.b{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;stroke-width:1.2;filter:url(#gsh);cursor:pointer}
+.v.sel circle.b{stroke:var(--ink);stroke-width:3;stroke-opacity:1}
+.v.done circle.b,.v.cur circle.b{fill:url(#gbeadOn);stroke:none}
+.v.cur circle.ring{stroke:var(--co);stroke-width:3;fill:none}
+.v.seen circle.b{stroke:var(--co);stroke-width:3;stroke-opacity:1}
+.v.odd text.l{fill:var(--cr)}
+.v text.l{font:900 17px Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.v.done text.l,.v.cur text.l{fill:#fff}
+.v .tag{font:800 12px Inter,sans-serif;fill:var(--co);paint-order:stroke;stroke:#fff;stroke-width:4;pointer-events:none}
+.v .tag.p{fill:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tools .sp{flex:1}
+.hint{color:var(--mut);font-size:13px;margin:4px 0 0}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts li b{font-weight:800;text-align:right}
+.facts li.y b{color:var(--co)}.facts li.n b{color:var(--cr)}
+.facts small{color:var(--mut);font-weight:600}
+.sel-box{border:1px solid var(--ink);padding:10px 12px;margin-bottom:14px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.sel-box.on{display:flex}
+.sel-box b{font:900 18px Inter,sans-serif}
+.run{border:1px solid var(--ink);padding:12px}
+.run .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.say{font:700 15px/1.45 Inter,sans-serif;min-height:3em;margin:10px 0 6px}
+.say .c{color:var(--co)}
+.prog{height:3px;background:var(--line);margin:8px 0}.prog i{display:block;height:100%;background:var(--co);width:0;transition:width .2s}
+#tab{overflow-x:auto}
+table.dt{border-collapse:collapse;font:13px var(--mono);width:100%;margin-top:6px;white-space:nowrap}
+table.dt td,table.dt th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+table.dt th{font:800 12px Inter,sans-serif}
+table.dt td.p{background:var(--soft);font-weight:800;color:var(--co)}
+table.dt td.n{outline:2px solid var(--co);outline-offset:-2px}
+pre.mx{font:13px/1.5 var(--mono);margin:6px 0 0;overflow:auto}
+</style>
+</head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Graph sandbox</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter></defs></svg>
+<div class="wrap">
+<h1>Graph sandbox<em>.</em></h1>
+<p class="lede">Draw any graph. It tells you what it is, and runs the algorithms on it one step at a time.</p>
+<div class="tools">
+ <select id="pre" aria-label="Start from"><option value="">Start from…</option></select>
+ <button id="wt" type="button" aria-pressed="true">Weights</button>
+ <button id="mxb" type="button" aria-pressed="false">Matrix</button>
+ <span class="sp"></span>
+ <button id="share" type="button">Share link</button>
+ <button id="clr" type="button">Clear</button>
+</div>
+<div class="grid">
+ <div>
+  <div class="board" id="board"><svg id="sv" viewBox="0 0 800 520" role="img" aria-label="Your graph"></svg></div>
+  <p class="hint">Tap empty space for a vertex. Tap two vertices to join them (again to remove). Drag to move. Tap an edge to set its weight.</p>
+ </div>
+ <div>
+  <div class="sel-box" id="selb"></div>
+  <div class="run">
+   <div class="lbl"><span>Run</span><small id="runwho"></small></div>
+   <div class="row">
+    <select id="alg" aria-label="Algorithm">
+     <option value="dij">Dijkstra: shortest path</option>
+     <option value="kru">Kruskal: minimum spanning tree</option>
+     <option value="prim">Prim: minimum spanning tree</option>
+     <option value="bfs">Breadth-first search</option>
+     <option value="dfs">Depth-first search</option>
+     <option value="eul">Euler path or circuit</option>
+     <option value="ham">Hamilton cycle</option>
+    </select>
+    <button class="go" id="go" type="button">Start</button>
+   </div>
+   <div class="prog"><i id="pg"></i></div>
+   <div class="say" id="say">Pick an algorithm and press Start. Tap a vertex first to start from it.</div>
+   <div class="row"><button id="back" type="button" disabled>‹ Back</button><button id="next" type="button" disabled>Next ›</button><button id="play" type="button" disabled>Play</button><button id="stop" type="button" disabled>Stop</button></div>
+   <div id="tab"></div>
+  </div>
+  <h2>What it is</h2>
+  <ul class="facts" id="facts"></ul>
+  <pre class="mx" id="mx" hidden></pre>
+ </div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const W = 800, H = 520, RAD = 21;
+let G = { v: [], e: [] }; // v: {id, x, y}; e: {a, b, w}
+let sel = null, selE = null, run = null, at = 0, timer = null;
+const KEY = 'varro:m101sandbox';
+const name = (i) => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + (i % 26)) + Math.floor(i / 26));
+const nextId = () => { const used = new Set(G.v.map((v) => v.id)); for (let i = 0; ; i++) if (!used.has(name(i))) return name(i); };
+const ek = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+const edge = (a, b) => G.e.find((e) => ek(e.a, e.b) === ek(a, b));
+const sortIds = (a) => a.slice().sort((x, y) => x.length - y.length || x.localeCompare(y));
+const nb = (id) => sortIds(G.e.filter((e) => e.a === id || e.b === id).map((e) => (e.a === id ? e.b : e.a)));
+const deg = (id) => G.e.filter((e) => e.a === id || e.b === id).length;
+const wOf = (a, b) => edge(a, b).w;
+
+/* ---------- presets ---------- */
+const circle = (n, r = 190, cx = 400, cy = 260, rot = -Math.PI / 2) => Array.from({ length: n }, (_, i) => ({ id: name(i), x: Math.round(cx + r * Math.cos(rot + (2 * Math.PI * i) / n)), y: Math.round(cy + r * Math.sin(rot + (2 * Math.PI * i) / n)) }));
+const E = (s) => s.split(' ').map((t) => { const [ab, w] = t.split(':'); return { a: ab[0], b: ab[1], w: w ? +w : 1 }; });
+const PRE = {
+ 'Dijkstra': { v: [{ id: 'A', x: 90, y: 260 }, { id: 'B', x: 260, y: 110 }, { id: 'C', x: 260, y: 410 }, { id: 'D', x: 450, y: 110 }, { id: 'E', x: 450, y: 410 }, { id: 'F', x: 620, y: 260 }, { id: 'G', x: 730, y: 110 }], e: E('AB:7 AC:9 BC:10 BD:15 CE:11 CD:2 DF:6 EF:9 DG:13 FG:4 AE:14') },
+ 'Kruskal': { v: [{ id: 'A', x: 120, y: 120 }, { id: 'B', x: 360, y: 90 }, { id: 'C', x: 640, y: 120 }, { id: 'D', x: 120, y: 400 }, { id: 'E', x: 380, y: 300 }, { id: 'F', x: 660, y: 410 }], e: E('AB:4 AD:3 BE:5 BC:8 CE:6 CF:7 DE:2 EF:9 AE:6 DF:10') },
+ 'Euler path (the house)': { v: [{ id: 'A', x: 400, y: 70 }, { id: 'B', x: 230, y: 200 }, { id: 'C', x: 570, y: 200 }, { id: 'D', x: 230, y: 440 }, { id: 'E', x: 570, y: 440 }], e: E('AB AC BC BD CE DE BE CD') },
+ 'K5': { v: circle(5), e: [] },
+ 'K3,3': { v: [0, 1, 2].map((i) => ({ id: name(i), x: 200 + 200 * i, y: 110 })).concat([0, 1, 2].map((i) => ({ id: name(i + 3), x: 200 + 200 * i, y: 410 }))), e: E('AD AE AF BD BE BF CD CE CF') },
+ 'Cycle C6': { v: circle(6), e: E('AB BC CD DE EF FA') },
+ 'Petersen': { v: circle(5, 210).concat(circle(5, 95).map((v, i) => ({ ...v, id: name(i + 5) }))), e: E('AB BC CD DE EA AF BG CH DI EJ FH HJ JG GI IF') },
+ 'A tree': { v: [{ id: 'A', x: 400, y: 70 }, { id: 'B', x: 220, y: 220 }, { id: 'C', x: 580, y: 220 }, { id: 'D', x: 120, y: 400 }, { id: 'E', x: 300, y: 400 }, { id: 'F', x: 500, y: 400 }, { id: 'G', x: 680, y: 400 }], e: E('AB AC BD BE CF CG') },
+};
+PRE['K5'].e = (() => { const r = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) r.push({ a: name(i), b: name(j), w: 1 }); return r; })();
+$('pre').innerHTML += Object.keys(PRE).map((k) => `<option>${k}</option>`).join('');
+$('pre').onchange = () => { const p = PRE[$('pre').value]; if (p) { G = JSON.parse(JSON.stringify(p)); $('wt').setAttribute('aria-pressed', String(G.e.some((e) => e.w !== 1))); sel = selE = null; stop(); changed(); } $('pre').value = ''; };
+
+/* ---------- facts ---------- */
+const comps = () => { const seen = new Set(), out = []; for (const v of G.v) { if (seen.has(v.id)) continue; const c = [], st = [v.id]; seen.add(v.id); while (st.length) { const u = st.pop(); c.push(u); for (const w of nb(u)) if (!seen.has(w)) { seen.add(w); st.push(w); } } out.push(c); } return out; };
+const hamCycle = () => { const n = G.v.length; if (n < 3 || n > 12) return null; const ids = sortIds(G.v.map((v) => v.id)), adj = new Map(ids.map((i) => [i, new Set(nb(i))])); const path = [ids[0]], used = new Set(path); let calls = 0; const go = () => { if (++calls > 400000) return false; if (path.length === n) return adj.get(path[n - 1]).has(path[0]); for (const w of adj.get(path[path.length - 1])) { if (used.has(w)) continue; path.push(w); used.add(w); if (go()) return true; path.pop(); used.delete(w); } return false; }; return go() ? path.slice() : calls > 400000 ? 'slow' : false; };
+const bip = () => { const col = {}; for (const v of G.v) { if (col[v.id] != null) continue; col[v.id] = 0; const q = [v.id]; while (q.length) { const u = q.shift(); for (const w of nb(u)) { if (col[w] == null) { col[w] = 1 - col[u]; q.push(w); } else if (col[w] === col[u]) return false; } } } return true; };
+function facts() {
+  const n = G.v.length, m = G.e.length, L = [];
+  const li = (k, v, cls = '', sm = '') => L.push(`<li class="${cls}"><span>${k}${sm ? ` <small>${sm}</small>` : ''}</span><b>${v}</b></li>`);
+  if (!n) { $('facts').innerHTML = '<li><span>Tap the board to add a vertex.</span></li>'; $('mx').textContent = ''; return; }
+  const ds = G.v.map((v) => deg(v.id)), odd = sortIds(G.v.filter((v) => deg(v.id) % 2).map((v) => v.id)), C = comps(), conn = C.length === 1;
+  li('Vertices, edges', `n = ${n}, e = ${m}`);
+  li('Degrees', ds.slice().sort((a, b) => b - a).join(', '), '', `sum ${ds.reduce((a, b) => a + b, 0)} = 2e`);
+  li('Connected', conn ? 'yes' : `no, ${C.length} pieces`, conn ? 'y' : 'n');
+  const iso = G.v.filter((v) => !deg(v.id)).length;
+  const eulOK = conn || C.filter((c) => c.length > 1).length === 1;
+  li('Euler', !m ? '—' : !eulOK ? 'no: not connected' : odd.length === 0 ? 'circuit (all even)' : odd.length === 2 ? `path ${odd[0]} to ${odd[1]}` : `no: ${odd.length} odd vertices`, !m ? '' : eulOK && odd.length <= 2 && (odd.length !== 1) ? 'y' : 'n', odd.length ? `odd: ${odd.join(' ')}` : '');
+  if (n >= 3) { const dirac = ds.every((d) => d >= n / 2); li('Dirac', dirac ? 'applies: Hamiltonian' : `no: needs every degree ≥ ${n / 2}`, dirac ? 'y' : '', dirac ? '' : 'it can still be Hamiltonian'); }
+  if (n >= 3) { const h = hamCycle(); li('Hamilton cycle', h === 'slow' ? 'too many to search' : h ? h.concat(h[0]).join(' ') : n > 12 ? 'too big to search' : 'none', h && h !== 'slow' ? 'y' : h === false ? 'n' : ''); }
+  li('Tree', conn && m === n - 1 ? 'yes: connected, e = n − 1' : 'no', conn && m === n - 1 ? 'y' : '');
+  li('Bipartite', bip() ? 'yes' : 'no: it has an odd cycle', bip() ? 'y' : '');
+  if (n >= 3 && conn) li('Planar bound', m <= 3 * n - 6 ? `e ≤ 3n − 6 holds (${m} ≤ ${3 * n - 6})` : `e > 3n − 6: not planar`, m <= 3 * n - 6 ? '' : 'n', m <= 3 * n - 6 ? 'does not prove planar' : '');
+  if (n >= 3 && conn && bip() && m > 2 * n - 4) li('Bipartite bound', `e > 2n − 4: not planar`, 'n');
+  if (conn && m >= n - 1 && n >= 2 && m <= 3 * n - 6 && !(bip() && n >= 3 && m > 2 * n - 4)) li('Faces if planar', `f = e − n + 2 = ${m - n + 2}`, '', 'Euler’s formula');
+  $('facts').innerHTML = L.join('');
+  const ids = sortIds(G.v.map((v) => v.id)), wt = weighted();
+  $('mx').textContent = '    ' + ids.map((i) => i.padStart(3)).join('') + '\n' + ids.map((a) => a.padEnd(4) + ids.map((b) => String(edge(a, b) ? (wt ? wOf(a, b) : 1) : 0).padStart(3)).join('')).join('\n');
+}
+const weighted = () => $('wt').getAttribute('aria-pressed') === 'true';
+
+/* ---------- drawing ---------- */
+const sv = $('sv');
+let frame = null;
+function draw() {
+  const f = frame || {}, VS = f.v || {}, ES = f.e || {}, TAG = f.tag || {}, ORD = f.ord || {}, wt = weighted();
+  let h = '';
+  for (const e of G.e) {
+    const a = G.v.find((v) => v.id === e.a), b = G.v.find((v) => v.id === e.b), k = ek(e.a, e.b), st = ES[k] || (f.dimRest ? 'dim' : '');
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    h += `<g class="e ${st}${selE === k ? ' sel' : ''}" data-e="${k}"><line class="v" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><line class="hit" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+    if (wt) h += `<text class="w" x="${mx}" y="${my - 6}" text-anchor="middle">${e.w}</text>`;
+    if (ORD[k]) h += `<circle class="ordb" cx="${mx}" cy="${my + (wt ? 12 : 0)}" r="10"/><text class="ord" x="${mx}" y="${my + (wt ? 16 : 4)}" text-anchor="middle">${ORD[k]}</text>`;
+    h += '</g>';
+  }
+  for (const v of G.v) {
+    const st = VS[v.id] || '', odd = !run && deg(v.id) % 2 === 1;
+    h += `<g class="v ${st}${sel === v.id ? ' sel' : ''}${odd ? ' odd' : ''}" data-v="${v.id}"><circle class="b" cx="${v.x}" cy="${v.y}" r="${RAD}"/>${st === 'cur' ? `<circle class="ring" cx="${v.x}" cy="${v.y}" r="${RAD + 6}"/>` : ''}<text class="l" x="${v.x}" y="${v.y + 6}" text-anchor="middle">${v.id}</text>`;
+    if (TAG[v.id] != null) { const t = TAG[v.id]; h += `<text class="tag ${t.p ? 'p' : ''}" x="${v.x}" y="${v.y - RAD - 8}" text-anchor="middle">${t.s}</text>`; }
+    h += '</g>';
+  }
+  sv.innerHTML = h;
+}
+function selBox() {
+  const b = $('selb');
+  if (sel) { b.innerHTML = `<b>${sel}</b><span>degree ${deg(sel)}${nb(sel).length ? ', joined to ' + nb(sel).join(', ') : ''}</span><span style="flex:1"></span><button type="button" id="dv">Delete vertex</button>`; b.classList.add('on'); $('dv').onclick = () => { G.e = G.e.filter((e) => e.a !== sel && e.b !== sel); G.v = G.v.filter((v) => v.id !== sel); sel = null; changed(); }; }
+  else if (selE) { const e = G.e.find((x) => ek(x.a, x.b) === selE); b.innerHTML = `<b>${e.a}–${e.b}</b><label style="display:flex;gap:6px;align-items:center">weight <input type="number" id="ew" value="${e.w}" step="any" style="width:6em"></label><span style="flex:1"></span><button type="button" id="de">Delete edge</button>`; b.classList.add('on'); const inp = $('ew'); inp.oninput = () => { const x = parseFloat(inp.value); if (Number.isFinite(x)) { e.w = x; if (!weighted()) $('wt').setAttribute('aria-pressed', 'true'); save(); draw(); facts(); } }; $('de').onclick = () => { G.e = G.e.filter((x) => x !== e); selE = null; changed(); }; }
+  else b.classList.remove('on');
+  $('runwho').textContent = sel ? `from ${sel}` : G.v.length ? `from ${sortIds(G.v.map((v) => v.id))[0]}` : '';
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ G, w: weighted() })); } catch (e) {} };
+const changed = () => { if (run) stop(); save(); draw(); facts(); selBox(); };
+
+/* ---------- editing by touch ---------- */
+const pt = (e) => { const p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(sv.getScreenCTM().inverse()); return { x: Math.max(RAD, Math.min(W - RAD, q.x)), y: Math.max(RAD, Math.min(H - RAD, q.y)) }; };
+let drag = null;
+sv.addEventListener('pointerdown', (e) => {
+  const vg = e.target.closest('[data-v]'), eg = e.target.closest('[data-e]'), p = pt(e);
+  if (vg) { drag = { id: vg.dataset.v, x0: p.x, y0: p.y, moved: false }; sv.setPointerCapture(e.pointerId); return; }
+  drag = { tap: eg ? eg.dataset.e : 'empty', x0: p.x, y0: p.y };
+});
+sv.addEventListener('pointermove', (e) => {
+  if (!drag || !drag.id) return; const p = pt(e);
+  if (!drag.moved && Math.hypot(p.x - drag.x0, p.y - drag.y0) < 6) return;
+  drag.moved = true; const v = G.v.find((x) => x.id === drag.id); v.x = Math.round(p.x); v.y = Math.round(p.y); draw();
+});
+sv.addEventListener('pointerup', (e) => {
+  if (!drag) return; const d = drag; drag = null; const p = pt(e);
+  if (d.id) {
+    if (d.moved) { save(); return; }
+    if (run) return;
+    selE = null;
+    if (sel && sel !== d.id) { const ex = edge(sel, d.id); if (ex) G.e = G.e.filter((x) => x !== ex); else G.e.push({ a: sel, b: d.id, w: 1 }); sel = null; changed(); }
+    else { sel = sel === d.id ? null : d.id; draw(); selBox(); }
+    return;
+  }
+  if (run) return;
+  if (Math.hypot(p.x - d.x0, p.y - d.y0) > 8) return;
+  if (d.tap !== 'empty') { selE = selE === d.tap ? null : d.tap; sel = null; draw(); selBox(); return; }
+  if (sel || selE) { sel = selE = null; draw(); selBox(); return; }
+  if (G.v.some((v) => Math.hypot(v.x - p.x, v.y - p.y) < RAD * 2.2)) return;
+  G.v.push({ id: nextId(), x: Math.round(p.x), y: Math.round(p.y) }); changed();
+});
+$('wt').onclick = () => { $('wt').setAttribute('aria-pressed', String(!weighted())); save(); draw(); facts(); };
+$('mxb').onclick = () => { const on = $('mxb').getAttribute('aria-pressed') !== 'true'; $('mxb').setAttribute('aria-pressed', String(on)); $('mx').hidden = !on; };
+$('clr').onclick = () => { G = { v: [], e: [] }; sel = selE = null; changed(); };
+
+/* ---------- algorithms: each returns a list of frames ---------- */
+const startV = () => sel || sortIds(G.v.map((v) => v.id))[0];
+const ALG = {
+ dij() {
+  const s = startV(), ids = sortIds(G.v.map((v) => v.id)), wt = weighted();
+  let t = ids.filter((x) => x !== s).reverse()[0]; // the far end: last by name
+  const F = [], D = {}, P = {}, prev = {}; let order = 0;
+  ids.forEach((i) => (D[i] = Infinity)); D[s] = 0;
+  const tag = () => Object.fromEntries(ids.map((i) => [i, { s: P[i] ? `${P[i]} | ${D[i]}` : D[i] === Infinity ? '∞' : String(D[i]), p: !!P[i] }]));
+  const tab = (nw) => `<table class="dt"><tr><th></th>${ids.map((i) => `<th>${i}</th>`).join('')}</tr><tr><th>label</th>${ids.map((i) => `<td class="${P[i] ? 'p' : ''}${nw === i ? ' n' : ''}">${P[i] ? P[i] + ' | ' : ''}${D[i] === Infinity ? '∞' : D[i]}</td>`).join('')}</tr></table>`;
+  const tree = () => Object.fromEntries(Object.entries(prev).filter(([v]) => P[v]).map(([v, u]) => [ek(u, v), 'tree']));
+  const vs = (cur) => Object.fromEntries(ids.map((i) => [i, i === cur ? 'cur' : P[i] ? 'done' : D[i] < Infinity ? 'seen' : '']));
+  F.push({ v: vs(), tag: tag(), e: {}, say: `Start at <span class="c">${s}</span> with label 0; every other vertex ∞.${wt ? '' : ' (Weights off: every edge counts 1.)'}`, tab: tab() });
+  for (;;) {
+    const open = ids.filter((i) => !P[i] && D[i] < Infinity); if (!open.length) break;
+    const u = open.reduce((a, b) => (D[b] < D[a] ? b : a));
+    P[u] = ++order;
+    F.push({ v: vs(u), tag: tag(), e: tree(), say: `Smallest temporary label on the whole page: <span class="c">${u} (${D[u]})</span>. Box it: order ${order}.`, tab: tab(u) });
+    for (const w of nb(u)) {
+      if (P[w]) continue; const c = D[u] + (wt ? wOf(u, w) : 1), k = ek(u, w);
+      if (c < D[w]) { const old = D[w]; D[w] = c; prev[w] = u; F.push({ v: vs(u), tag: tag(), e: { ...tree(), [k]: 'try' }, say: `${w}: ${D[u]} + ${wt ? wOf(u, w) : 1} = ${c}, smaller than ${old === Infinity ? '∞' : old}. New label ${c}.`, tab: tab(w) }); }
+      else F.push({ v: vs(u), tag: tag(), e: { ...tree(), [k]: 'rej' }, say: `${w}: ${D[u]} + ${wt ? wOf(u, w) : 1} = ${c}, not smaller than ${D[w]}. Keep ${D[w]}.`, tab: tab(w) });
+    }
+  }
+  const far = ids.filter((i) => P[i] && i !== s);
+  const pathTo = (x) => { const p = [x]; while (p[0] !== s) p.unshift(prev[p[0]]); return p; };
+  const ends = far.length ? far : [];
+  const sum = ends.map((x) => `${x} ${D[x]}`).join(', ');
+  const tgt = ends.includes(t) ? t : ends[ends.length - 1];
+  if (tgt) { const p = pathTo(tgt), pe = {}; for (let i = 1; i < p.length; i++) pe[ek(p[i - 1], p[i])] = 'tree'; F.push({ v: Object.fromEntries(p.map((i) => [i, 'done'])), tag: tag(), e: pe, dimRest: true, say: `Done. Shortest ${s} → ${tgt} = <span class="c">${D[tgt]}</span>, along ${p.join(' ')}. Tap a vertex and Start again to change the start. All: ${sum}.`, tab: tab() }); }
+  return F;
+ },
+ kru() {
+  const wt = weighted(), es = G.e.slice().sort((a, b) => (wt ? a.w - b.w : 0) || ek(a.a, a.b).localeCompare(ek(b.a, b.b))), par = {}, F = [], E = {}; let total = 0, k = 0;
+  const find = (x) => (par[x] && par[x] !== x ? (par[x] = find(par[x])) : x);
+  F.push({ e: {}, say: `List the edges from lightest to heaviest: ${es.map((e) => `${e.a}${e.b}${wt ? ' ' + e.w : ''}`).join(', ')}.` });
+  for (const e of es) {
+    if (k === G.v.length - 1) break;
+    const ra = find(e.a), rb = find(e.b), key = ek(e.a, e.b);
+    if (ra !== rb) { par[ra] = rb; E[key] = 'tree'; total += wt ? e.w : 1; k++; F.push({ e: { ...E }, v: vt(E), say: `${e.a}${e.b}${wt ? ` (${e.w})` : ''}: no cycle, take it. Total ${total}.` }); }
+    else F.push({ e: { ...E, [key]: 'rej' }, v: vt(E), say: `${e.a}${e.b}${wt ? ` (${e.w})` : ''}: ${e.a} and ${e.b} are already joined, it would make a cycle. Skip.` });
+  }
+  F.push({ e: { ...E }, v: vt(E), dimRest: true, say: k === G.v.length - 1 ? `Done: ${k} edges = n − 1. Minimum spanning tree, total <span class="c">${total}</span>.` : `Stopped with ${k} edges: the graph is not connected, so this is a spanning forest (total ${total}).` });
+  return F;
+ },
+ prim() {
+  const s = startV(), wt = weighted(), inT = new Set([s]), E = {}, F = []; let total = 0;
+  F.push({ v: { [s]: 'cur' }, e: {}, say: `Start the tree at <span class="c">${s}</span>.` });
+  while (inT.size < G.v.length) {
+    const cand = G.e.filter((e) => inT.has(e.a) !== inT.has(e.b)).sort((a, b) => (wt ? a.w - b.w : 0) || ek(a.a, a.b).localeCompare(ek(b.a, b.b)));
+    if (!cand.length) { F.push({ e: { ...E }, v: Object.fromEntries([...inT].map((i) => [i, 'done'])), say: 'No edge leaves the tree: the graph is not connected.' }); break; }
+    const e = cand[0], nv = inT.has(e.a) ? e.b : e.a;
+    F.push({ e: { ...E, ...Object.fromEntries(cand.map((c) => [ek(c.a, c.b), 'try'])) }, v: Object.fromEntries([...inT].map((i) => [i, 'done'])), say: `Edges leaving the tree: ${cand.map((c) => `${c.a}${c.b}${wt ? ' ' + c.w : ''}`).join(', ')}. Lightest: <span class="c">${e.a}${e.b}</span>.` });
+    inT.add(nv); E[ek(e.a, e.b)] = 'tree'; total += wt ? e.w : 1;
+    F.push({ e: { ...E }, v: Object.fromEntries([...inT].map((i) => [i, i === nv ? 'cur' : 'done'])), say: `Add ${nv}. Total ${total}.` });
+  }
+  if (inT.size === G.v.length) F.push({ e: { ...E }, v: Object.fromEntries([...inT].map((i) => [i, 'done'])), dimRest: true, say: `Done: every vertex is in. Minimum spanning tree, total <span class="c">${total}</span>.` });
+  return F;
+ },
+ bfs() { return search(false); },
+ dfs() { return search(true); },
+ eul() {
+  const odd = sortIds(G.v.filter((v) => deg(v.id) % 2).map((v) => v.id)), F = [];
+  if (!G.e.length) return [{ say: 'Add some edges first.' }];
+  if (comps().filter((c) => c.length > 1).length > 1) return [{ say: 'Not connected: no Euler path.' }];
+  if (odd.length !== 0 && odd.length !== 2) return [{ v: Object.fromEntries(odd.map((i) => [i, 'cur'])), say: `${odd.length} vertices have odd degree (${odd.join(', ')}). An Euler path needs 0 or 2: none exists.` }];
+  const s = odd.length ? (sel && odd.includes(sel) ? sel : odd[0]) : startV();
+  // Hierholzer
+  const left = new Map(G.e.map((e) => [ek(e.a, e.b), e])), st = [s], walk = [];
+  while (st.length) { const u = st[st.length - 1], nx = nb(u).find((w) => left.has(ek(u, w))); if (nx) { left.delete(ek(u, nx)); st.push(nx); } else walk.push(st.pop()); }
+  walk.reverse();
+  F.push({ v: { [s]: 'cur' }, say: odd.length ? `Two odd vertices, ${odd[0]} and ${odd[1]}: an Euler path from one to the other. Start at ${s}.` : `Every degree is even: an Euler circuit. Start at ${s}.` });
+  const ORD = {}, E = {};
+  for (let i = 1; i < walk.length; i++) { const k = ek(walk[i - 1], walk[i]); ORD[k] = i; E[k] = 'tree'; F.push({ e: { ...E }, ord: { ...ORD }, v: { [walk[i]]: 'cur' }, say: `${i}. ${walk[i - 1]} → ${walk[i]}` }); }
+  F.push({ e: { ...E }, ord: { ...ORD }, say: `Done: <span class="c">${walk.join(' ')}</span>, every edge once.` });
+  return F;
+ },
+ ham() {
+  const h = hamCycle();
+  if (G.v.length < 3) return [{ say: 'A Hamilton cycle needs at least 3 vertices.' }];
+  if (h === 'slow' || G.v.length > 12) return [{ say: 'Too big to search here (up to 12 vertices).' }];
+  if (!h) return [{ say: 'No Hamilton cycle: no way round that visits every vertex exactly once.' }];
+  const F = [], E = {}, ORD = {}, cyc = h.concat(h[0]);
+  F.push({ v: { [h[0]]: 'cur' }, say: `Found one. Start at ${h[0]}.` });
+  for (let i = 1; i < cyc.length; i++) { const k = ek(cyc[i - 1], cyc[i]); E[k] = 'tree'; ORD[k] = i; F.push({ e: { ...E }, ord: { ...ORD }, v: Object.fromEntries(cyc.slice(0, i + 1).map((x) => [x, x === cyc[i] ? 'cur' : 'done'])), say: `${i}. ${cyc[i - 1]} → ${cyc[i]}` }); }
+  F.push({ e: { ...E }, ord: { ...ORD }, dimRest: true, say: `Hamilton cycle: <span class="c">${cyc.join(' ')}</span>.` });
+  return F;
+ },
+};
+const vt = (E) => { const s = new Set(); for (const k in E) if (E[k] === 'tree') k.split('|').forEach((x) => s.add(x)); return Object.fromEntries([...s].map((x) => [x, 'done'])); };
+function search(depth) {
+  const s = startV(), F = [], seen = new Set([s]), E = {}, order = [];
+  const box = depth ? 'stack' : 'queue';
+  if (!depth) {
+    const q = [s];
+    F.push({ v: { [s]: 'cur' }, say: `Start at ${s}. Queue: ${s}` });
+    while (q.length) {
+      const u = q.shift(); order.push(u);
+      const add = nb(u).filter((w) => !seen.has(w)); add.forEach((w) => { seen.add(w); q.push(w); E[ek(u, w)] = 'tree'; });
+      F.push({ e: { ...E }, v: Object.fromEntries([...seen].map((i) => [i, i === u ? 'cur' : order.includes(i) ? 'done' : 'seen'])), tag: Object.fromEntries(order.map((x, i) => [x, { s: String(i + 1), p: true }])), say: `Visit ${u}${add.length ? `; new neighbours ${add.join(', ')} join the queue` : '; no new neighbours'}. Queue: ${q.join(' ') || 'empty'}` });
+    }
+  } else {
+    const st = [s];
+    F.push({ v: { [s]: 'cur' }, say: `Start at ${s}.` }); order.push(s);
+    while (st.length) {
+      const u = st[st.length - 1], w = nb(u).find((x) => !seen.has(x));
+      if (w) { seen.add(w); st.push(w); order.push(w); E[ek(u, w)] = 'tree'; F.push({ e: { ...E }, v: Object.fromEntries([...seen].map((i) => [i, i === w ? 'cur' : 'done'])), tag: Object.fromEntries(order.map((x, i) => [x, { s: String(i + 1), p: true }])), say: `From ${u}, the first new neighbour (alphabetical): ${w}. Go deeper.` }); }
+      else { st.pop(); if (st.length) F.push({ e: { ...E }, v: Object.fromEntries([...seen].map((i) => [i, i === st[st.length - 1] ? 'cur' : 'done'])), tag: Object.fromEntries(order.map((x, i) => [x, { s: String(i + 1), p: true }])), say: `${u} has no new neighbours: back up to ${st[st.length - 1]}.` }); }
+    }
+  }
+  const miss = G.v.length - seen.size;
+  F.push({ e: { ...E }, v: Object.fromEntries([...seen].map((i) => [i, 'done'])), tag: Object.fromEntries(order.map((x, i) => [x, { s: String(i + 1), p: true }])), dimRest: true, say: `Order visited: <span class="c">${order.join(' ')}</span>.${miss ? ` ${miss} vertices can't be reached: not connected.` : ' The blue edges are its spanning tree.'}` });
+  return F;
+}
+
+/* ---------- stepping ---------- */
+const show = () => { frame = run[at]; $('say').innerHTML = frame.say || ''; $('tab').innerHTML = frame.tab || ''; $('pg').style.width = (100 * (at + 1) / run.length) + '%'; $('back').disabled = at === 0; $('next').disabled = at === run.length - 1; draw(); };
+function stop() { clearInterval(timer); timer = null; run = null; frame = null; $('play').textContent = 'Play'; ['back', 'next', 'play', 'stop'].forEach((b) => ($(b).disabled = true)); $('pg').style.width = '0'; $('tab').innerHTML = ''; $('say').textContent = 'Pick an algorithm and press Start. Tap a vertex first to start from it.'; draw(); }
+$('go').onclick = () => { if (!G.v.length) { $('say').textContent = 'Draw a graph first, or pick one from “Start from…”.'; return; } clearInterval(timer); timer = null; run = ALG[$('alg').value](); at = 0; ['play', 'stop'].forEach((b) => ($(b).disabled = false)); $('play').textContent = 'Play'; show(); };
+$('next').onclick = () => { if (run && at < run.length - 1) { at++; show(); } };
+$('back').onclick = () => { if (run && at > 0) { at--; show(); } };
+$('stop').onclick = stop;
+$('play').onclick = () => { if (timer) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; return; } if (at >= run.length - 1) at = -1; $('play').textContent = 'Pause'; timer = setInterval(() => { if (at >= run.length - 1) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; return; } at++; show(); }, 1100); };
+addEventListener('keydown', (e) => { if (!run || e.target.matches('input,select')) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+
+/* ---------- share ---------- */
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); };
+$('share').onclick = async () => { const s = G.v.map((v) => `${v.id},${v.x},${v.y}`).join(';') + '/' + G.e.map((e) => `${e.a},${e.b},${e.w}`).join(';') + '/' + (weighted() ? 1 : 0); const u = location.origin + location.pathname + '#g=' + encodeURIComponent(s); try { await navigator.clipboard.writeText(u); toast('Link copied'); } catch (e) { prompt('Copy this link', u); } };
+const fromLink = () => { const h = new URLSearchParams(location.hash.slice(1)).get('g'); if (!h) return false; try { const [vs, es, w] = h.split('/'); G = { v: vs ? vs.split(';').map((t) => { const [id, x, y] = t.split(','); return { id, x: +x, y: +y }; }) : [], e: es ? es.split(';').map((t) => { const [a, b, w] = t.split(','); return { a, b, w: +w }; }) : [] }; $('wt').setAttribute('aria-pressed', w === '1' ? 'true' : 'false'); history.replaceState(null, '', location.pathname); return true; } catch (e) { return false; } };
+if (!fromLink()) { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.G) { G = s.G; $('wt').setAttribute('aria-pressed', String(!!s.w)); } else { G = JSON.parse(JSON.stringify(PRE['Dijkstra'])); } } catch (e) { G = JSON.parse(JSON.stringify(PRE['Dijkstra'])); } }
+window.SANDBOX = { G: () => G, ALG, facts }; // for the tests
+changed();
+}
+</script>
+</body></html>
