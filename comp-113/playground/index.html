@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--stoa:head--><style>#stoa-bar{all:initial;display:flex;align-items:center;gap:.55em;flex-wrap:wrap;box-sizing:border-box;width:100%;
+padding:0 18px;min-height:50px;background:#fff;border-bottom:1px solid #111;color:#777;
+font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
+#stoa-bar a{color:#111;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+#stoa-bar a:hover{color:#1F4FE0}#stoa-bar a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+#stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
+#stoa-bar i{font-style:normal;color:#BBB}
+#stoa-bar img{height:26px;width:auto;margin-right:7px}
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="Write C++ and run it in the browser, nothing to install, with compiler errors and crashes explained in plain words."><meta property="og:title" content="Playground · Varro"><meta property="og:description" content="Write C++ and run it in the browser, nothing to install, with compiler errors and crashes explained in plain words."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/comp-113/playground/"><!--/stoa:head-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playground · COMP-113 · Varro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<style>
+/* Varro house style: white, ink #111, cobalt #1F4FE0, crimson for errors, hairlines, Inter, square corners */
+:root{color-scheme:light;--ink:#111;--mut:#777;--line:#E3E3E3;--co:#1F4FE0;--cr:#C8102E;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 48px}
+h1{font:900 clamp(34px,6vw,54px)/1 Inter,sans-serif;letter-spacing:-.045em;margin:6px 0 6px}h1 em{font-style:normal;color:var(--co)}
+.lede{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:14px}
+button,select{font:700 14px Inter,sans-serif;border:1px solid var(--ink);background:#fff;color:var(--ink);min-height:44px;padding:0 14px;border-radius:0;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+#run{background:var(--co);border-color:var(--co);color:#fff;padding:0 22px;font-weight:800}
+#run[disabled]{opacity:.6;cursor:progress}
+#run kbd{font:600 11px Inter,sans-serif;opacity:.75;margin-left:8px}
+.bar .sp{flex:1}
+select{max-width:100%;padding-right:8px}#ex{flex:1 1 220px;max-width:360px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}#run kbd{display:none}}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.lbl small{font-weight:600;letter-spacing:0;text-transform:none}
+/* the editor: a transparent textarea over a highlighted copy, with line numbers */
+.ed{position:relative;display:flex;border:1px solid var(--ink);height:min(62vh,560px);background:#fff}
+.gut{flex:none;width:3.2em;overflow:hidden;background:#FAFAFA;border-right:1px solid var(--line);color:#AAA;font:14px/1.6 var(--mono);text-align:right;padding:12px 8px 12px 0;user-select:none}
+.gut div{height:1.6em}.gut .e{color:#fff;background:var(--cr);font-weight:700}.gut .w{color:var(--ink);background:#FFE7A8}
+.box{position:relative;flex:1;overflow:hidden}
+.box pre,.box textarea{position:absolute;inset:0;margin:0;border:0;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre;overflow:auto;tab-size:4;letter-spacing:0;word-spacing:0}
+.box pre{pointer-events:none;color:var(--ink)}
+.box textarea{resize:none;background:transparent;color:transparent;caret-color:var(--ink);outline:none}
+.box textarea::selection{background:rgba(31,79,224,.22);color:transparent}
+.k{color:var(--co);font-weight:700}.t{color:#0B6E4F;font-weight:600}.s{color:#9A3412}.n{color:#7C3AED}.c{color:#8A8A8A;font-style:italic}.p{color:#B45309}
+.hl{background:rgba(200,16,46,.10);display:inline-block;width:100%}
+#stdin{width:100%;height:96px;border:1px solid var(--ink);border-radius:0;padding:10px 12px;font:14px/1.5 var(--mono);resize:vertical}
+.out{border:1px solid var(--ink);margin-top:14px;min-height:150px}
+.st{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font:700 14px Inter,sans-serif}
+.st i{width:10px;height:10px;flex:none;background:#CCC}
+.st.ok i{background:var(--co)}.st.bad i{background:var(--cr)}.st.run i{background:var(--co);animation:bl .8s infinite alternate}
+@keyframes bl{to{opacity:.2}}
+.st small{margin-left:auto;color:var(--mut);font-weight:600}
+#prog{margin:0;padding:12px;font:14px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
+#prog:empty{display:none}
+.msgs{list-style:none;margin:0;padding:0}
+.msgs li{border-top:1px solid var(--line);padding:10px 12px;cursor:pointer}
+.msgs li:first-child{border-top:0}
+.msgs li:hover{background:#F6F8FE}
+.msgs b{font:800 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
+.msgs .e b{color:var(--cr)}.msgs .w b{color:#9A6700}.msgs .r b{color:var(--cr)}
+.msgs code{font:13px/1.45 var(--mono);display:block;margin:2px 0 4px;color:var(--ink);word-break:break-word}
+.msgs p{margin:0;color:#333;font-size:14px}
+.note{color:var(--mut);font-size:13px;margin:12px 0 0}
+.note a{color:var(--co)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font:700 14px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head><body>
+<!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">COMP-113</a><i>›</i><span aria-current="page">Playground</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
+<div class="wrap">
+<h1>Playground<em>.</em></h1>
+<p class="lede">Write C++ and run it here, on a phone or a laptop. Nothing to install. If it doesn't compile or it crashes, it tells you why in plain words.</p>
+
+<div class="bar">
+ <button id="run" type="button">Run<kbd>Ctrl ↵</kbd></button>
+ <select id="ex" aria-label="Start from an example"><option value="">Start from an example…</option></select>
+ <span class="sp"></span>
+ <button id="share" type="button">Share link</button>
+ <button id="clear" type="button">New</button>
+</div>
+
+<div class="grid">
+ <div>
+  <div class="lbl"><span>Your program</span><small id="pos">line 1</small></div>
+  <div class="ed"><div class="gut" id="gut" aria-hidden="true"></div><div class="box"><pre id="hi" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="C++ code"></textarea></div></div>
+ </div>
+ <div>
+  <div class="lbl"><span>Input</span><small>what you would type at the keyboard, all of it up front</small></div>
+  <textarea id="stdin" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Input for cin" placeholder="e.g.  5  9 6 8 6 7"></textarea>
+  <div class="out" aria-live="polite">
+   <div class="st" id="st"><i></i><span id="stt">Press Run.</span><small id="stm"></small></div>
+   <pre id="prog"></pre>
+   <ul class="msgs" id="msgs"></ul>
+  </div>
+  <p class="note">Runs on <a href="https://godbolt.org" target="_blank" rel="noopener">Compiler Explorer</a> with GCC 14, a free public service: your code is sent there to be compiled and run, so don't put anything private in it. Your program is kept on this device only.</p>
+ </div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const code = $('code'), hi = $('hi'), gut = $('gut'), stdin = $('stdin');
+const KEY = 'stoa_play';
+const HEAD = '#include <iostream>\n#include <cstring>\n#include <fstream>\nusing namespace std;\n\n';
+
+/* ---- examples, one per lecture ---- */
+const EX = [
+ ['01 Loops: add numbers until 0', `#include <iostream>
+using namespace std;
+
+int main()
+{
+    int x, total = 0, count = 0;
+    cout << "Numbers, 0 to stop: ";
+    cin >> x;
+    while (x != 0)
+    {
+        total = total + x;
+        count++;
+        cin >> x;
+    }
+    cout << endl << count << " numbers, total " << total << endl;
+    if (count > 0)
+        cout << "average " << (double) total / count << endl;
+    return 0;
+}
+`, '4 7 1 0'],
+ ['02 Functions: swap by reference', `#include <iostream>
+using namespace std;
+
+void swapCopy(int a, int b)   // works on copies
+{
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+void swapRef(int &a, int &b)  // a and b are the caller's variables
+{
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+int main()
+{
+    int x = 1, y = 2;
+    swapCopy(x, y);
+    cout << x << " " << y << endl;
+    swapRef(x, y);
+    cout << x << " " << y << endl;
+    return 0;
+}
+`, ''],
+ ['03 1D arrays: marks, average, smallest', `#include <iostream>
+using namespace std;
+
+const int MAX = 20;
+
+int main()
+{
+    int marks[MAX], n, i, total = 0, pos = 0;
+    cin >> n;
+    for (i = 0; i < n; i++)
+    {
+        cin >> marks[i];
+        total = total + marks[i];
+        if (marks[i] < marks[pos])
+            pos = i;
+    }
+    cout << "average " << (double) total / n << endl;
+    cout << "smallest " << marks[pos] << " at " << pos << endl;
+    return 0;
+}
+`, '5\n9 6 8 6 7'],
+ ['04 2D arrays: row totals', `#include <iostream>
+using namespace std;
+
+int main()
+{
+    int a[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};
+    int i, j, total;
+    for (i = 0; i < 3; i++)
+    {
+        total = 0;              // starts again for each row
+        for (j = 0; j < 4; j++)
+            total = total + a[i][j];
+        cout << "row " << i << ": " << total << endl;
+    }
+    return 0;
+}
+`, ''],
+ ['05 C-strings: length by hand, then reversed', `#include <iostream>
+#include <cstring>
+using namespace std;
+
+int main()
+{
+    char word[30];
+    int len = 0, i;
+    cin >> word;
+    while (word[len] != '\\0')
+        len++;
+    cout << len << " letters (strlen says " << strlen(word) << ")" << endl;
+    for (i = len - 1; i >= 0; i--)
+        cout << word[i];
+    cout << endl;
+    return 0;
+}
+`, 'pointer'],
+ ['06 Pointers: walk an array, new and delete', `#include <iostream>
+using namespace std;
+
+int main()
+{
+    int a[5] = {12, 7, 30, 4, 19};
+    int *p = a;
+    cout << *p + 1 << " " << *(p + 1) << endl;
+    p++;
+    cout << *p << endl;
+
+    int n = 3;
+    int *list = new int[n];
+    for (int i = 0; i < n; i++)
+        list[i] = (i + 1) * 10;
+    cout << list[n - 1] << endl;
+    delete[] list;
+    list = NULL;
+    return 0;
+}
+`, ''],
+ ['07 Structures: search by name', `#include <iostream>
+#include <cstring>
+using namespace std;
+
+struct student
+{
+    char name[20];
+    int mark;
+};
+
+int find(student s[], int n, const char key[])
+{
+    for (int i = 0; i < n; i++)
+        if (strcmp(s[i].name, key) == 0)
+            return i;
+    return -1;
+}
+
+int main()
+{
+    student s[3] = {{"Anna", 81}, {"Nikos", 74}, {"Eleni", 90}};
+    char key[20];
+    cin >> key;
+    int i = find(s, 3, key);
+    if (i == -1)
+        cout << key << " not found" << endl;
+    else
+        cout << s[i].name << ": " << s[i].mark << endl;
+    return 0;
+}
+`, 'Eleni'],
+ ['08 Recursion: down and back up', `#include <iostream>
+using namespace std;
+
+void f(int n)
+{
+    if (n > 0)
+    {
+        cout << n << " ";   // before the call: going down
+        f(n - 1);
+        cout << n << " ";   // after the call: coming back up
+    }
+}
+
+int fact(int n)
+{
+    if (n <= 1)
+        return 1;
+    return n * fact(n - 1);
+}
+
+int main()
+{
+    f(3);
+    cout << endl << fact(5) << endl;
+    return 0;
+}
+`, ''],
+ ['09 Files: write a file, read it back', `#include <iostream>
+#include <fstream>
+using namespace std;
+
+int main()
+{
+    ofstream out("marks.txt");
+    out << "9 6 8 6" << endl;
+    out.close();
+
+    ifstream in("marks.txt");
+    int x, total = 0, count = 0;
+    while (in >> x)          // stops at the end of the file
+    {
+        total = total + x;
+        count++;
+    }
+    in.close();
+    cout << count << " marks, total " << total << endl;
+    return 0;
+}
+`, ''],
+];
+const START = `#include <iostream>
+using namespace std;
+
+int main()
+{
+    cout << "Hello" << endl;
+    return 0;
+}
+`;
+$('ex').innerHTML += EX.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+
+/* ---- highlighting ---- */
+const KW = new Set('if else for while do switch case default break continue return new delete struct class public private const static sizeof true false nullptr NULL using namespace include typedef void'.split(' '));
+const TY = new Set('int double float char bool long short unsigned signed string ifstream ofstream fstream cout cin endl'.split(' '));
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const tok = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(^[ \t]*#[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/gm;
+let marks = {};
+const paint = () => {
+  const src = code.value;
+  let h = src.replace(tok, (m, cm, st, pp, num, id) => {
+    if (cm) return `<span class="c">${esc(cm)}</span>`;
+    if (st) return `<span class="s">${esc(st)}</span>`;
+    if (pp) return `<span class="p">${esc(pp)}</span>`;
+    if (num) return `<span class="n">${num}</span>`;
+    if (KW.has(id)) return `<span class="k">${id}</span>`;
+    if (TY.has(id)) return `<span class="t">${id}</span>`;
+    return id;
+  });
+  // esc the text between tokens: the replace above only escaped inside tokens
+  h = h.split(/(<span class="[a-z]+">[\s\S]*?<\/span>)/).map((part, i) => (i % 2 ? part : esc(part))).join('');
+  const lines = h.split('\n');
+  hi.innerHTML = lines.map((l, i) => (marks[i + 1] === 'e' ? `<span class="hl">${l || ' '}</span>` : l)).join('\n') + '\n ';
+  gut.innerHTML = lines.map((_, i) => `<div class="${marks[i + 1] || ''}">${i + 1}</div>`).join('');
+  sync();
+};
+const sync = () => { hi.scrollTop = code.scrollTop; hi.scrollLeft = code.scrollLeft; gut.scrollTop = code.scrollTop; };
+code.addEventListener('scroll', sync);
+const where = () => { const b = code.value.slice(0, code.selectionStart); $('pos').textContent = 'line ' + (b.split('\n').length); };
+
+/* ---- typing help: Tab indents, Enter keeps the indent (one more after {), } steps back ---- */
+code.addEventListener('keydown', (e) => {
+  const v = code.value, a = code.selectionStart, b = code.selectionEnd;
+  const put = (txt, from = a, to = b, caret) => { code.setRangeText(txt, from, to, 'end'); if (caret != null) code.selectionStart = code.selectionEnd = caret; changed(); };
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+  if (e.key === 'Tab' && !e.shiftKey && a === b) { e.preventDefault(); put('    '); return; }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    const ls = v.lastIndexOf('\n', a - 1) + 1, line = v.slice(ls, a), ind = line.match(/^[ \t]*/)[0];
+    const extra = /\{\s*$/.test(line) ? '    ' : '';
+    e.preventDefault(); put('\n' + ind + extra); return;
+  }
+  if (e.key === '}' && a === b) {
+    const ls = v.lastIndexOf('\n', a - 1) + 1, before = v.slice(ls, a);
+    if (/^ {4,}$/.test(before)) { e.preventDefault(); put(before.slice(4) + '}', ls, a); return; }
+  }
+});
+let saveT;
+const changed = () => { marks = {}; paint(); where(); clearTimeout(saveT); saveT = setTimeout(save, 300); };
+code.addEventListener('input', changed);
+code.addEventListener('click', where); code.addEventListener('keyup', where);
+stdin.addEventListener('input', () => { clearTimeout(saveT); saveT = setTimeout(save, 300); });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ code: code.value, stdin: stdin.value })); } catch (e) {} };
+
+/* ---- a snippet from a lab: functions and globals stay outside, the rest goes into main ---- */
+const wrap = (src) => {
+  if (/\bint\s+main\s*\(/.test(src)) return /#include/.test(src) ? src : HEAD + src;
+  const L = src.split('\n'), out = [], inn = [];
+  const isFn = (l, next) => /^(?:[A-Za-z_][\w:<>]*[\s*&]+)+[A-Za-z_]\w*\s*\([^;]*\)\s*\{?\s*$/.test(l) && !/^(if|else|while|for|switch|do|return|cout|cin)\b/.test(l) && (/\{\s*$/.test(l) || /^\s*\{/.test(next || ''));
+  const isProto = (l) => /^(void|int|double|char|bool|float|long)\b[\w \t*&]*\([^)]*\)\s*;\s*$/.test(l);
+  const firstFn = L.findIndex((l, i) => isFn(l, L[i + 1]) || /^struct\b/.test(l));
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (/^\s*#/.test(l) || /^using\b/.test(l) || /^const\b/.test(l) || isProto(l)) { out.push(l); continue; }
+    if (isFn(l, L[i + 1]) || /^struct\b/.test(l)) {
+      let d = 0, seen = false;
+      for (; i < L.length; i++) { out.push(L[i]); for (const ch of L[i]) { if (ch === '{') { d++; seen = true; } if (ch === '}') d--; } if (seen && d <= 0) break; }
+      out.push(''); continue;
+    }
+    if (firstFn > 0 && i < firstFn && /^[A-Za-z_]/.test(l) && /;\s*$/.test(l)) { out.push(l); continue; } // a global before the functions
+    inn.push(l);
+  }
+  while (inn.length && !inn[0].trim()) inn.shift();
+  while (out.length && !out[out.length - 1].trim()) out.pop();
+  const hasInc = out.some((l) => /#include/.test(l));
+  return (hasInc ? '' : HEAD) + (out.length ? out.join('\n') + '\n\n' : '') + 'int main()\n{\n' + inn.map((l) => (l.trim() ? '    ' + l : '')).join('\n') + '\n    return 0;\n}\n';
+};
+
+/* ---- links: #c=<code>&i=<input>&w=1 (w: a lab snippet to wrap) ---- */
+const b64e = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+const load = () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('c')) {
+    try { let c = b64d(h.get('c')); if (h.get('w')) c = wrap(c); code.value = c; stdin.value = h.get('i') ? b64d(h.get('i')) : ''; history.replaceState(null, '', location.pathname); save(); if (h.get('w')) status('', 'From the lab, put inside main() for you. If it uses a name the lab didn\'t show, declare it first. Then Run.'); else status('', 'Opened from a link. Press Run.'); return; } catch (e) {}
+  }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.code) { code.value = s.code; stdin.value = s.stdin || ''; return; } } catch (e) {}
+  code.value = START;
+};
+
+/* ---- plain-words help for the messages GCC gives most often to people learning ---- */
+const HELP = [
+  [/'(strlen|strcpy|strcmp|strcat|strncpy)' was not declared/, (m) => `${m[1]} lives in <cstring>: add #include <cstring> at the top.`],
+  [/'(cout|cin|endl)' was not declared/, () => 'Add #include <iostream> and using namespace std; at the top.'],
+  [/'(ifstream|ofstream|fstream)' was not declared/, () => 'Add #include <fstream> at the top.'],
+  [/'(\w+)' was not declared in this scope/, (m) => `${m[1]} is used here but never declared, or declared inside another function or { } block, or spelled differently.`],
+  [/expected '[,;]' (or '[,;]' )?before/, () => 'A ; is missing, usually at the end of the line above this one.'],
+  [/expected '\}' at end of input/, () => 'A { is never closed. Count the braces.'],
+  [/expected primary-expression before '(\w+)'/, (m) => `A type name (${m[1]}) where a value should go? In a call write just the name: f(a), not f(int a[]).`],
+  [/expected primary-expression/, () => 'Something is missing here: a value, a bracket, or an operator in the wrong place.'],
+  [/invalid array assignment|array type .* is not assignable/, () => 'An array can\'t be copied with =. Copy it element by element, or with strcpy for a C-string.'],
+  [/no match for 'operator(>>|<<)'/, (m) => `cin and cout can't ${m[1] === '>>' ? 'read' : 'print'} this type in one go (a whole struct or array?). Do it one member or element at a time.`],
+  [/no match for 'operator==/, () => 'There is no == for this type. Compare the members one by one, or strcmp for C-strings.'],
+  [/comparison (between pointer and integer|with string literal)|ISO C\+\+ forbids comparison between pointer and integer/, () => 'A char is compared with a string, or a pointer with a number. A single letter goes in single quotes: \'y\', not "y". For C-strings use strcmp.'],
+  [/invalid conversion from '(.+?)' to '(.+?)'/, (m) => `A ${m[1]} is given where a ${m[2]} is needed. A missing * or &, or the wrong argument?`],
+  [/cannot convert '(.+?)' to '(.+?)'/, (m) => `A ${m[1]} is given where a ${m[2]} is needed. Check the call against the header.`],
+  [/lvalue required|lvalue as left operand/, () => 'Only a variable can stand on the left of =. Did you mean == ?'],
+  [/too (few|many) arguments to function/, (m) => `The call has too ${m[1]} arguments for the function's header.`],
+  [/return-statement with no value|no return statement|control reaches end of non-void function/, () => 'This function promises a value, but not every path returns one.'],
+  [/return-statement with a value, in function returning 'void'/, () => 'A void function can\'t return a value. Change the return type, or drop the value.'],
+  [/suggest parentheses around assignment used as truth value/, () => 'A single = inside the test assigns. To compare, write ==.'],
+  [/(is|may be) used uninitialized/, () => 'This variable is read before it is given a value, so it holds rubbish. Set it first (total = 0 before the loop).'],
+  [/array subscript .* (is above|is outside|outside) array bounds|iteration \d+ invokes undefined behavior/, () => 'An index goes past the end of the array. The last place of a[n] is a[n - 1].'],
+  [/mismatched-new-delete|'delete' applied|delete\[\]/, () => 'Memory from new[] is freed with delete[], and from new with delete.'],
+  [/unused variable '(\w+)'/, (m) => `${m[1]} is declared but never used. Harmless, but check you didn't mean to use it.`],
+  [/redeclaration of|redefinition of|conflicting declaration/, () => 'This name is declared twice in the same block.'],
+  [/declared void|variable or field '(\w+)' declared void/, () => 'Only functions can be void, not variables.'],
+  [/statement has no effect|value computed is not used/, () => 'This line computes something and throws it away. Did you mean = or a call?'],
+];
+const help = (t) => { for (const [re, f] of HELP) { const m = t.match(re); if (m) return f(m); } return ''; };
+const strip = (s) => String(s).replace(/\x1b\[[0-9;]*[mK]/g, '');
+
+/* ---- running: Compiler Explorer first, Wandbox if it can't be reached ---- */
+const CE = 'https://godbolt.org/api/compiler/g142/compile';
+const WB = 'https://wandbox.org/api/compile.json';
+let busy = null;
+const status = (cls, txt, side = '') => { $('st').className = 'st ' + cls; $('stt').textContent = txt; $('stm').textContent = side; };
+const show = (r) => {
+  $('prog').textContent = r.out;
+  const lis = [];
+  marks = {};
+  r.msgs.forEach((m) => { if (m.line && !marks[m.line]) marks[m.line] = m.kind === 'e' ? 'e' : 'w'; if (m.kind === 'e' && m.line) marks[m.line] = 'e'; });
+  for (const m of r.msgs) lis.push(`<li class="${m.kind}" data-line="${m.line || ''}"><b>${m.kind === 'e' ? 'Error' : m.kind === 'w' ? 'Warning' : 'Run'}</b>${m.line ? `line ${m.line}` : ''}<code>${esc(m.text)}</code>${m.help ? `<p>${esc(m.help)}</p>` : ''}</li>`);
+  $('msgs').innerHTML = lis.join('');
+  $('msgs').querySelectorAll('li[data-line]').forEach((li) => { if (li.dataset.line) li.onclick = () => goLine(+li.dataset.line); });
+  paint();
+};
+const goLine = (n) => {
+  const L = code.value.split('\n'); let p = 0; for (let i = 0; i < n - 1 && i < L.length; i++) p += L[i].length + 1;
+  code.focus(); code.setSelectionRange(p, p + (L[n - 1] || '').length);
+  code.scrollTop = Math.max(0, (n - 4) * 22.4); sync(); where();
+};
+const runtime = (r, code_, stdinGiven, src) => {
+  if (r.timedOut) return { kind: 'r', text: 'Still running after 20 seconds, so it was stopped.', help: /cin\s*>>/.test(src) && !stdinGiven ? 'It reads input (cin) but the Input box is empty: type the input there first.' : 'Probably a loop that never ends: check that its test can become false, and that the variable in it changes inside the loop.' };
+  if (code_ === 139 || /SIGSEGV/.test(r.err)) return { kind: 'r', text: 'Crashed: segmentation fault.', help: 'The program touched memory it doesn\'t own: a pointer that is NULL, deleted or never set, or an index far past the end of an array.' };
+  if (code_ === 136 || /SIGFPE/.test(r.err)) return { kind: 'r', text: 'Crashed: division by zero.', help: 'An int was divided (or %) by 0. Check the value before dividing.' };
+  if (code_ === 134 || /SIGABRT/.test(r.err)) return { kind: 'r', text: 'Stopped: the program aborted.', help: 'Often a delete of memory that was already freed or never came from new, or writing past the end of a new[] array.' };
+  return null;
+};
+async function viaCE(src, input, signal) {
+  const res = await fetch(CE, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ source: src, options: { userArguments: '-std=c++17 -Wall -O0', executeParameters: { stdin: input, args: [] }, compilerOptions: { executorRequest: true }, filters: { execute: true } }, allowStoreCodeDebug: false }) });
+  if (!res.ok) throw new Error('CE ' + res.status);
+  const j = await res.json();
+  const b = j.buildResult || {};
+  const msgs = (b.stderr || []).filter((x) => x.tag).map((x) => ({ kind: x.tag.severity >= 3 || /error/.test(x.tag.text) ? 'e' : 'w', line: x.tag.line, text: x.tag.text.replace(/^(error|warning): /, ''), help: help(x.tag.text) }));
+  const built = b.code === 0 || j.didExecute;
+  if (!built && !msgs.length) msgs.push({ kind: 'e', line: 0, text: strip((b.stderr || []).map((x) => x.text).join('\n')).slice(0, 600) || 'It did not compile.', help: '' });
+  return { built, ran: !!j.didExecute, code: j.code, timedOut: !!j.timedOut, truncated: !!j.truncated, out: (j.stdout || []).map((x) => x.text).join('\n'), err: (j.stderr || []).map((x) => x.text).join('\n'), msgs, ms: j.execTime };
+}
+async function viaWB(src, input, signal) {
+  const res = await fetch(WB, { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compiler: 'gcc-head', code: src, stdin: input, options: 'warning', 'compiler-option-raw': '-std=c++17 -O0' }) });
+  if (!res.ok) throw new Error('WB ' + res.status);
+  const j = await res.json();
+  const msgs = []; const re = /prog\.cc:(\d+):\d+: (error|warning): ([^\n]*)/g; let m;
+  while ((m = re.exec(j.compiler_error || ''))) msgs.push({ kind: m[2] === 'error' ? 'e' : 'w', line: +m[1], text: m[3], help: help(m[3]) });
+  const built = !msgs.some((x) => x.kind === 'e') && !/error/.test(j.compiler_error || '');
+  const sig = j.signal || '';
+  const code_ = sig === 'Segmentation fault' ? 139 : sig === 'Floating point exception' ? 136 : sig === 'Aborted' ? 134 : +j.status;
+  return { built, ran: built, code: code_, timedOut: /Killed/.test(sig), truncated: false, out: j.program_output || '', err: (j.program_error || '') + sig, msgs, ms: null };
+}
+async function run() {
+  if (busy) { busy.abort(); return; }
+  const src = code.value, input = stdin.value;
+  if (!src.trim()) return;
+  save();
+  const ctl = new AbortController(); busy = ctl;
+  $('run').firstChild.textContent = 'Stop';
+  $('prog').textContent = ''; $('msgs').innerHTML = ''; marks = {}; paint();
+  const t0 = Date.now(); status('run', 'Compiling and running…', '');
+  const tick = setInterval(() => { $('stm').textContent = ((Date.now() - t0) / 1000).toFixed(0) + ' s'; }, 500);
+  let r = null, via = 'Compiler Explorer';
+  try { r = await viaCE(src, input, ctl.signal); }
+  catch (e) {
+    if (ctl.signal.aborted) { r = 'stop'; }
+    else { try { via = 'Wandbox'; r = await viaWB(src, input, ctl.signal); } catch (e2) { r = ctl.signal.aborted ? 'stop' : null; } }
+  }
+  clearInterval(tick); busy = null; $('run').firstChild.textContent = 'Run';
+  if (r === 'stop') { status('', 'Stopped.'); return; }
+  if (!r) { status('bad', 'Couldn\'t reach the compiler.', ''); $('msgs').innerHTML = '<li class="r"><b>Offline?</b><p>The program is run by a free online service and it couldn\'t be reached. Check the connection and press Run again.</p></li>'; return; }
+  const secs = ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+  if (!r.built) { const n = r.msgs.filter((m) => m.kind === 'e').length; status('bad', `Didn't compile: ${n || 1} error${n > 1 ? 's' : ''}. Tap one to go to its line.`, secs); show(r); return; }
+  const rt = runtime(r, r.code, !!input.trim(), src);
+  if (rt) r.msgs.unshift(rt);
+  if (r.truncated) r.msgs.push({ kind: 'r', text: 'The output was cut short: too much of it.', help: 'A loop printing far more than you expect?' });
+  if (!r.out && !rt && /cin\s*>>/.test(src) && !input.trim()) r.msgs.push({ kind: 'r', text: 'It read from cin, but the Input box was empty.', help: 'Type the input in the Input box, then Run again.' });
+  status(rt ? 'bad' : 'ok', rt ? rt.text : `Ran${r.code ? `, returned ${r.code}` : ''}.` + (r.msgs.some((m) => m.kind === 'w') ? ' Warnings below.' : ''), secs + ' · ' + via);
+  show(r);
+}
+$('run').onclick = run;
+$('ex').onchange = () => { const e = EX[$('ex').value]; if (!e) return; code.value = e[1]; stdin.value = e[2]; $('ex').value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); };
+$('clear').onclick = () => { code.value = START; stdin.value = ''; changed(); $('prog').textContent = ''; $('msgs').innerHTML = ''; status('', 'Press Run.'); code.focus(); };
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); };
+$('share').onclick = async () => {
+  const url = location.origin + location.pathname + '#c=' + b64e(code.value) + (stdin.value ? '&i=' + b64e(stdin.value) : '');
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'C++ program', url }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); }
+};
+window.addEventListener('hashchange', () => { if (location.hash.includes('c=')) { load(); changed(); } });
+window.PLAY_WRAP = wrap; // for the tests
+load(); paint(); where();
+}
+</script>
+</body></html>

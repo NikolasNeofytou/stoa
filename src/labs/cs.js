@@ -1,5 +1,7 @@
 /* COMP-113 helpers: code listings, the call stack, memory boxes, grids and char rows, all as glass.
    Everything here returns HTML. Code is escaped (C++ is full of < and &). No $ anywhere: the engine reads $ as maths. */
+/* the playground the end screen links to (engine.js reads it) */
+window.PLAY_PATH = '../playground/';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const c = (s) => `<code>${esc(s)}</code>`;
 /* a listing; cur = the line about to run (or -1) */

@@ -78,6 +78,10 @@ function firstDiff(got, want) {
 
 function run(id, P) {
   let i = 0, slips = 0, slipped = false; const lost = {}; const lines = []; const N = P.steps.length; const hit = new Set();
+  /* COMP-113 labs (cs.js sets PLAY_PATH): every listing met on the way is offered on the end screen, to run in the playground */
+  const runs = [];
+  const grab = (html) => { if (!window.PLAY_PATH) return; const d = document.createElement('div'); d.innerHTML = html; d.querySelectorAll('pre.cs-code').forEach((p) => { const t = [...p.querySelectorAll('.ln')].map((x) => x.textContent.replace(/\s+$/, '')).join('\n').trim(); if (t && !runs.includes(t)) runs.push(t); }); };
+  const playBox = () => { if (!window.PLAY_PATH || !runs.length) return ''; const b64 = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); const name = (t) => (t.split('\n').find((l) => /\S/.test(l) && !/^\s*(#|using\b|\{|\})/.test(l)) || 'the code').trim().slice(0, 48); return `<div class="play"><span>Run it yourself</span>${runs.slice(-4).map((t) => `<a href="${window.PLAY_PATH}#w=1&c=${b64(t)}" target="_blank" rel="noopener"><code>${name(t).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))}</code><b>Playground ›</b></a>`).join('')}</div>`; };
   const top = () => `<div class="top"><button id="back" type="button">‹ Menu</button><div class="bar"><i style="width:${(100 * i) / N}%"></i></div><span class="cnt">${i}/${N}</span></div>`;
   const sheet = () => (lines.length && !P.quick ? `<div class="sheet">${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '');
   const slip = (g) => { if (!slipped) { slips++; slipped = true; if (P.exam) { const pt = P.steps[i].part; lost[pt] = (lost[pt] || 0) + 1; } } if (P.fix) g = g || P.fix; if (g && LAB.gaps[g]) { hit.add(g); if (!P.fix) openGap(g); } };
@@ -96,7 +100,7 @@ function run(id, P) {
       const sc = P.exam ? P.exam.parts.reduce((s, [pt, m]) => s + Math.max(0, m - (lost[pt] || 0)), 0) : Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
       if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + M; save(); DUE.done(id, title, slips === 0); }
       const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : P.exam ? (slips ? 'A mark of that part lost for each step you missed first time. ' + P.exam.parts.map(([pt, m]) => `(${pt}) ${Math.max(0, m - (lost[pt] || 0))}/${m}`).join(' · ') : 'Full marks.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${playBox()}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
       document.getElementById('back').onclick = menu;
       app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
       document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
@@ -104,6 +108,7 @@ function run(id, P) {
       return;
     }
     const s = P.steps[i]; slipped = false;
+    grab(figOf(P, i) + (s.q || '')); if (s.bug && window.PLAY_PATH) grab(`<pre class="cs-code">${s.bug.src.map((l, k) => `<span class="ln">${(k === s.bug.at ? s.bug.fix[0] : l).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))}</span>`).join('')}</pre>`);
     const head = top() + `<div class="card"><div class="fig" id="fig">${figOf(P, i)}</div>${sheet()}<div class="q">${s.part ? `<span class="part">(${s.part})</span>` : ''}${s.q}</div>`;
     if (s.out) return typed(s, head);
     if (s.bug) return bug(s, head);
