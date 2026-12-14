@@ -10,7 +10,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
 #stoa-bar img{height:26px;width:auto;margin-right:7px}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../assets/count.js" defer></script><meta name="description" content="Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."><meta property="og:title" content="Animations · Varro"><meta property="og:description" content="Discrete maths drawn step by step: graphs, logic, Euclid, proofs, pigeonhole."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/diakrita.html"><!--/stoa:head-->
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../assets/count.js" defer></script><meta name="description" content="Discrete maths drawn step by step: sets, relations, functions, graphs, logic, Euclid, proofs, pigeonhole."><meta property="og:title" content="Animations · Varro"><meta property="og:description" content="Discrete maths drawn step by step: sets, relations, functions, graphs, logic, Euclid, proofs, pigeonhole."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/diakrita.html"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
@@ -428,10 +428,68 @@ ul.marks input { width: 24px; height: 24px; accent-color: var(--btn); margin: 0;
 @keyframes cellin { from { opacity: 0; transform: translateY(-6px) scale(.9); background: var(--color-mark-bg); } 60% { opacity: 1; } to { transform: none; } }
 @keyframes linein { from { opacity: 0; transform: translateX(-10px); box-shadow: inset 3px 0 0 var(--one); } 50% { opacity: 1; } to { transform: none; box-shadow: inset 3px 0 0 transparent; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-18px) scale(.6); } to { opacity: 1; transform: none; } }
+
+/* chapters 1-3: Venn, digraph, Hasse, arrow diagram, graphs of f and f⁻¹, the composition machine */
+svg.m1 { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px auto 8px; overflow: visible; }
+svg.m1 text { font-size: 14px; fill: var(--ink); }
+svg.m1 .u { fill: none; stroke: var(--ink); stroke-width: 1; }
+svg.m1 .vc { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+svg.m1 .shade { fill: var(--one); opacity: .2; }
+svg.m1 .vl { font-size: 17px; font-style: italic; }
+svg.m1 .vu { font-size: 14px; font-style: italic; fill: var(--muted); }
+svg.m1 .el circle, svg.m1 .pt circle, svg.m1 .hn circle, svg.m1 .nd circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+svg.m1 .el text { font-size: 13px; }
+svg.m1 .el.on circle, svg.m1 .hn.on circle { fill: var(--one); stroke: var(--one); }
+svg.m1 .el.on text, svg.m1 .hn.on text { fill: var(--paper); stroke: none; font-weight: 700; }
+svg.m1 .tap { cursor: pointer; }
+svg.m1 .tap:focus { outline: none; }
+svg.m1 .tap:focus-visible circle { stroke: var(--color-focus); stroke-width: 3; }
+svg.m1 .sel circle { fill: var(--one); stroke: var(--one); }
+svg.m1 .sel text { fill: var(--paper); stroke: none; font-weight: 700; }
+svg.m1 .bad circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 3 2; }
+svg.m1 .bad text { fill: var(--ink); text-decoration: line-through; font-weight: 700; }
+svg.m1 .cnt text { font: 400 20px var(--font-display); }
+svg.m1 .cnt.on text { fill: var(--one-text); font-weight: 700; }
+svg.m1 .ah { fill: var(--ink); }
+svg.m1 .ah.on { fill: var(--one); }
+svg.m1 .ar { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+svg.m1 .ar.add { stroke: var(--one); stroke-width: 2.2; }
+svg.m1 .ar.via { stroke-width: 3; }
+svg.m1 .nd text { font-style: italic; font-size: 16px; }
+svg.m1 .he { stroke: var(--ink); stroke-width: 1.2; }
+svg.m1 .he.now { stroke: var(--one); stroke-width: 2.2; }
+svg.m1 .ov { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+svg.m1 .ax { stroke: var(--muted); stroke-width: .8; }
+svg.m1 .yx { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+svg.m1 .cf { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg.m1 .ci { fill: none; stroke: var(--one); stroke-width: 2.4; }
+svg.m1 .lb { font-size: 12px; font-style: italic; fill: var(--muted); }
+svg.m1 .kf { font-style: italic; font-weight: 700; }
+svg.m1 .ki { font-style: italic; font-weight: 700; fill: var(--one-text); }
+svg.m1 .mb { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
+svg.m1 .ml { font: italic 400 20px var(--font-display); }
+svg.m1 .mv { font-size: 17px; font-weight: 700; fill: var(--one-text); }
+svg.m1 .mc { font-size: 14px; font-style: italic; }
+ol.plines li.res { color: var(--one-text); font-weight: 700; }
+table.pg { border-collapse: collapse; margin: 6px 0; }
+table.pg th { font-style: italic; font-weight: 400; padding: 2px 8px; color: var(--muted); }
+table.pg td { padding: 0; border: 1px solid var(--ink); }
+.pgb { width: 44px; height: 44px; border: 0; background: var(--paper); font-size: 18px; cursor: pointer; color: var(--one); }
+.pgb.r { color: var(--ink); cursor: default; background: var(--color-surface); }
+.pgb.s { color: var(--one); font-weight: 700; }
+.say.ask { min-height: 0; }
+table.pg { width: auto; }
+table.pg td { width: 44px; }
+table.pg td { line-height: 0; }
+.pgb { display: block; }
+.pgb.s { font-size: 24px; }
 </style>
 <div class="page">
   <header class="bar"><b>Diakrita</b><span id="plateNo">MATH-101 · HW7</span></header>
   <nav class="topics" id="topics" aria-label="Topic">
+    <button type="button" data-topic="sets">Sets</button>
+    <button type="button" data-topic="relations">Relations</button>
+    <button type="button" data-topic="functions">Functions</button>
     <button type="button" data-topic="graphs">Graphs</button>
     <button type="button" data-topic="logic">Logic</button>
     <button type="button" data-topic="euclid">Euclid</button>
@@ -2768,6 +2826,496 @@ const PARTY_PROOF = {
 
 return { EUCLID_PRESETS, LOGIC_PRESETS, INDUCTION_PRESETS, PROOF_PRESETS, PIGEON_PRESETS, PARTY_PROOF };
 })();
+// ---- src/sets.js
+const { REGIONS, parseSet, setText, holds, regionsOf, regionOf, elementsOf, setSteps, readElements, checkSet, SET_SLIPS, fillVenn } = (function () {
+// Sets (notes 1, Sets HW, Practice Midterm 1 Q1-Q3). Pure functions, each giving its answer and the steps to it.
+// A set expression in A, B, C is read once, then evaluated on the eight Venn regions; the working goes inner part
+// first, the way the HW solutions do it (A ∪ B = …, then (A ∪ B)ᶜ = …).
+
+const REGIONS = ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC', 'out'];
+const inReg = (k, n) => k.includes(n);
+
+/** Tokens: A B C, ∪ (u, cup, |, +), ∩ (n, cap, &), − (-, \), △ (sym, delta, Δ, ^), complement ᶜ (^c, ', c after a name or bracket). */
+function parseSet(text) {
+  const src = String(text).replace(/\s+/g, ' ').trim();
+  const tk = [];
+  for (let i = 0; i < src.length;) {
+    const ch = src[i], rest = src.slice(i);
+    if (ch === ' ') { i++; continue; }
+    let m;
+    if ((m = /^(\^c|ᶜ|')/.exec(rest))) { tk.push({ t: 'comp' }); i += m[0].length; continue; }
+    if ((m = /^(∪|\||\+|cup\b|u\b|U\b(?=\s*[ABC(]))/.exec(rest))) { tk.push({ t: 'op', op: 'u' }); i += m[0].length; continue; }
+    if ((m = /^(∩|&|cap\b|n\b)/.exec(rest))) { tk.push({ t: 'op', op: 'n' }); i += m[0].length; continue; }
+    if ((m = /^(△|Δ|∆|\^|sym\b|delta\b)/.exec(rest))) { tk.push({ t: 'op', op: 's' }); i += m[0].length; continue; }
+    if ((m = /^(−|-|\\)/.exec(rest))) { tk.push({ t: 'op', op: 'd' }); i += m[0].length; continue; }
+    if (/[([{]/.test(ch)) { tk.push({ t: '(' }); i++; continue; }
+    if (/[)\]}]/.test(ch)) { tk.push({ t: ')' }); i++; if (src[i] === 'c' && !/[a-z]/.test(src[i + 1] || '')) { tk.push({ t: 'comp' }); i++; } continue; }
+    if (/[ABC]/.test(ch)) { tk.push({ t: 'set', n: ch }); i++; if (src[i] === 'c' && !/[a-z]/.test(src[i + 1] || '')) { tk.push({ t: 'comp' }); i++; } continue; }
+    throw new Error(`I can't read "${ch}"`);
+  }
+  let p = 0;
+  const atom = () => {
+    const t = tk[p++];
+    if (!t) throw new Error('the expression stops too early');
+    let node;
+    if (t.t === 'set') node = { k: 'set', n: t.n };
+    else if (t.t === '(') { node = expr(); if (!tk[p] || tk[p].t !== ')') throw new Error('a bracket is not closed'); p++; node = { ...node, br: true }; }
+    else throw new Error('expected A, B, C or a bracket');
+    while (tk[p] && tk[p].t === 'comp') { p++; node = { k: 'comp', a: node }; }
+    return node;
+  };
+  // ∩ binds tighter than ∪, −, △ (the notes always bracket mixed expressions, so this only settles A ∪ B ∩ C)
+  const term = () => { let a = atom(); while (tk[p] && tk[p].t === 'op' && tk[p].op === 'n') { p++; a = { k: 'n', a, b: atom() }; } return a; };
+  const expr = () => { let a = term(); while (tk[p] && tk[p].t === 'op' && tk[p].op !== 'n') { const op = tk[p++].op; a = { k: op, a, b: term() }; } return a; };
+  const tree = expr();
+  if (p !== tk.length) throw new Error('something is left over at the end');
+  return tree;
+}
+const SYM = { u: '∪', n: '∩', d: '−', s: '△' };
+/** The expression as text, with the brackets it was written with. */
+function setText(t, top = true) {
+  if (t.k === 'set') return t.n;
+  if (t.k === 'comp') { const inner = setText(t.a, false); return (t.a.k === 'set' ? inner : `(${inner.replace(/^\((.*)\)$/, '$1')})`) + 'ᶜ'; }
+  const s = `${setText(t.a, false)} ${SYM[t.k]} ${setText(t.b, false)}`;
+  return top ? s : `(${s})`;
+}
+/** Membership: the predicate on (inA, inB, inC). */
+function holds(t, a, b, c) {
+  switch (t.k) {
+    case 'set': return { A: a, B: b, C: c }[t.n];
+    case 'comp': return !holds(t.a, a, b, c);
+    case 'u': return holds(t.a, a, b, c) || holds(t.b, a, b, c);
+    case 'n': return holds(t.a, a, b, c) && holds(t.b, a, b, c);
+    case 'd': return holds(t.a, a, b, c) && !holds(t.b, a, b, c);
+    case 's': return holds(t.a, a, b, c) !== holds(t.b, a, b, c);
+  }
+  throw new Error('bad tree');
+}
+const regionsOf = (t) => REGIONS.filter((k) => holds(t, inReg(k, 'A'), inReg(k, 'B'), inReg(k, 'C')));
+function regionOf(x, S) { const k = ['A', 'B', 'C'].filter((n) => S[n].includes(x)).join(''); return k || 'out'; }
+function elementsOf(t, U, S) { return U.filter((x) => holds(t, S.A.includes(x), S.B.includes(x), S.C.includes(x))); }
+
+/** The working: every compound part, inner first, with its regions and elements. △ is shown as (X − Y) ∪ (Y − X), as in the HW. */
+function setSteps(text, U, S) {
+  const tree = parseSet(text), out = [];
+  const walk = (t) => {
+    if (t.k === 'set') return;
+    walk(t.a); if (t.b) walk(t.b);
+    const el = elementsOf(t, U, S);
+    const st = { k: t.k, text: setText(t), regions: regionsOf(t), elements: el };
+    if (t.k === 's') { const l = elementsOf({ k: 'd', a: t.a, b: t.b }, U, S), r = elementsOf({ k: 'd', a: t.b, b: t.a }, U, S); st.via = [`${setText(t.a, false)} − ${setText(t.b, false)}`, l, `${setText(t.b, false)} − ${setText(t.a, false)}`, r]; }
+    out.push(st);
+  };
+  walk(tree);
+  if (!out.length) out.push({ text: setText(tree), regions: regionsOf(tree), elements: elementsOf(tree, U, S) });
+  return { tree, steps: out, answer: out[out.length - 1].elements };
+}
+
+/** Read a typed list of elements: "1, 3, 7", "{p, q}", "∅" or "empty". */
+function readElements(text, U) {
+  const s = String(text).trim();
+  if (/^(∅|\{\s*\}|empty|none|ø)$/i.test(s)) return [];
+  const parts = s.replace(/[{}]/g, '').split(/[\s,;]+/).filter(Boolean);
+  const out = [];
+  for (const p of parts) { const v = U.find((x) => String(x) === p); if (v === undefined) return { error: `${p} is not in U` }; if (!out.includes(v)) out.push(v); }
+  return out;
+}
+const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+/** Check a typed answer; name the slip when it matches a known wrong set. */
+function checkSet(text, typed, U, S) {
+  const tree = parseSet(text), right = elementsOf(tree, U, S);
+  if (same(typed, right)) return { ok: true, right };
+  const res = { ok: false, right, extra: typed.filter((x) => !right.includes(x)), missing: right.filter((x) => !typed.includes(x)), slip: null };
+  const tries = [];
+  const visit = (t) => {
+    if (t.k === 's') tries.push([{ k: 'u', a: t.a, b: t.b }, 'symUnion'], [{ k: 'd', a: t.a, b: t.b }, 'symOneSide'], [{ k: 'd', a: t.b, b: t.a }, 'symOneSide']);
+    if (t.k === 'd') tries.push([{ k: 'd', a: t.b, b: t.a }, 'diffOrder']);
+    if (t.k === 'u') tries.push([{ k: 'n', a: t.a, b: t.b }, 'cupCap']);
+    if (t.k === 'n') tries.push([{ k: 'u', a: t.a, b: t.b }, 'cupCap']);
+    if (t.k === 'comp') tries.push([t.a, 'compDropped']);
+    if (t.a) visit(t.a); if (t.b) visit(t.b);
+  };
+  visit(tree);
+  // whole-expression variants: replace one node at a time
+  const swap = (t, from, to) => (t === from ? to : t.k === 'set' ? t : { ...t, a: t.a && swap(t.a, from, to), b: t.b && swap(t.b, from, to) });
+  const nodes = []; const coll = (t) => { nodes.push(t); if (t.a) coll(t.a); if (t.b) coll(t.b); }; coll(tree);
+  for (const n of nodes) {
+    const alts = [];
+    if (n.k === 's') alts.push([{ k: 'u', a: n.a, b: n.b }, 'symUnion'], [{ k: 'd', a: n.a, b: n.b }, 'symOneSide'], [{ k: 'd', a: n.b, b: n.a }, 'symOneSide']);
+    if (n.k === 'd') alts.push([{ k: 'd', a: n.b, b: n.a }, 'diffOrder']);
+    if (n.k === 'u') alts.push([{ k: 'n', a: n.a, b: n.b }, 'cupCap']);
+    if (n.k === 'n') alts.push([{ k: 'u', a: n.a, b: n.b }, 'cupCap']);
+    if (n.k === 'comp') alts.push([n.a, 'compDropped']);
+    for (const [alt, slip] of alts) if (same(typed, elementsOf(swap(tree, n, alt), U, S))) { res.slip = slip; return res; }
+  }
+  // a complement that forgot the elements outside every circle
+  if (res.extra.length === 0 && res.missing.length && res.missing.every((x) => regionOf(x, S) === 'out')) res.slip = 'compOutside';
+  return res;
+}
+const SET_SLIPS = {
+  symUnion: 'B △ C is the union with the overlap taken out: (B − C) ∪ (C − B).',
+  symOneSide: 'Both halves: (X − Y) ∪ (Y − X). One half is missing.',
+  diffOrder: 'Order matters: A − C keeps what is in A and not in C, not the other way round.',
+  cupCap: '∪ keeps everything in either set; ∩ keeps only what is in both.',
+  compDropped: 'The complement was dropped: ᶜ means everything in U outside it.',
+  compOutside: 'The elements outside all three circles are in U too: a complement includes them.',
+};
+
+/* ---------- three-set counting (Sets HW Ex 9, Practice Midterm 1 Q3) ---------- */
+/** From the totals to the eight regions, centre out, with each line of working. */
+function fillVenn({ N, A, B, C, AB, AC, BC, ABC }) {
+  const r = { ABC };
+  r.AB = AB - ABC; r.AC = AC - ABC; r.BC = BC - ABC;
+  r.A = A - r.AB - r.AC - ABC; r.B = B - r.AB - r.BC - ABC; r.C = C - r.AC - r.BC - ABC;
+  const inside = r.A + r.B + r.C + r.AB + r.AC + r.BC + ABC;
+  r.out = N - inside;
+  const lines = [
+    ['ABC', `all three: ${ABC}`],
+    ['AB', `A ∩ B only: ${AB} − ${ABC} = ${r.AB}`], ['AC', `A ∩ C only: ${AC} − ${ABC} = ${r.AC}`], ['BC', `B ∩ C only: ${BC} − ${ABC} = ${r.BC}`],
+    ['A', `A only: ${A} − (${r.AB} + ${r.AC} + ${ABC}) = ${r.A}`], ['B', `B only: ${B} − (${r.AB} + ${r.BC} + ${ABC}) = ${r.B}`], ['C', `C only: ${C} − (${r.AC} + ${r.BC} + ${ABC}) = ${r.C}`],
+    ['out', `none: ${N} − ${inside} = ${r.out}`],
+  ];
+  const ok = Object.values(r).every((v) => Number.isInteger(v) && v >= 0);
+  return { r, inside, lines, ok, check: A + B + C - AB - AC - BC + ABC };
+}
+
+return { REGIONS, parseSet, setText, holds, regionsOf, regionOf, elementsOf, setSteps, readElements, checkSet, SET_SLIPS, fillVenn };
+})();
+// ---- src/relations.js
+const { pairStr, pairsStr, parsePairs, closures, checkClosure, REL_SLIPS, hasse, checkExtremes, HASSE_SLIPS } = (function () {
+// Relations (notes 2, Relations HW Ex 11-12, Practice Midterm 1 Q6-Q7). Pure functions.
+// Closures the way the HW does them: reflexive adds the missing (x, x), symmetric adds the missing reverses,
+// transitive goes in rounds: every chain (x, y), (y, z) of the pairs so far adds (x, z), until a round adds nothing.
+// Partial orders by "divides": predecessors, immediate predecessors, levels for the Hasse diagram, minimal, maximal.
+
+const pk = (p) => `${p[0]},${p[1]}`;
+const pairStr = (p) => `(${p[0]}, ${p[1]})`;
+const pairsStr = (ps) => (ps.length ? `{${ps.map(pairStr).join(', ')}}` : '∅');
+
+/** "(a, b), (c, d)" or "ab cd" → [['a','b'], ['c','d']], every name checked against the set. */
+function parsePairs(text, set) {
+  const s = String(text).trim();
+  if (/^(∅|\{\s*\}|empty|none)$/i.test(s)) return [];
+  const names = set.map(String);
+  const out = [];
+  const bracketed = [...s.matchAll(/\(\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*\)/g)].map((m) => [m[1], m[2]]);
+  const raw = bracketed.length ? bracketed : s.replace(/[{}]/g, ' ').split(/[\s,;]+/).filter(Boolean).map((w) => (w.length === 2 ? [w[0], w[1]] : [w]));
+  for (const p of raw) {
+    if (p.length !== 2) return { error: `“${p.join('')}” is not a pair` };
+    for (const x of p) if (!names.includes(x)) return { error: `${x} is not in the set` };
+    const pr = p.map((x) => set[names.indexOf(x)]);
+    if (!out.some((q) => pk(q) === pk(pr))) out.push(pr);
+  }
+  return out;
+}
+const has = (R, p) => R.some((q) => pk(q) === pk(p));
+const order = (set) => (a, b) => set.indexOf(a[0]) - set.indexOf(b[0]) || set.indexOf(a[1]) - set.indexOf(b[1]);
+
+/** The three closures, each with what it adds; the transitive one round by round with the chain behind each pair. */
+function closures(set, R) {
+  const sort = (ps) => ps.slice().sort(order(set));
+  const reflAdd = set.filter((x) => !has(R, [x, x])).map((x) => [x, x]);
+  const symAdd = sort(R.filter(([x, y]) => !has(R, [y, x])).map(([x, y]) => [y, x]));
+  const rounds = [];
+  let cur = R.slice();
+  for (let guard = 0; guard < 20; guard++) {
+    const add = [];
+    for (const [x, y] of sort(cur)) for (const [y2, z] of sort(cur)) {
+      if (y2 !== y || has(cur, [x, z]) || add.some((a) => pk(a.pair) === pk([x, z]))) continue;
+      add.push({ pair: [x, z], via: [[x, y], [y, z]] });
+    }
+    if (!add.length) break;
+    rounds.push(add);
+    cur = cur.concat(add.map((a) => a.pair));
+  }
+  return {
+    reflexive: { add: reflAdd, result: sort(R.concat(reflAdd)) },
+    symmetric: { add: symAdd, result: sort(R.concat(symAdd)) },
+    transitive: { rounds, add: rounds.flat().map((a) => a.pair), result: sort(cur) },
+  };
+}
+/** Check a typed closure: missing, extra, and the slip when it matches a known wrong answer. */
+function checkClosure(kind, set, R, typed) {
+  const C = closures(set, R)[kind];
+  const missing = C.result.filter((p) => !has(typed, p)), extra = typed.filter((p) => !has(C.result, p));
+  if (!missing.length && !extra.length) return { ok: true, missing, extra };
+  let slip = null;
+  if (R.some((p) => !has(typed, p))) slip = 'dropped';
+  else if (kind === 'transitive' && C.rounds.length > 1 && !extra.length && missing.every((p) => C.rounds.slice(1).flat().some((a) => pk(a.pair) === pk(p)))) slip = 'oneRound';
+  else if (kind === 'symmetric' && extra.some(([x, y]) => x === y)) slip = 'symLoops';
+  else if (kind === 'reflexive' && extra.length && extra.every(([x, y]) => x !== y)) slip = 'reflReverse';
+  return { ok: false, missing, extra, slip };
+}
+const REL_SLIPS = {
+  dropped: 'A closure keeps every pair of R and only adds: one of the original pairs is missing.',
+  oneRound: 'One round is not enough: the new pairs make new chains. Go again until a round adds nothing.',
+  symLoops: 'Symmetric only needs the reverse of each pair; a pair (x, x) is its own reverse.',
+  reflReverse: 'Reflexive only adds the missing (x, x). Reverses belong to the symmetric closure.',
+};
+
+/* ---------- partial orders by divisibility: the Hasse diagram ---------- */
+function hasse(A) {
+  const set = A.slice().sort((a, b) => a - b);
+  const pre = {}, imm = {};
+  for (const y of set) {
+    pre[y] = set.filter((x) => x !== y && y % x === 0);
+    imm[y] = pre[y].filter((x) => !pre[y].some((z) => z !== x && z % x === 0));
+  }
+  const level = {};
+  for (const y of set) level[y] = imm[y].length ? 1 + Math.max(...imm[y].map((x) => level[x])) : 0;
+  const levels = [];
+  for (const y of set) (levels[level[y]] = levels[level[y]] || []).push(y);
+  const edges = set.flatMap((y) => imm[y].map((x) => [x, y]));
+  const min = set.filter((y) => !pre[y].length);
+  const max = set.filter((x) => !set.some((y) => y !== x && y % x === 0));
+  return { set, pre, imm, level, levels, edges, min, max };
+}
+/** Tapped elements against the minimal or maximal ones. */
+function checkExtremes(A, which, tapped) {
+  const H = hasse(A), want = H[which];
+  const missing = want.filter((x) => !tapped.includes(x)), extra = tapped.filter((x) => !want.includes(x));
+  let slip = null;
+  if (missing.length || extra.length) {
+    const other = H[which === 'min' ? 'max' : 'min'];
+    if (extra.length && extra.every((x) => other.includes(x)) && !other.every((x) => want.includes(x))) slip = 'flipped';
+    else if (missing.some((x) => H.min.includes(x) && H.max.includes(x))) slip = 'alone';
+    else if (which === 'max' && missing.length && extra.length === 0) slip = 'notTop';
+  }
+  return { ok: !missing.length && !extra.length, missing, extra, slip };
+}
+const HASSE_SLIPS = {
+  flipped: 'Minimal = nothing below it (no predecessors). Maximal = nothing above it (nothing else is a multiple of it).',
+  alone: 'An element on its own, joined to nothing, is both minimal and maximal.',
+  notTop: 'Maximal does not mean the top row: any element with nothing above it is maximal, wherever it sits.',
+};
+
+return { pairStr, pairsStr, parsePairs, closures, checkClosure, REL_SLIPS, hasse, checkExtremes, HASSE_SLIPS };
+})();
+// ---- src/functions.js
+const { arrows, ARROW_SLIPS, lin, ratText, inverse, fracText, ratAt, checkInverse, INV_SLIPS, padd, pmul, pscale, polyText, compose, checkCompose, COMP_SLIPS } = (function () {
+// Functions (notes 3, Functions HW Ex 1, 9-11, Practice Midterm 1 Q8-Q9). Pure functions.
+// Arrow diagrams: a function needs exactly one arrow out of every element of A; injective = no element of B hit twice;
+// surjective = every element of B hit. Inverses of (pa + q)/(ra + s) the way the HW does them: f(a) = b, multiply up,
+// gather the a terms, take a out, divide. Compositions: put the inner function in for x and expand.
+
+
+/* ---------- arrow diagrams ---------- */
+function arrows(A, B, pairs) {
+  const out = A.map((a) => pairs.filter(([x]) => x === a).map(([, y]) => y));
+  const noArrow = A.filter((_, i) => !out[i].length), twoArrows = A.filter((_, i) => out[i].length > 1);
+  const isFunction = !noArrow.length && !twoArrows.length;
+  const res = { isFunction, noArrow, twoArrows, out };
+  if (!isFunction) return { ...res, verdict: 'not' };
+  const hits = B.map((b) => A.filter((a, i) => out[i][0] === b));
+  const shared = B.filter((_, j) => hits[j].length > 1), missed = B.filter((_, j) => !hits[j].length);
+  const injective = !shared.length, surjective = !missed.length;
+  const verdict = injective && surjective ? 'bijective' : injective ? 'injective' : surjective ? 'surjective' : 'neither';
+  return { ...res, hits, shared, missed, injective, surjective, verdict };
+}
+const ARROW_SLIPS = {
+  notFn: 'A function needs exactly one arrow out of every element of A.',
+  isFn: 'Every element of A has exactly one arrow out: it is a function. Arrows into B can share or miss.',
+  inj: 'Injective fails when two arrows land on the same element of B.',
+  sur: 'Surjective fails when an element of B gets no arrow at all.',
+  target: 'Look at B, not A: injective and surjective are about where the arrows land.',
+};
+
+/* ---------- (pa + q)/(ra + s) and its inverse ---------- */
+const sgn = (c, first, v = '') => {
+  const a = Math.abs(c), body = v ? (a === 1 ? v : `${a}${v}`) : String(a);
+  if (first) return (c < 0 ? '−' : '') + body;
+  return (c < 0 ? ' − ' : ' + ') + body;
+};
+/** c1·v + c0 as text, the v term first, zero terms left out. */
+function lin(c1, c0, v = 'x') {
+  if (!c1 && !c0) return '0';
+  if (!c1) return sgn(c0, true);
+  return sgn(c1, true, v) + (c0 ? sgn(c0, false) : '');
+}
+/** c0 + c1·v with the order kept when the constant comes first in the HW ("2 − 5b" is written "−5b + 2"? no: "5b − 2"). */
+const linB = (c1, c0, v) => (c1 > 0 || !c0 || !c1 ? lin(c1, c0, v) : `${c0}${sgn(c1, false, v)}`.replace(/^-/, '−'));
+const br = (t) => (/. [+−] ./.test(t) ? `(${t})` : t);
+const fr = (n, d) => (d === '1' ? n : `${br(n)}/${br(d)}`);
+const ratText = ({ p, q, r, s }, v = 'x') => fr(lin(p, q, v), lin(r, s, v));
+
+/** The working for f⁻¹, line by line, in a and b as the HW writes it. */
+function inverse(f) {
+  const { p, q, r, s } = f;
+  if (p * s - q * r === 0) return { ok: false, error: 'ps − qr = 0: this f is constant where it is defined, so it has no inverse.' };
+  // (pa + q)/(ra + s) = b  ⇒  pa + q = b(ra + s) = rab + sb  ⇒  q − sb = rab − pa = a(rb − p)  ⇒  a = (q − sb)/(rb − p)
+  const num = [-s, q], den = [r, -p]; // in b: −s·b + q, r·b − p
+  const lines = [];
+  lines.push({ m: `${fr(lin(p, q, 'a'), lin(r, s, 'a'))} = b`, say: 'Start from f(a) = b.' });
+  if (r) {
+    const rab = `${r === 1 ? '' : r === -1 ? '−' : r}ab`;
+    lines.push({ m: s ? `${lin(p, q, 'a')} = b(${lin(r, s, 'a')}) = ${rab}${sgn(s, false, 'b')}` : `${lin(p, q, 'a')} = ${rab}`, say: 'Multiply both sides by the bottom.' });
+    lines.push({ m: `${linB(num[0], num[1], 'b')} = ${r === 1 ? '' : r === -1 ? '−' : r}ab${sgn(-p, false, 'a')} = a(${lin(den[0], den[1], 'b')})`, say: 'Every a term on one side, the rest on the other; take a out.' });
+  } else {
+    lines.push({ m: `${lin(p, q, 'a')} = ${s === 1 ? '' : s}b`, say: 'Multiply both sides by the bottom.' });
+  }
+  const aNum = linB(num[0], num[1], 'b'), aDen = lin(den[0], den[1], 'b');
+  lines.push({ m: `a = ${fr(aNum, aDen)}`, say: r ? `Divide. This works because b ≠ ${fracText(p, r)}.` : 'Divide.' });
+  const inv = { p: -s, q, r, s: -p };
+  lines.push({ m: `f⁻¹(x) = ${fr(linB(-s, q, 'x'), lin(r, -p, 'x'))}`, say: 'Rename b as x: that is f⁻¹.', res: true });
+  return { ok: true, lines, inv, notA: r ? fracText(-s, r) : null, notB: r ? fracText(p, r) : null };
+}
+/** n/d in lowest terms as text: 3, −1/2. */
+const fracText = (n, d) => { const g = gcdI(n, d) || 1; let a = n / g, b = d / g; if (b < 0) { a = -a; b = -b; } return (b === 1 ? String(a) : `${a}/${b}`).replace('-', '−'); };
+const gcdI = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const ratAt = ({ p, q, r, s }, x) => (r * x + s === 0 ? null : (p * x + q) / (r * x + s));
+
+/** Check a typed f⁻¹(x): exact at several x; names the slips the HW warns about. */
+function checkInverse(f, typed) {
+  const I = inverse(f);
+  const xs = [-7, -4, -2, 0, 1, 3, 6, 11].filter((x) => I.inv.r * x + I.inv.s !== 0 && f.r * x + f.s !== 0 && (f.p * x + f.q) !== 0);
+  const at = (src, x) => { try { return evalExpr(src, { x: q(x) }); } catch (e) { return { error: e.message }; } };
+  const invQ = (g, x) => ({ n: BigInt(g.p * x + g.q), d: BigInt(g.r * x + g.s) });
+  const eqQ = (a, b) => a && !a.error && a.n * b.d === b.n * a.d;
+  if (/[ab]/i.test(typed) && !/x/.test(typed)) return { ok: false, slip: 'rename' };
+  if (/y/i.test(typed)) return { ok: false, slip: 'rename' };
+  const first = at(typed, xs[0]);
+  if (first && first.error) return { ok: false, error: first.error };
+  const same = (g) => xs.every((x) => eqQ(at(typed, x), invQ(g, x)));
+  if (same(I.inv)) return { ok: true };
+  if (same(f)) return { ok: false, slip: 'sameF' };
+  if (same({ p: f.r, q: f.s, r: f.p, s: f.q })) return { ok: false, slip: 'reciprocal' };
+  if (same({ p: -I.inv.p, q: -I.inv.q, r: I.inv.r, s: I.inv.s }) || same({ p: I.inv.p, q: I.inv.q, r: -I.inv.r, s: -I.inv.s })) return { ok: false, slip: 'sign' };
+  return { ok: false };
+}
+const INV_SLIPS = {
+  rename: 'Last step: write it in x. f⁻¹(x) = …, with x where b was.',
+  sameF: 'That is f itself. Solve f(a) = b for a.',
+  reciprocal: 'f⁻¹ is not 1/f: it undoes f. Solve f(a) = b for a.',
+  sign: 'A sign slipped when the a terms moved across. Check with a number: f⁻¹(f(0)) must be 0.',
+};
+
+/* ---------- polynomials and composition ---------- */
+// coefficients low → high: x² − 3x is [0, −3, 1]
+const trim = (P) => { const a = P.slice(); while (a.length > 1 && a[a.length - 1] === 0) a.pop(); return a; };
+const padd = (P, Q) => trim(Array.from({ length: Math.max(P.length, Q.length) }, (_, i) => (P[i] || 0) + (Q[i] || 0)));
+const pmul = (P, Q) => { const o = Array(P.length + Q.length - 1).fill(0); P.forEach((a, i) => Q.forEach((b, j) => { o[i + j] += a * b; })); return trim(o); };
+const pscale = (P, c) => trim(P.map((a) => a * c));
+const ppow = (P, k) => { let o = [1]; for (let i = 0; i < k; i++) o = pmul(o, P); return o; };
+const SUP = { 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸' };
+const mono = (c, k, first) => {
+  const a = Math.abs(c), v = k === 0 ? '' : k === 1 ? 'x' : `x${SUP[k] || '^' + k}`;
+  const body = k === 0 ? String(a) : a === 1 ? v : `${a}${v}`;
+  return first ? (c < 0 ? '−' : '') + body : (c < 0 ? ' − ' : ' + ') + body;
+};
+/** Highest power first, as the HW writes it. */
+function polyText(P) {
+  const terms = [];
+  for (let k = P.length - 1; k >= 0; k--) if (P[k]) terms.push(mono(P[k], k, !terms.length));
+  return terms.join('') || '0';
+}
+/** Every term, uncollected (the line before "collect like terms"). */
+const termsLine = (list) => list.map(([c, k], i) => mono(c, k, i === 0)).join('');
+
+/** (outer ∘ inner)(x) = outer(inner(x)), in the HW's three lines. */
+function compose(outer, inner, names = ['g', 'f']) {
+  const [o, i] = names;
+  const it = polyText(inner);
+  const sub = [];
+  for (let k = outer.length - 1; k >= 0; k--) {
+    const c = outer[k];
+    if (!c) continue;
+    const base = inner.filter(Boolean).length > 1 ? `(${it})` : it;
+    const pw = k > 1 ? (SUP[k] || '^' + k) : '';
+    const a = Math.abs(c);
+    const coef = k === 0 ? String(a) : a === 1 ? '' : String(a);
+    sub.push((sub.length ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '') + coef + (k ? (pw ? `(${it})${pw}` : base) : ''));
+  }
+  // expand each term on its own, keep the terms uncollected
+  const expanded = [];
+  let total = [0];
+  for (let k = outer.length - 1; k >= 0; k--) {
+    if (!outer[k]) continue;
+    const t = pscale(ppow(inner, k), outer[k]);
+    total = padd(total, t);
+    for (let j = t.length - 1; j >= 0; j--) if (t[j]) expanded.push([t[j], j]);
+  }
+  const lines = [
+    { m: `(${o} ∘ ${i})(x) = ${o}(${i}(x)) = ${o}(${it})`, say: `Apply ${i} first, then ${o}: put ${i}(x) = ${it} in for x.` },
+    { m: `= ${sub.join('')}`, say: `Every x in ${o} becomes (${it}).` },
+  ];
+  const ex = termsLine(expanded);
+  if (ex !== polyText(total)) lines.push({ m: `= ${ex}`, say: 'Expand each bracket.' });
+  lines.push({ m: `(${o} ∘ ${i})(x) = ${polyText(total)}`, say: 'Collect like terms.', res: true });
+  return { lines, result: total };
+}
+const pAt = (P, x) => P.reduce((s, c, k) => s + c * x ** k, 0);
+/** Check a typed composition; names the order and product slips. */
+function checkCompose(outer, inner, typed) {
+  const want = compose(outer, inner).result, xs = [-3, -2, -1, 0, 1, 2, 3, 5];
+  let vals;
+  try { vals = xs.map((x) => evalExpr(typed, { x: q(x) })); } catch (e) { return { ok: false, error: e.message }; }
+  const match = (P) => vals.every((v, j) => qEq(v, q(pAt(P, xs[j]))));
+  if (match(want)) return { ok: true };
+  if (match(compose(inner, outer).result)) return { ok: false, slip: 'order' };
+  if (match(pmul(outer, inner))) return { ok: false, slip: 'product' };
+  return { ok: false };
+}
+const COMP_SLIPS = {
+  order: 'Wrong way round: g ∘ f means f first, then g. Put f(x) inside g.',
+  product: 'g ∘ f is not g × f: put f(x) in for x inside g.',
+};
+
+return { arrows, ARROW_SLIPS, lin, ratText, inverse, fracText, ratAt, checkInverse, INV_SLIPS, padd, pmul, pscale, polyText, compose, checkCompose, COMP_SLIPS };
+})();
+// ---- src/presets-m1.js
+const { SET_PRESETS, COUNT_PRESETS, CLOSURE_PRESETS, HASSE_PRESETS, ARROW_PRESETS, INVERSE_PRESETS, COMPOSE_PRESETS } = (function () {
+// Chapters 1-3 questions, as set in the Sets, Relations and Functions HW (HW1-HW3) and Practice Midterm 1.
+// Answers are checked against personal_files/homework/HW1-3-solutions.md in test/sets-relations-functions.test.mjs.
+
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const HW1_3 = { U: range(1, 12), S: { A: [2, 4, 6, 8, 10, 12], B: [3, 6, 9, 12], C: [1, 2, 5, 6, 9, 10] } };
+const HW1_4 = { U: range(1, 11), S: { A: [3, 5, 7, 9, 11], B: range(1, 7), C: range(4, 10) } };
+const HW1_6 = { U: ['p', 'q', 'r', 's', 't', 'u', 'v', 'w'], S: { A: ['p', 'q', 'r', 's'], B: ['r', 't', 'v'], C: ['p', 's', 't', 'u'] } };
+const PM1_1 = { U: range(1, 12), S: { A: [1, 3, 7, 9, 10, 11], B: [4, 5, 6, 7, 10, 12], C: [4, 6, 8, 9, 11] } };
+const ops = (prefix, src, base, parts) => parts.map(([p, expr]) => ({ id: `${prefix}${p}`, kind: 'ops', title: `${src} (${p}) · ${expr}`, src, expr, ...base }));
+
+const SET_PRESETS = [
+  ...ops('pq1', 'Practice Midterm 1 Q1', PM1_1, [['a', 'B ∪ C'], ['b', 'A ∩ B'], ['c', 'Aᶜ'], ['d', 'A − C'], ['e', 'B △ C'], ['f', 'A ∩ B ∩ C'], ['g', '(A ∪ B)ᶜ ∩ C'], ['h', '(A ∩ C) ∪ Bᶜ']]),
+  ...ops('e3', 'Sets HW Ex 3', HW1_3, [['a', 'A ∩ C'], ['b', 'B ∪ C'], ['c', 'Cᶜ'], ['d', 'B − C'], ['e', 'B △ C'], ['f', 'B ∩ C']]),
+  ...ops('e4', 'Sets HW Ex 4', HW1_4, [['a', 'A ∩ B'], ['b', 'A ∪ C'], ['c', 'Bᶜ'], ['d', 'A − C'], ['e', 'A △ C'], ['f', '(A ∪ C) ∩ B'], ['g', '(B ∩ Cᶜ) ∪ Aᶜ'], ['h', '(Aᶜ ∪ B)ᶜ ∪ Cᶜ'], ['i', '(A ∪ B)ᶜ △ (B ∪ C)']]),
+  ...ops('e6', 'Sets HW Ex 6', HW1_6, [['a', 'B ∩ C'], ['b', 'A ∪ C'], ['c', 'Cᶜ'], ['d', 'A ∩ B ∩ C'], ['e', '(A ∪ B) ∩ (A ∩ C)'], ['f', '(A ∪ B)ᶜ'], ['g', 'B − C'], ['h', 'B △ C'], ['i', '(A △ C) ∩ Bᶜ']]),
+];
+const COUNT_PRESETS = [
+  { id: 'e9', kind: 'count', title: 'Sets HW Ex 9 · 32 students, three subjects', src: 'Sets HW Ex 9', what: 'A accounting, B business, C computer science', N: 32, A: 7, B: 17, C: 14, AB: 3, AC: 3, BC: 7, ABC: 2 },
+  { id: 'pq3', kind: 'count', title: 'Practice Midterm 1 Q3 · 30 people', src: 'Practice Midterm 1 Q3', what: 'A accounting, B business, C computing', N: 30, A: 14, B: 8, C: 15, AB: 5, AC: 7, BC: 3, ABC: 2 },
+];
+
+const CLOSURE_PRESETS = [
+  { id: 'e11', kind: 'closure', title: 'Relations HW Ex 11 · closures', src: 'Relations HW Ex 11', set: ['a', 'b', 'c', 'd'], R: '(a,a),(b,b),(c,c),(a,c),(a,d),(b,d),(c,a),(d,a)' },
+  { id: 'pq6', kind: 'closure', title: 'Practice Midterm 1 Q6 · closures', src: 'Practice Midterm 1 Q6', set: ['a', 'b', 'c', 'd'], R: '(b,c),(d,b),(d,a),(a,d)' },
+];
+const HASSE_PRESETS = [
+  { id: 'e12', kind: 'hasse', title: 'Relations HW Ex 12 · Hasse diagram', src: 'Relations HW Ex 12', A: [2, 4, 5, 7, 8, 10, 12, 15, 20, 30] },
+  { id: 'pq7', kind: 'hasse', title: 'Practice Midterm 1 Q7 · Hasse diagram', src: 'Practice Midterm 1 Q7', A: [2, 3, 4, 6, 9, 10, 12, 24, 48] },
+];
+
+const FA = [0, 2, 4, 6], FB = [1, 3, 5, 7];
+const ARROW_PRESETS = [
+  { id: 'e1a', kind: 'arrows', title: 'Functions HW Ex 1(a)', src: 'Functions HW Ex 1', A: FA, B: FB, pairs: [[6, 3], [2, 1], [0, 3], [4, 5]] },
+  { id: 'e1b', kind: 'arrows', title: 'Functions HW Ex 1(b)', src: 'Functions HW Ex 1', A: FA, B: FB, pairs: [[2, 3], [4, 7], [0, 1], [6, 5]] },
+  { id: 'e1c', kind: 'arrows', title: 'Functions HW Ex 1(c)', src: 'Functions HW Ex 1', A: FA, B: FB, pairs: [[2, 1], [6, 3], [4, 5]] },
+  { id: 'e1d', kind: 'arrows', title: 'Functions HW Ex 1(d)', src: 'Functions HW Ex 1', A: FA, B: FB, pairs: [[6, 1], [4, 1], [0, 3], [2, 5], [0, 7]] },
+];
+const INVERSE_PRESETS = [
+  { id: 'e9', kind: 'inverse', title: 'Functions HW Ex 9 · f(x) = 1 + 2/x', src: 'Functions HW Ex 9', given: '1 + 2/x', f: { p: 1, q: 2, r: 1, s: 0 } },
+  { id: 'e10', kind: 'inverse', title: 'Functions HW Ex 10 · f(x) = (3x − 2)/(x − 5)', src: 'Functions HW Ex 10', f: { p: 3, q: -2, r: 1, s: -5 } },
+  { id: 'pq9', kind: 'inverse', title: 'Practice Midterm 1 Q9 · f(x) = (4x + 12)/(2x − 1)', src: 'Practice Midterm 1 Q9', f: { p: 4, q: 12, r: 2, s: -1 } },
+];
+const F11 = [3, 2], G11 = [0, -3, 1];
+const COMPOSE_PRESETS = [
+  { id: 'e11gf', kind: 'compose', title: 'Functions HW Ex 11 · g ∘ f', src: 'Functions HW Ex 11', outer: G11, inner: F11, names: ['g', 'f'] },
+  { id: 'e11fg', kind: 'compose', title: 'Functions HW Ex 11 · f ∘ g', src: 'Functions HW Ex 11', outer: F11, inner: G11, names: ['f', 'g'] },
+  { id: 'e11ff', kind: 'compose', title: 'Functions HW Ex 11 · f ∘ f', src: 'Functions HW Ex 11', outer: F11, inner: F11, names: ['f', 'f'] },
+  { id: 'e11gg', kind: 'compose', title: 'Functions HW Ex 11 · g ∘ g', src: 'Functions HW Ex 11', outer: G11, inner: G11, names: ['g', 'g'] },
+];
+
+return { SET_PRESETS, COUNT_PRESETS, CLOSURE_PRESETS, HASSE_PRESETS, ARROW_PRESETS, INVERSE_PRESETS, COMPOSE_PRESETS };
+})();
 // ---- app/app.js
 // Diakrita page. Runs after src/graph.js, matrix.js, iso.js, planar.js, presets.js and layout.js, which scripts/build.mjs
 // inlines into the same function scope (their `export`s stripped).
@@ -3831,6 +4379,539 @@ document.addEventListener('keydown', (ev) => {
   render();
 })();
 
+// ---- app/topics-m1.js
+// Diakrita: chapters 1-3 (Sets, Relations, Functions). Runs after app.js and before topics.js, in the same scope;
+// topics.js merges TOPIC_M1 into its registry. Each topic has Watch (the figure built one step at a time) and
+// Your turn (tap on the figure or type one answer; the engine checks it and names the slip).
+// Helpers used here (field, val, num, stepbar, slipHtml, pickOptions, TS) live in topics.js and are only called
+// once the page has started, so the order of the files does not matter for them.
+
+const TOPIC_M1_NAME = { sets: 'Sets', relations: 'Relations', functions: 'Functions' };
+const TOPIC_M1_PLATE = { sets: 'MATH-101 · Notes 1 · Sets HW', relations: 'MATH-101 · Notes 2 · Relations HW', functions: 'MATH-101 · Notes 3 · Functions HW' };
+const TOPIC_M1_START = {
+  mode: { sets: 'watch', relations: 'watch', functions: 'watch' },
+  pick: { sets: 'pq1e', relations: 'e11', functions: 'e1a' },
+  custom: { sets: { expr: '(A ∪ B)ᶜ ∩ C' }, relations: { R: '(a,b),(b,c),(c,d)' } },
+};
+let m1svg = 0; // unique ids for masks and markers, one set per drawing
+const brace = (xs) => (xs.length ? `{${xs.join(', ')}}` : '∅');
+const m1svgWrap = (w, h, inner, label, cls = '') => `<svg class="g m1 ${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const m1t = (x, y, s, cls = '', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" class="${cls}">${esc(s)}</text>`;
+const m1done = (T, what) => `<p class="verdict"><span class="k">Right</span> <b>${esc(what)}</b></p><p class="say ask">${T.misses ? `${T.misses} slip${T.misses === 1 ? '' : 's'} on the way.` : 'No slips.'}</p><div class="row"><button class="btn go" type="button" data-turn="again">Again</button></div>`;
+const m1checkRow = (showLabel = 'Show me') => `<div class="row"><button class="btn go" type="button" data-turn="check">Check</button><button class="btn" type="button" data-turn="show">${showLabel}</button></div>`;
+const m1msgs = (T) => `${T.slip ? slipHtml(T.slip) : ''}${T.msg ? `<p class="msg">${T.msg}</p>` : ''}`;
+
+/* ====================================================================== */
+/* ---------- Sets: the Venn diagram ---------- */
+const VC = { A: [122, 104], B: [198, 104], C: [160, 168] }, VR = 72, VW = 320, VH = 258;
+const VANCHOR = { A: [84, 84, 2], B: [236, 84, 2], C: [160, 214, 3], AB: [160, 62, 2], AC: [110, 162, 2], BC: [210, 162, 2], ABC: [160, 126, 2] };
+const VOUT = [[22, 22], [298, 22], [22, 236], [298, 236], [46, 22], [274, 22], [46, 236], [274, 236], [70, 22], [250, 22]];
+function vennSlots(U, S) {
+  const byReg = {};
+  for (const x of U) (byReg[regionOf(x, S)] = byReg[regionOf(x, S)] || []).push(x);
+  const pos = {};
+  for (const [k, xs] of Object.entries(byReg)) {
+    if (k === 'out') { xs.forEach((x, i) => { pos[x] = VOUT[i % VOUT.length]; }); continue; }
+    const [cx, cy, cols] = VANCHOR[k];
+    const rows = Math.ceil(xs.length / cols);
+    xs.forEach((x, i) => {
+      const r = Math.floor(i / cols), inRow = Math.min(cols, xs.length - r * cols), c = i % cols;
+      pos[x] = [cx + (c - (inRow - 1) / 2) * 24, cy + (r - (rows - 1) / 2) * 22];
+    });
+  }
+  return pos;
+}
+function vennDefs(id) {
+  const circ = (n, fill) => `<circle cx="${VC[n][0]}" cy="${VC[n][1]}" r="${VR}" fill="${fill}"/>`;
+  let d = ['A', 'B', 'C'].map((n) => `<clipPath id="${id}c${n}">${circ(n, '#fff')}</clipPath>`).join('');
+  for (const k of REGIONS) {
+    const inside = k === 'out' ? [] : k.split(''), outside = ['A', 'B', 'C'].filter((n) => !inside.includes(n));
+    let white = `<rect x="0" y="0" width="${VW}" height="${VH}" fill="#fff"/>`;
+    if (inside.length) {
+      white = circ(inside[inside.length - 1], '#fff');
+      for (const n of inside.slice(0, -1)) white = `<g clip-path="url(#${id}c${n})">${white}</g>`;
+    }
+    d += `<mask id="${id}m${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect x="0" y="0" width="${VW}" height="${VH}" fill="#000"/>${white}${outside.map((n) => circ(n, '#000')).join('')}</mask>`;
+  }
+  return `<defs>${d}</defs>`;
+}
+/** The Venn: shade some regions, mark some elements, or put a number in each region (counting). */
+function vennSvg({ U = [], S = null, shade = [], on = [], sel = null, bad = [], tap = false, counts = null, names = ['A', 'B', 'C'], label = 'Venn diagram' }) {
+  const id = `v${++m1svg}`;
+  let g = vennDefs(id);
+  g += `<rect class="u" x="3" y="3" width="${VW - 6}" height="${VH - 6}"/>`;
+  g += shade.map((k) => `<rect class="shade" x="0" y="0" width="${VW}" height="${VH}" mask="url(#${id}m${k})"/>`).join('');
+  g += ['A', 'B', 'C'].map((n) => `<circle class="vc" cx="${VC[n][0]}" cy="${VC[n][1]}" r="${VR}"/>`).join('');
+  const lab = { A: [58, 40], B: [262, 40], C: [238, 232] };
+  g += ['A', 'B', 'C'].map((n, i) => m1t(lab[n][0], lab[n][1] - (n === 'C' ? 0 : 0), names[i], 'vl')).join('');
+  g += m1t(VW - 12, VH - 14, 'U', 'vu', 'end');
+  if (counts) {
+    for (const [k, v] of Object.entries(counts)) {
+      if (v === null || v === undefined) continue;
+      const [x, y] = k === 'out' ? [36, 236] : VANCHOR[k];
+      g += `<g class="cnt${on.includes(k) ? ' on' : ''}">${m1t(x, y, String(v))}</g>`;
+    }
+  } else if (S) {
+    const pos = vennSlots(U, S);
+    for (const x of U) {
+      const [cx, cy] = pos[x];
+      const cls = ['el', on.includes(x) ? 'on' : '', sel && sel.includes(x) ? 'sel' : '', bad.includes(x) ? 'bad' : '', tap ? 'tap' : ''].filter(Boolean).join(' ');
+      const attr = tap ? ` data-tap="${esc(x)}" tabindex="0" role="button" aria-pressed="${!!(sel && sel.includes(x))}" aria-label="${esc(x)}"` : '';
+      g += `<g class="${cls}"${attr}><circle cx="${cx}" cy="${cy}" r="11"/>${m1t(cx, cy, String(x))}</g>`;
+    }
+  }
+  return m1svgWrap(VW, VH, g, label, 'venn');
+}
+const SET_SAY = {
+  n: (t) => `${t}: only what is in both at once.`,
+  u: (t) => `${t}: everything in either one (or both).`,
+  d: (t) => `${t}: in the first, not in the second.`,
+  comp: (t) => `${t}: everything in U outside it, the elements outside all three circles too.`,
+  s: (t) => `${t}: in exactly one of the two, (X − Y) ∪ (Y − X).`,
+};
+function setsModel() {
+  const id = TS.pick.sets;
+  if (id === 'custom') {
+    const base = SET_PRESETS[0];
+    try { const st = setSteps(TS.custom.sets.expr, base.U, base.S); return { kind: 'ops', U: base.U, S: base.S, expr: setText(st.tree), st, title: `Your expression · ${setText(st.tree)}`, src: 'Your question, on Practice Midterm 1 Q1\'s sets' }; }
+    catch (e) { return { error: `That expression does not read: ${e.message}.`, title: 'Your expression', src: 'Your question' }; }
+  }
+  const c = COUNT_PRESETS.find((p) => p.id === id);
+  if (c) return { kind: 'count', p: c, V: fillVenn(c), title: c.title, src: c.src };
+  const p = SET_PRESETS.find((x) => x.id === id) || SET_PRESETS[0];
+  TS.pick.sets = p.id;
+  return { kind: 'ops', U: p.U, S: p.S, expr: p.expr, st: setSteps(p.expr, p.U, p.S), title: p.title, src: p.src };
+}
+function setsFrames(M) {
+  if (M.kind === 'count') {
+    const { p, V } = M;
+    const F = [{ upto: 0, say: `${p.N} in all. Fill the regions from the centre out: the middle first, then the overlaps, then each circle alone, then outside.` }];
+    V.lines.forEach((l, i) => F.push({ upto: i + 1, say: esc(l[1]) + (l[0] === 'AB' || l[0] === 'AC' || l[0] === 'BC' ? ': the overlap count includes the middle, so take it out.' : l[0].length === 1 && l[0] !== 'out' ? ': take out every region of the circle already filled.' : '.') }));
+    F.push({ upto: V.lines.length, fin: true, say: `At least one: ${V.inside}. None: ${V.r.out}.` });
+    return F;
+  }
+  const { U, S, st } = M;
+  const F = [{ shade: [], on: [], upto: 0, say: 'Every element of U in its region: in A? in B? in C?' }];
+  st.steps.forEach((s, i) => {
+    if (s.via) {
+      const [l, le, r, re] = s.via;
+      const regs = (els) => [...new Set(els.map((x) => regionOf(x, S)))];
+      F.push({ shade: regs(le), on: le, upto: i, part: `${l} = ${brace(le)}`, say: esc(`${l} = ${brace(le)}: in the first, not the second.`) });
+      F.push({ shade: regs(re), on: re, upto: i, part: `${r} = ${brace(re)}`, say: esc(`${r} = ${brace(re)}: the other half.`) });
+    }
+    F.push({ shade: s.regions, on: s.elements, upto: i + 1, say: esc(SET_SAY[s.k](`${s.text} = ${brace(s.elements)}`)) });
+  });
+  F[F.length - 1].fin = true;
+  return F;
+}
+const setLine = (s) => (s.via ? `${s.text} = (${s.via[0]}) ∪ (${s.via[2]}) = ${brace(s.via[1])} ∪ ${brace(s.via[3])} = ${brace(s.elements)}` : `${s.text} = ${brace(s.elements)}`);
+function setsPlate(M, f) {
+  if (M.kind === 'count') {
+    const { p, V } = M;
+    const counts = {};
+    V.lines.slice(0, f.upto).forEach(([k]) => { counts[k] = V.r[k]; });
+    const now = f.upto && !f.fin ? [V.lines[f.upto - 1][0]] : [];
+    return `<div class="plate sheet"><p class="note">${esc(p.what)}</p><p class="qline">${p.N} in all · |A| = ${p.A}, |B| = ${p.B}, |C| = ${p.C} · |A ∩ B| = ${p.AB}, |A ∩ C| = ${p.AC}, |B ∩ C| = ${p.BC} · all three ${p.ABC}</p>
+      ${vennSvg({ counts, on: now, label: 'Venn diagram with the count in each region' })}
+      <ol class="plines">${V.lines.slice(0, f.upto).map((l, i) => `<li class="${i === f.upto - 1 && !f.fin ? 'now' : ''}">${esc(l[1])}</li>`).join('')}</ol>
+      ${f.fin ? `<p class="res">At least one: ${V.inside} · none: ${V.r.out}</p>` : ''}</div>`;
+  }
+  const { U, S, st } = M;
+  const lines = st.steps.slice(0, f.upto).map((s, i) => `<li class="${i === f.upto - 1 && !f.part ? 'now' : ''}">${esc(setLine(s))}</li>`).join('') + (f.part ? `<li class="now">${esc(f.part)}</li>` : '');
+  return `<div class="plate sheet"><p class="qline">${esc(M.expr)}</p>${vennSvg({ U, S, shade: f.shade, on: f.on, label: `Venn diagram of ${M.expr}` })}
+    <ol class="plines">${lines}</ol>${f.fin ? `<p class="res">${esc(M.expr)} = ${esc(brace(st.answer))}</p>` : ''}</div>`;
+}
+function setsGiven(M) {
+  return `<p class="note">U = ${esc(brace(M.U))} · A = ${esc(brace(M.S.A))} · B = ${esc(brace(M.S.B))} · C = ${esc(brace(M.S.C))}</p>`;
+}
+function setsTurnInit(M) { return M.kind === 'count' ? { i: 0, vals: {}, misses: 0, msg: '', slip: '' } : { sel: [], bad: [], done: false, misses: 0, msg: '', slip: '' }; }
+function setsTurnPlate(M, T) {
+  if (M.kind === 'count') {
+    const fin = T.i >= M.V.lines.length;
+    return setsPlate(M, { upto: T.i, fin });
+  }
+  const { U, S, st } = M;
+  return `<div class="plate sheet"><p class="qline">${esc(M.expr)}${T.done ? ` = <b>${esc(brace(st.answer))}</b>` : ''}</p>${vennSvg({ U, S, sel: T.sel, bad: T.bad, tap: !T.done, shade: T.done ? st.steps[st.steps.length - 1].regions : [], on: T.done ? st.answer : [], label: `Tap the elements of ${M.expr}` })}</div>`;
+}
+function setsTurnPanel(M, T) {
+  if (M.kind === 'count') {
+    const { V } = M;
+    if (T.i >= V.lines.length) return m1done(T, `At least one: ${V.inside} · none: ${V.r.out}`);
+    const k = V.lines[T.i][0];
+    const name = { ABC: 'All three', AB: 'A ∩ B only', AC: 'A ∩ C only', BC: 'B ∩ C only', A: 'A only', B: 'B only', C: 'C only', out: 'None of the three' }[k];
+    return `<p class="say ask">Centre out. ${esc(name)}?</p><p class="eqn">${field('cv', esc(name) + ' =', '', { width: '5rem' })}</p>${m1checkRow()}${m1msgs(T)}`;
+  }
+  if (T.done) return m1done(T, `${M.expr} = ${brace(M.st.answer)}`);
+  return `<p class="say ask">Tap every element of ${esc(M.expr)}. Nothing tapped means ∅.</p>${setsGiven(M)}${m1checkRow()}${m1msgs(T)}`;
+}
+function setsTap(M, T, key) {
+  if (M.kind !== 'ops' || T.done) return;
+  const x = M.U.find((u) => String(u) === key);
+  if (x === undefined) return;
+  T.sel = T.sel.includes(x) ? T.sel.filter((y) => y !== x) : T.sel.concat([x]);
+  T.bad = T.bad.filter((y) => y !== x);
+}
+function setsCheck(M, T, act) {
+  T.msg = ''; T.slip = '';
+  if (M.kind === 'count') {
+    const { p, V } = M, [k] = V.lines[T.i];
+    const want = V.r[k], v = act === 'show' ? want : num(val('cv'));
+    if (v === null) { T.msg = 'Type a whole number.'; return; }
+    if (v !== want) {
+      T.misses++;
+      const r = V.r;
+      if (k.length === 2 && v === p[k]) T.slip = `|${k[0]} ∩ ${k[1]}| = ${p[k]} includes the ${p.ABC} in the middle. Take them out.`;
+      else if (k.length === 1 && k !== 'out' && v === p[k] - p[['AB', 'AC', 'BC'].filter((x) => x.includes(k))[0]] - p[['AB', 'AC', 'BC'].filter((x) => x.includes(k))[1]]) T.slip = 'You took the middle out twice: subtract the region numbers already filled, not the overlap totals.';
+      else if (k === 'out' && v === p.N - (p.A + p.B + p.C)) T.slip = '|A| + |B| + |C| counts the overlaps more than once. Add the seven regions inside.';
+      else T.msg = k === 'out' ? `${p.N} take away everything inside the circles.` : 'Not this one. Take out the regions of this circle that are already filled.';
+      return;
+    }
+    T.i++;
+    return;
+  }
+  if (act === 'show') { T.sel = M.st.answer.slice(); T.done = true; T.bad = []; T.msg = esc(M.st.steps.map(setLine).join(' · ')); return; }
+  const c = checkSet(M.expr, T.sel, M.U, M.S);
+  if (c.ok) { T.done = true; T.bad = []; return; }
+  T.misses++;
+  T.bad = c.extra;
+  if (c.slip) T.slip = SET_SLIPS[c.slip];
+  T.msg = [c.extra.length ? `${c.extra.length} tapped that ${c.extra.length === 1 ? 'does' : 'do'} not belong (marked)` : '', c.missing.length ? `${c.missing.length} missing` : ''].filter(Boolean).join(', ') + '.';
+}
+
+/* ====================================================================== */
+/* ---------- Relations: digraph, closures, Hasse ---------- */
+const DPOS = { 0: [70, 62], 1: [250, 62], 2: [250, 206], 3: [70, 206] };
+function digraphSvg(set, pairs, { add = [], via = [], label = 'Digraph' } = {}) {
+  const id = `d${++m1svg}`, pos = {};
+  set.forEach((x, i) => { pos[x] = DPOS[i] || [160, 134]; });
+  const key = (p) => `${p[0]},${p[1]}`;
+  const all = pairs.concat(add.filter((p) => !pairs.some((q) => key(q) === key(p))));
+  const isAdd = (p) => add.some((q) => key(q) === key(p)) && !pairs.some((q) => key(q) === key(p));
+  const isVia = (p) => via.some((q) => key(q) === key(p));
+  let g = `<defs><marker id="${id}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker><marker id="${id}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah on"/></marker></defs>`;
+  const cx = 160, cy = 134, R = 17;
+  for (const p of all) {
+    const cls = `ar${isAdd(p) ? ' add' : ''}${isVia(p) ? ' via' : ''}`;
+    const mk = `url(#${id}${isAdd(p) ? 'o' : 'k'})`;
+    const [x1, y1] = pos[p[0]], [x2, y2] = pos[p[1]];
+    if (p[0] === p[1]) {
+      const dx = x1 - cx, dy = y1 - cy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const lx = x1 + ux * (R + 11), ly = y1 + uy * (R + 11);
+      g += `<circle class="${cls}" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="12"/>`;
+      continue;
+    }
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const both = all.some((q) => q[0] === p[1] && q[1] === p[0]);
+    const off = both ? 14 : 0, nx = -uy * off, ny = ux * off;
+    const sx = x1 + ux * R + nx * 0.6, sy = y1 + uy * R + ny * 0.6, ex = x2 - ux * (R + 2) + nx * 0.6, ey = y2 - uy * (R + 2) + ny * 0.6;
+    const mx = (x1 + x2) / 2 + nx, my = (y1 + y2) / 2 + ny;
+    g += `<path class="${cls}" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="${mk}"/>`;
+  }
+  for (const x of set) g += `<g class="nd"><circle cx="${pos[x][0]}" cy="${pos[x][1]}" r="${R}"/>${m1t(pos[x][0], pos[x][1], x)}</g>`;
+  return m1svgWrap(320, 268, g, label, 'dg');
+}
+function hasseLayout(H) {
+  const W = 320, n = H.levels.length, top = 30, bot = 30, gap = n > 1 ? Math.min(70, (260 - top - bot) / (n - 1)) : 0;
+  const h = top + bot + gap * (n - 1), pos = {};
+  H.levels.forEach((row, L) => {
+    let order = row.slice();
+    if (L > 0) order.sort((a, b) => (avg(H.imm[a].map((x) => pos[x][0])) - avg(H.imm[b].map((x) => pos[x][0]))) || a - b);
+    const step = Math.min(64, (W - 40) / Math.max(1, order.length));
+    order.forEach((x, i) => { pos[x] = [W / 2 + (i - (order.length - 1) / 2) * step, h - bot - L * gap]; });
+  });
+  return { pos, h };
+}
+const avg = (xs) => xs.reduce((s, x) => s + x, 0) / (xs.length || 1);
+function hasseSvg(H, { upto = 99, mark = [], sel = null, bad = [], tap = false, label = 'Hasse diagram' } = {}) {
+  const { pos, h } = hasseLayout(H);
+  let g = '';
+  for (const [x, y] of H.edges) if (H.level[y] <= upto) g += `<line class="he${H.level[y] === upto ? ' now' : ''}" x1="${pos[x][0]}" y1="${pos[x][1]}" x2="${pos[y][0]}" y2="${pos[y][1]}"/>`;
+  for (const x of H.set) {
+    if (H.level[x] > upto) continue;
+    const cls = ['hn', mark.includes(x) ? 'on' : '', sel && sel.includes(x) ? 'sel' : '', bad.includes(x) ? 'bad' : '', tap ? 'tap' : ''].filter(Boolean).join(' ');
+    const attr = tap ? ` data-tap="${x}" tabindex="0" role="button" aria-pressed="${!!(sel && sel.includes(x))}" aria-label="${x}"` : '';
+    g += `<g class="${cls}"${attr}><circle cx="${pos[x][0]}" cy="${pos[x][1]}" r="15"/>${m1t(pos[x][0], pos[x][1], String(x))}</g>`;
+  }
+  return m1svgWrap(320, h, g, label, 'hs');
+}
+function predTable(H) {
+  return `<h2>Predecessors</h2><div class="mxwrap"><table class="nc"><thead><tr><th scope="col">Element</th><th scope="col">Predecessors</th><th scope="col">Immediate</th></tr></thead><tbody>${H.set.map((y) => `<tr><td>${y}</td><td>${H.pre[y].join(', ') || 'none'}</td><td>${H.imm[y].join(', ') || 'none'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function relModel() {
+  const id = TS.pick.relations;
+  const hp = HASSE_PRESETS.find((p) => p.id === id);
+  if (hp) return { kind: 'hasse', p: hp, H: hasse(hp.A), title: hp.title, src: hp.src };
+  let set, Rtext, title, src;
+  if (id === 'custom') { set = ['a', 'b', 'c', 'd']; Rtext = TS.custom.relations.R; title = 'Your relation on {a, b, c, d}'; src = 'Your question'; }
+  else { const p = CLOSURE_PRESETS.find((x) => x.id === id) || CLOSURE_PRESETS[0]; TS.pick.relations = p.id; ({ set, title, src } = p); Rtext = p.R; }
+  const R = parsePairs(Rtext, set);
+  if (R.error) return { error: `That relation does not read: ${R.error}.`, title, src };
+  return { kind: 'closure', set, R, C: closures(set, R), title, src };
+}
+const CL_NAME = { reflexive: 'Reflexive closure', symmetric: 'Symmetric closure', transitive: 'Transitive closure' };
+function relFrames(M) {
+  if (M.kind === 'hasse') {
+    const H = M.H, F = [{ upto: 0, say: esc(`Bottom row: nothing else in A divides ${H.levels[0].join(', ')}.`) }];
+    for (let L = 1; L < H.levels.length; L++) F.push({ upto: L, say: esc(`Next row: ${H.levels[L].map((y) => `${y} sits on ${H.imm[y].join(' and ')}`).join('; ')}. One edge per immediate predecessor.`) });
+    F.push({ upto: 99, mark: H.min, say: esc(`Minimal: nothing below them, ${H.min.join(', ')}.`) });
+    F.push({ upto: 99, mark: H.max, fin: true, say: esc(`Maximal: nothing above them, ${H.max.join(', ')}.${H.min.filter((x) => H.max.includes(x)).map((x) => ` ${x} is both.`).join('')}`) });
+    return F;
+  }
+  const { C, R } = M, F = [{ cl: null, add: [], say: esc(`R = ${pairsStr(R)}: one arrow per pair.`) }];
+  const done = [];
+  const fin = (cl, res) => { done.push(`${CL_NAME[cl]}: ${pairsStr(res)}`); };
+  F.push({ cl: 'reflexive', add: C.reflexive.add, say: esc(C.reflexive.add.length ? `Reflexive: every (x, x) must be in. Add ${C.reflexive.add.map(pairStr).join(', ')}.` : 'Reflexive: every (x, x) is already in. Nothing to add.') });
+  fin('reflexive', C.reflexive.result); F[F.length - 1].lines = done.slice();
+  F.push({ cl: 'symmetric', add: C.symmetric.add, say: esc(C.symmetric.add.length ? `Symmetric: every pair needs its reverse. Add ${C.symmetric.add.map(pairStr).join(', ')}.` : 'Symmetric: every reverse is already in.'), lines: done.slice() });
+  fin('symmetric', C.symmetric.result); F[F.length - 1].lines = done.slice();
+  const added = [];
+  C.transitive.rounds.forEach((round, ri) => round.forEach((a, j) => {
+    added.push(a.pair);
+    F.push({ cl: 'transitive', add: added.slice(), via: a.via, lines: done.slice(), say: esc(`${j === 0 ? `Round ${ri + 1}${ri ? ', with the new pairs' : ''}. ` : ''}${pairStr(a.via[0])}, ${pairStr(a.via[1])}: add ${pairStr(a.pair)}.`) });
+  }));
+  fin('transitive', C.transitive.result);
+  F.push({ cl: 'transitive', add: added.slice(), lines: done.slice(), fin: true, say: esc(C.transitive.rounds.length ? `Round ${C.transitive.rounds.length + 1} adds nothing: stop.` : 'No chain adds a new pair: R is already transitive.') });
+  return F;
+}
+function relPlate(M, f) {
+  if (M.kind === 'hasse') return `<div class="plate sheet"><p class="qline">x R y when x divides y, on {${M.p.A.join(', ')}}</p>${hasseSvg(M.H, { upto: f.upto, mark: f.mark || [] })}${f.fin ? `<p class="res">minimal: ${M.H.min.join(', ')} · maximal: ${M.H.max.join(', ')}</p>` : ''}</div>`;
+  return `<div class="plate sheet"><p class="qline">${f.cl ? esc(CL_NAME[f.cl]) : 'R'}</p>${digraphSvg(M.set, M.R, { add: f.add, via: f.via || [], label: 'Digraph of R' })}
+    <ol class="plines">${(f.lines || []).map((l, i, a) => `<li class="${i === a.length - 1 ? 'now' : ''}">${esc(l)}</li>`).join('')}</ol></div>`;
+}
+const REL_STAGES = ['reflexive', 'symmetric', 'transitive'];
+function relTurnInit(M) { return M.kind === 'hasse' ? { stage: 'min', sel: [], bad: [], misses: 0, msg: '', slip: '' } : { stage: 0, sel: [], misses: 0, msg: '', slip: '', ok: [] }; }
+function relTurnPlate(M, T) {
+  if (M.kind === 'hasse') {
+    const done = T.stage === 'done';
+    return `<div class="plate sheet"><p class="qline">x R y when x divides y</p>${hasseSvg(M.H, { sel: T.sel, bad: T.bad, tap: !done, mark: done ? M.H.max : T.stage === 'max' ? [] : [], label: 'Hasse diagram: tap the elements' })}</div>`;
+  }
+  const cl = REL_STAGES[T.stage];
+  return `<div class="plate sheet"><p class="qline">${cl ? esc(CL_NAME[cl]) : 'Done'}</p>${digraphSvg(M.set, M.R, { add: cl ? T.sel : [], label: 'Digraph of R with your pairs' })}${T.ok.length ? `<ol class="plines">${T.ok.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}</div>`;
+}
+function pairGrid(M, T) {
+  const key = (x, y) => `${x},${y}`;
+  const inR = (x, y) => M.R.some((p) => key(...p) === key(x, y));
+  const inS = (x, y) => T.sel.some((p) => key(...p) === key(x, y));
+  return `<div class="mxwrap"><table class="pg"><thead><tr><th></th>${M.set.map((y) => `<th scope="col">${esc(y)}</th>`).join('')}</tr></thead><tbody>${M.set.map((x) => `<tr><th scope="row">${esc(x)}</th>${M.set.map((y) => {
+    const r = inR(x, y), s = inS(x, y);
+    return `<td><button type="button" class="pgb${r ? ' r' : s ? ' s' : ''}" data-tap="${esc(key(x, y))}" aria-label="(${esc(x)}, ${esc(y)})${r ? ', in R' : s ? ', added' : ''}"${r ? ' disabled' : ''}>${r || s ? '●' : ''}</button></td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Row x, column y is the pair (x, y). Filled = in R.</p>`;
+}
+function relTurnPanel(M, T) {
+  if (M.kind === 'hasse') {
+    if (T.stage === 'done') return m1done(T, `minimal ${M.H.min.join(', ')} · maximal ${M.H.max.join(', ')}`);
+    return `<p class="say ask">Tap every ${T.stage === 'min' ? '<b>minimal</b>' : '<b>maximal</b>'} element, then Check.</p>${T.stage === 'max' ? `<p class="note">Minimal: ${M.H.min.join(', ')} ✓</p>` : ''}${m1checkRow()}${m1msgs(T)}`;
+  }
+  const cl = REL_STAGES[T.stage];
+  if (!cl) return m1done(T, 'All three closures');
+  const say = { reflexive: 'Reflexive closure: tap the pairs to add.', symmetric: 'Symmetric closure: tap the pairs to add.', transitive: 'Transitive closure: tap every pair the chains force, all rounds.' }[cl];
+  return `<p class="say ask">${say}</p>${pairGrid(M, T)}${m1checkRow()}${m1msgs(T)}`;
+}
+function relTap(M, T, key) {
+  if (M.kind === 'hasse') {
+    if (T.stage === 'done') return;
+    const x = Number(key);
+    T.sel = T.sel.includes(x) ? T.sel.filter((y) => y !== x) : T.sel.concat([x]);
+    T.bad = T.bad.filter((y) => y !== x);
+    return;
+  }
+  const [x, y] = key.split(',');
+  const p = [M.set.find((s) => s === x), M.set.find((s) => s === y)];
+  if (M.R.some((q) => q[0] === p[0] && q[1] === p[1])) return;
+  T.sel = T.sel.some((q) => q[0] === p[0] && q[1] === p[1]) ? T.sel.filter((q) => !(q[0] === p[0] && q[1] === p[1])) : T.sel.concat([p]);
+}
+function relCheck(M, T, act) {
+  T.msg = ''; T.slip = '';
+  if (M.kind === 'hasse') {
+    const which = T.stage;
+    if (act === 'show') { T.sel = M.H[which].slice(); }
+    const c = checkExtremes(M.p.A, which, T.sel);
+    if (!c.ok) { T.misses++; T.bad = c.extra; if (c.slip) T.slip = HASSE_SLIPS[c.slip]; T.msg = [c.extra.length ? `${c.extra.length} wrong (marked)` : '', c.missing.length ? `${c.missing.length} missing` : ''].filter(Boolean).join(', ') + '.'; return; }
+    T.bad = [];
+    if (which === 'min') { T.stage = 'max'; T.sel = []; } else T.stage = 'done';
+    return;
+  }
+  const cl = REL_STAGES[T.stage];
+  const C = M.C[cl];
+  if (act === 'show') T.sel = C.add.slice();
+  const c = checkClosure(cl, M.set, M.R, M.R.concat(T.sel));
+  if (!c.ok) {
+    T.misses++;
+    if (c.slip) T.slip = REL_SLIPS[c.slip];
+    T.msg = [c.extra.length ? `Not needed: ${c.extra.map(pairStr).join(', ')}` : '', c.missing.length ? `${c.missing.length} missing` : ''].filter(Boolean).join('. ') + '.';
+    return;
+  }
+  T.ok.push(`${CL_NAME[cl]}: R ∪ ${pairsStr(C.add)}`);
+  T.stage++; T.sel = [];
+}
+
+/* ====================================================================== */
+/* ---------- Functions: arrow diagrams, inverses, compositions ---------- */
+function arrowSvg(M, { upto = 99, hiA = [], hiB = [], label = 'Arrow diagram' } = {}) {
+  const id = `a${++m1svg}`, { A, B, pairs } = M;
+  const n = Math.max(A.length, B.length), h = 60 + n * 44;
+  const ya = (i) => 50 + i * 44 + (n - A.length) * 22, yb = (i) => 50 + i * 44 + (n - B.length) * 22;
+  let g = `<defs><marker id="${id}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>`;
+  g += `<ellipse class="ov" cx="80" cy="${h / 2 + 6}" rx="46" ry="${h / 2 - 10}"/><ellipse class="ov" cx="240" cy="${h / 2 + 6}" rx="46" ry="${h / 2 - 10}"/>`;
+  g += m1t(80, 14, 'A', 'vl') + m1t(240, 14, 'B', 'vl');
+  A.forEach((a, i) => {
+    if (i >= upto) return;
+    pairs.filter(([x]) => x === a).forEach(([, b]) => {
+      const j = B.indexOf(b), x1 = 96, y1 = ya(i), x2 = 222, y2 = yb(j);
+      g += `<line class="ar${i === upto - 1 ? ' add' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${id}k)"/>`;
+    });
+  });
+  A.forEach((a, i) => { g += `<g class="pt${hiA.includes(a) ? ' bad' : ''}"><circle cx="80" cy="${ya(i)}" r="13"/>${m1t(80, ya(i), String(a))}</g>`; });
+  B.forEach((b, j) => { g += `<g class="pt${hiB.includes(b) ? ' bad' : ''}"><circle cx="240" cy="${yb(j)}" r="13"/>${m1t(240, yb(j), String(b))}</g>`; });
+  return m1svgWrap(320, h + 12, g, label, 'ad');
+}
+function plotSvg(f, inv) {
+  const W = 320, H = 260, ox = W / 2, oy = H / 2, sc = 12; // ±(W/2)/sc units
+  const X = (x) => ox + x * sc, Y = (y) => oy - y * sc;
+  const path = (g) => {
+    let d = '', prev = null;
+    for (let i = 0; i <= 640; i++) {
+      const x = -13 + (26 * i) / 640, y = ratAt(g, x);
+      if (y === null || Math.abs(y) > 11) { prev = null; continue; }
+      d += `${prev === null ? 'M' : 'L'}${X(x).toFixed(1)},${Y(y).toFixed(1)} `;
+      prev = y;
+    }
+    return d;
+  };
+  let g = `<line class="ax" x1="0" y1="${oy}" x2="${W}" y2="${oy}"/><line class="ax" x1="${ox}" y1="0" x2="${ox}" y2="${H}"/>`;
+  g += `<line class="yx" x1="${X(-13)}" y1="${Y(-13)}" x2="${X(13)}" y2="${Y(13)}"/>`;
+  g += `<path class="cf" d="${path(f)}"/>`;
+  if (inv) g += `<path class="ci" d="${path(inv)}"/>`;
+  g += m1t(W - 30, Y(10.2), 'y = x', 'lb');
+  g += `<g class="key">${m1t(14, 16, 'f', 'kf', 'start')}${inv ? m1t(34, 16, 'f⁻¹', 'ki', 'start') : ''}</g>`;
+  return m1svgWrap(W, H, g, inv ? 'f and its inverse, mirror images in y = x' : 'The graph of f', 'pl');
+}
+function machineSvg(outer, inner, names, x0 = 1) {
+  const pAt = (P, x) => P.reduce((s, c, k) => s + c * x ** k, 0);
+  const a = pAt(inner, x0), b = pAt(outer, a);
+  let g = '';
+  const box = (x, label) => `<rect class="mb" x="${x}" y="22" width="56" height="40"/>${m1t(x + 28, 42, label, 'ml')}`;
+  const arr = (x1, x2) => `<line class="ar" x1="${x1}" y1="42" x2="${x2}" y2="42"/><path class="ah" d="M${x2},42 l-8,-4 v8 z"/>`;
+  g += m1t(18, 42, String(x0), 'mv') + arr(32, 72) + box(74, names[1]) + arr(132, 170) + m1t(188, 42, String(a), 'mv') + arr(204, 226) + box(228, names[0]);
+  g += m1t(160, 84, `${names[0]}(${names[1]}(${x0})) = ${names[0]}(${a}) = ${b}`, 'mc');
+  return m1svgWrap(320, 100, g, `${names[1]} first, then ${names[0]}`, 'mc');
+}
+function fnModel() {
+  const id = TS.pick.functions;
+  const a = ARROW_PRESETS.find((p) => p.id === id);
+  if (a) return { kind: 'arrows', ...a, X: arrows(a.A, a.B, a.pairs), title: a.title, src: a.src };
+  const iv = INVERSE_PRESETS.find((p) => p.id === id);
+  if (iv) return { kind: 'inverse', p: iv, f: iv.f, I: inverse(iv.f), title: iv.title, src: iv.src };
+  const c = COMPOSE_PRESETS.find((p) => p.id === id) || COMPOSE_PRESETS[0];
+  TS.pick.functions = c.id;
+  return { kind: 'compose', p: c, C: compose(c.outer, c.inner, c.names), title: c.title, src: c.src };
+}
+function fnFrames(M) {
+  if (M.kind === 'arrows') {
+    const { A, X } = M, F = [{ upto: 0, say: 'A on the left, B on the right. One arrow for each pair.' }];
+    A.forEach((a, i) => { const o = X.out[i]; F.push({ upto: i + 1, say: esc(o.length === 0 ? `${a}: no arrow.` : o.length > 1 ? `${a} → ${o.join(' and ')}: two arrows.` : `${a} → ${o[0]}.`) }); });
+    if (!X.isFunction) { F.push({ upto: 99, hiA: X.noArrow.concat(X.twoArrows), fin: true, say: esc(`Not a function: ${X.noArrow.length ? `${X.noArrow.join(', ')} has no arrow` : `${X.twoArrows.join(', ')} has two arrows`}. Every element of A needs exactly one.`) }); return F; }
+    F.push({ upto: 99, say: 'Exactly one arrow out of every element of A: a function.' });
+    F.push({ upto: 99, hiB: X.shared, say: esc(X.injective ? 'Injective: no element of B is hit twice.' : `Not injective: ${X.shared.join(', ')} is hit twice.`) });
+    F.push({ upto: 99, hiB: X.missed, fin: true, say: esc(X.surjective ? `Surjective: every element of B is hit.${X.injective ? ' Both: bijective.' : ''}` : `Not surjective: nothing lands on ${X.missed.join(', ')}.`) });
+    return F;
+  }
+  const lines = M.kind === 'inverse' ? M.I.lines : M.C.lines;
+  const F = lines.map((l, i) => ({ upto: i + 1, say: esc(l.say) }));
+  if (M.kind === 'inverse' && M.p.given) F.unshift({ upto: 0, say: esc(`One fraction first: ${M.p.given} = ${ratText(M.f)}.`) });
+  F[F.length - 1].fin = true;
+  return F;
+}
+const VERDICT = { bijective: 'a function, injective and surjective: bijective', injective: 'a function, injective, not surjective', surjective: 'a function, surjective, not injective', neither: 'a function, neither injective nor surjective', not: 'not a function' };
+function fnPlate(M, f) {
+  if (M.kind === 'arrows') return `<div class="plate sheet"><p class="qline">${esc(brace(M.pairs.map(([a, b]) => `(${a}, ${b})`)))}</p>${arrowSvg(M, { upto: f.upto, hiA: f.hiA || [], hiB: f.hiB || [] })}${f.fin ? `<p class="res">${esc(VERDICT[M.X.verdict])}</p>` : ''}</div>`;
+  if (M.kind === 'inverse') {
+    const head = M.p.given ? `f(x) = ${M.p.given}${f.upto === 0 ? ` = ${ratText(M.f)}` : ''}` : `f(x) = ${ratText(M.f)}`;
+    return `<div class="plate sheet"><p class="qline">${esc(head)} · x ≠ ${esc(M.I.notA)}</p>${f.fin ? plotSvg(M.f, M.I.inv) : ''}<ol class="plines">${M.I.lines.slice(0, f.upto).map((l, i) => `<li class="${l.res ? 'res' : ''}${i === f.upto - 1 ? ' now' : ''}">${esc(l.m)}</li>`).join('')}</ol></div>`;
+  }
+  const { p, C } = M;
+  return `<div class="plate sheet"><p class="qline">f(x) = ${esc(polyText(COMPOSE_PRESETS[0].inner))} · g(x) = ${esc(polyText(COMPOSE_PRESETS[0].outer))}</p>${machineSvg(p.outer, p.inner, p.names)}<ol class="plines">${C.lines.slice(0, f.upto).map((l, i) => `<li class="${l.res ? 'res' : ''}${i === f.upto - 1 ? ' now' : ''}">${esc(l.m)}</li>`).join('')}</ol></div>`;
+}
+function fnTurnInit(M) { return { stage: 'fn', misses: 0, msg: '', slip: '', done: false }; }
+function fnTurnPlate(M, T) {
+  if (M.kind === 'arrows') {
+    const X = M.X, st = T.stage;
+    const hiA = st !== 'fn' && !X.isFunction ? X.noArrow.concat(X.twoArrows) : [];
+    const hiB = (st === 'sur' || T.done) && X.isFunction ? X.shared : [];
+    return `<div class="plate sheet"><p class="qline">${esc(brace(M.pairs.map(([a, b]) => `(${a}, ${b})`)))}</p>${arrowSvg(M, { hiA, hiB })}${T.done ? `<p class="res">${esc(VERDICT[X.verdict])}</p>` : ''}</div>`;
+  }
+  return fnPlate(M, { upto: T.done ? 99 : M.kind === 'inverse' ? 1 : 1, fin: T.done });
+}
+function fnTurnPanel(M, T) {
+  if (M.kind === 'arrows') {
+    if (T.done) return m1done(T, VERDICT[M.X.verdict]);
+    const q = { fn: 'Is it a function from A to B?', inj: 'Injective?', sur: 'Surjective?' }[T.stage];
+    return `<p class="say ask">${q}</p><div class="row"><button class="btn" type="button" data-turn="yes">Yes</button><button class="btn" type="button" data-turn="no">No</button></div>${m1msgs(T)}`;
+  }
+  if (T.done) return m1done(T, M.kind === 'inverse' ? M.I.lines[M.I.lines.length - 1].m : M.C.lines[M.C.lines.length - 1].m);
+  const lab = M.kind === 'inverse' ? 'f⁻¹(x) =' : `(${M.p.names[0]} ∘ ${M.p.names[1]})(x) =`;
+  return `<p class="say ask">${M.kind === 'inverse' ? 'Solve f(a) = b for a, then write it in x.' : `${M.p.names[1]} first, then ${M.p.names[0]}. Expand and collect.`}</p><p class="eqn">${field('fv', lab, '', { width: '13rem', mode: 'text', ph: M.kind === 'inverse' ? 'e.g. (2x+1)/(x-3)' : 'e.g. 4x^2+6x' })}</p><p class="note">^ for powers, / for fractions.</p>${m1checkRow()}${m1msgs(T)}`;
+}
+function fnCheck(M, T, act) {
+  T.msg = ''; T.slip = '';
+  if (M.kind === 'arrows') {
+    const X = M.X, yes = act === 'yes';
+    if (act !== 'yes' && act !== 'no') return;
+    if (T.stage === 'fn') {
+      if (yes !== X.isFunction) { T.misses++; T.slip = ARROW_SLIPS[X.isFunction ? 'isFn' : 'notFn']; return; }
+      if (!X.isFunction) { T.done = true; return; }
+      T.stage = 'inj';
+    } else if (T.stage === 'inj') {
+      if (yes !== X.injective) { T.misses++; T.slip = ARROW_SLIPS.inj; return; }
+      T.stage = 'sur';
+    } else {
+      if (yes !== X.surjective) { T.misses++; T.slip = ARROW_SLIPS.sur; return; }
+      T.done = true;
+    }
+    return;
+  }
+  if (act === 'show') { T.done = true; return; }
+  const typed = val('fv').trim();
+  if (!typed) { T.msg = 'Type your answer first.'; return; }
+  const c = M.kind === 'inverse' ? checkInverse(M.f, typed) : checkCompose(M.p.outer, M.p.inner, typed);
+  if (c.ok) { T.done = true; return; }
+  if (c.error) { T.msg = `That does not read: ${esc(c.error)}.`; return; }
+  T.misses++;
+  if (c.slip) T.slip = (M.kind === 'inverse' ? INV_SLIPS : COMP_SLIPS)[c.slip];
+  else T.msg = M.kind === 'inverse' ? 'Not f⁻¹. Check: f⁻¹(f(0)) must give 0.' : 'Not equal for every x. Check with x = 1.';
+}
+
+/* ====================================================================== */
+const TOPIC_M1 = {
+  sets: {
+    model: setsModel,
+    groups: () => [['Practice Midterm 1 Q1', SET_PRESETS.filter((p) => p.id.startsWith('pq1'))], ['Sets HW Ex 3', SET_PRESETS.filter((p) => p.id.startsWith('e3'))], ['Sets HW Ex 4', SET_PRESETS.filter((p) => p.id.startsWith('e4'))], ['Sets HW Ex 6', SET_PRESETS.filter((p) => p.id.startsWith('e6'))],
+      ['Counting with three sets', COUNT_PRESETS], ['Your own', [{ id: 'custom', title: 'Your own expression' }]]],
+    modes: () => ['watch', 'turn'],
+    custom: () => `<div class="custom"><p class="note">On Practice Midterm 1 Q1's U, A, B, C. Type u for ∪, n for ∩, - for −, sym for △, c after a set or bracket for the complement.</p><div class="row">${field('cx', 'Expression', TS.custom.sets.expr, { width: '14rem', mode: 'text' })}<button class="btn" type="button" data-act="custom">Use</button></div></div>`,
+    readCustom: () => { TS.custom.sets = { expr: val('cx') }; return ''; },
+    frames: setsFrames, plate: setsPlate, turnInit: setsTurnInit, turnPlate: setsTurnPlate, turnPanel: setsTurnPanel, tap: setsTap, check: setsCheck,
+    detail: (M) => (M.kind === 'ops' ? setsGiven(M) : ''),
+  },
+  relations: {
+    model: relModel,
+    groups: () => [['Closures', CLOSURE_PRESETS], ['Hasse diagrams', HASSE_PRESETS], ['Your own', [{ id: 'custom', title: 'Your own relation on {a, b, c, d}' }]]],
+    modes: () => ['watch', 'turn'],
+    custom: () => `<div class="row custom">${field('cr', 'R =', TS.custom.relations.R, { width: '16rem', mode: 'text' })}<button class="btn" type="button" data-act="custom">Use</button></div>`,
+    readCustom: () => { TS.custom.relations = { R: val('cr') }; return ''; },
+    frames: relFrames, plate: relPlate, turnInit: relTurnInit, turnPlate: relTurnPlate, turnPanel: relTurnPanel, tap: relTap, check: relCheck,
+    detail: (M) => (M.kind === 'hasse' ? predTable(M.H) : ''),
+  },
+  functions: {
+    model: fnModel,
+    groups: () => [['Which relations are functions (HW Ex 1)', ARROW_PRESETS], ['Inverses', INVERSE_PRESETS], ['Compositions (HW Ex 11)', COMPOSE_PRESETS]],
+    modes: () => ['watch', 'turn'],
+    custom: () => '',
+    readCustom: () => '',
+    frames: fnFrames, plate: fnPlate, turnInit: fnTurnInit, turnPlate: fnTurnPlate, turnPanel: fnTurnPanel, check: fnCheck,
+  },
+};
+
 // ---- app/topics.js
 // Diakrita: the Midterm-2 topics beyond graphs (Logic, Euclid, Proofs, Pigeonhole).
 // Runs after app.js in the same scope (scripts/build.mjs). Each topic has three modes, as on the Pointer Plate:
@@ -3838,16 +4919,17 @@ document.addEventListener('keydown', (ev) => {
 // and names the slip from his notes' traps) and Write it (a blank page with a timer, a 3-level hint ladder,
 // the model answer and a self-mark list).
 
-const TOPIC_NAME = { graphs: 'Graphs', logic: 'Logic', euclid: 'Euclid', proofs: 'Proofs', pigeonhole: 'Pigeonhole' };
-const TOPIC_PLATE = { logic: 'MATH-101 · Notes 4 · HW5', euclid: 'MATH-101 · Notes 6 · HW7', proofs: 'MATH-101 · Notes 5 · HW6', pigeonhole: 'MATH-101 · Notes 3 · Functions HW' };
+const TOPIC_NAME = { graphs: 'Graphs', ...TOPIC_M1_NAME, logic: 'Logic', euclid: 'Euclid', proofs: 'Proofs', pigeonhole: 'Pigeonhole' };
+const TOPIC_PLATE = { ...TOPIC_M1_PLATE, logic: 'MATH-101 · Notes 4 · HW5', euclid: 'MATH-101 · Notes 6 · HW7', proofs: 'MATH-101 · Notes 5 · HW6', pigeonhole: 'MATH-101 · Notes 3 · Functions HW' };
 const TKEY = 'diakrita:topics:v1';
 const MODE_LABEL = { watch: 'Watch', turn: 'Your turn', write: 'Write it' };
 
 const TS = {
   topic: 'graphs',
-  mode: { logic: 'watch', euclid: 'watch', proofs: 'watch', pigeonhole: 'watch' },
-  pick: { logic: 'ex2', euclid: 'ex1', proofs: 'ex5', pigeonhole: 'ex10a' },
+  mode: { ...TOPIC_M1_START.mode, logic: 'watch', euclid: 'watch', proofs: 'watch', pigeonhole: 'watch' },
+  pick: { ...TOPIC_M1_START.pick, logic: 'ex2', euclid: 'ex1', proofs: 'ex5', pigeonhole: 'ex10a' },
   custom: {
+    ...TOPIC_M1_START.custom,
     logic: ['(P => Q) => R', ''], euclid: { m: 78, n: 216 },
     proofs: { kind: 'sum', term: '2i', rhs: 'n(n+1)', expr: '5^n - 1', d: 4 },
     pigeonhole: { B: 12, want: 3 },
@@ -3866,7 +4948,7 @@ function trestore() {
     const s = JSON.parse(localStorage.getItem(TKEY) || 'null');
     if (!s) return;
     if (TOPIC_NAME[s.topic]) TS.topic = s.topic;
-    for (const t of ['logic', 'euclid', 'proofs', 'pigeonhole']) {
+    for (const t of Object.keys(TS.mode)) {
       if (s.mode && MODE_LABEL[s.mode[t]]) TS.mode[t] = s.mode[t];
       if (s.pick && typeof s.pick[t] === 'string') TS.pick[t] = s.pick[t];
     }
@@ -3875,6 +4957,8 @@ function trestore() {
       if (s.custom.euclid && Number.isSafeInteger(s.custom.euclid.m) && Number.isSafeInteger(s.custom.euclid.n)) TS.custom.euclid = s.custom.euclid;
       if (s.custom.proofs && typeof s.custom.proofs === 'object') TS.custom.proofs = { ...TS.custom.proofs, ...s.custom.proofs };
       if (s.custom.pigeonhole && Number.isSafeInteger(s.custom.pigeonhole.B)) TS.custom.pigeonhole = s.custom.pigeonhole;
+      if (s.custom.sets && typeof s.custom.sets.expr === 'string') TS.custom.sets = { expr: s.custom.sets.expr.slice(0, 80) };
+      if (s.custom.relations && typeof s.custom.relations.R === 'string') TS.custom.relations = { R: s.custom.relations.R.slice(0, 200) };
     }
   } catch (e) { /* ignore a bad store */ }
 }
@@ -4496,21 +5580,25 @@ const TOPIC = {
     custom: () => `<div class="row custom">${field('cB', 'holes |B|', TS.custom.pigeonhole.B)}${field('cW', 'at least', TS.custom.pigeonhole.want, { width: '5rem' })}<button class="btn" type="button" data-act="custom">Use</button></div>`,
     readCustom: () => { const B = num(val('cB')), want = num(val('cW')); if (B === null || want === null) return 'Two whole numbers.'; TS.custom.pigeonhole = { B, want }; return ''; },
   },
+  ...TOPIC_M1, // sets, relations, functions (app/topics-m1.js): each brings its own frames, plate and turn
 };
 
 function frames(topic, M) {
+  if (TOPIC[topic].frames) return TOPIC[topic].frames(M);
   if (topic === 'euclid') return euclidFrames(M);
   if (topic === 'logic') return logicFrames(M);
   if (topic === 'proofs') return proofsFrames(M);
   return pigeonFrames(M);
 }
 function watchPlate(topic, M, f) {
+  if (TOPIC[topic].plate) return TOPIC[topic].plate(M, f);
   if (topic === 'euclid') return euclidPlate(M, f);
   if (topic === 'logic') return logicTable(M, { cols: f.cols, verdict: f.verdict });
   if (topic === 'proofs') return proofsPlate(M, f.upto);
   return pigeonPlate(M, f);
 }
 function turnInit(topic, M) {
+  if (TOPIC[topic].turnInit) return TOPIC[topic].turnInit(M);
   if (topic === 'euclid') return euclidTurnInit(M);
   if (topic === 'logic') return logicTurnInit(M);
   if (topic === 'proofs') return proofsTurnInit(M);
@@ -4548,9 +5636,11 @@ function trender() {
     plate = watchPlate(topic, M, f);
     panel = `${stepbar(F.length, TS.k)}<p class="say" aria-live="polite">${f.say}</p>${stepCtl(TS.k, F.length)}`;
     if (topic === 'proofs') detail = checkTableHtml(M);
+    if (def.detail) detail = def.detail(M, mode);
   } else if (mode === 'turn') {
     const T = TS.turn;
-    if (topic === 'euclid') { plate = euclidPlate(M, euclidTurnView(M, T)); panel = euclidTurnPanel(M, T) + (T.ok ? `<p class="msg">${esc(T.ok)}</p>` : ''); }
+    if (def.turnPanel) { plate = def.turnPlate(M, T); panel = def.turnPanel(M, T); }
+    else if (topic === 'euclid') { plate = euclidPlate(M, euclidTurnView(M, T)); panel = euclidTurnPanel(M, T) + (T.ok ? `<p class="msg">${esc(T.ok)}</p>` : ''); }
     else if (topic === 'logic') { plate = logicTable(M, { cols: M.t.columns.length, turn: T, verdict: T.verdict === 'right' }); panel = logicTurnPanel(M, T); }
     else if (topic === 'proofs') { plate = proofsPlate(M, Math.min(M.P.lines.length, T.stage >= 3 ? M.P.lines.length : [0, 2, 4, 6][T.stage] || 0)); panel = proofsTurnPanel(M, T); detail = checkTableHtml(M); }
     else { plate = pigeonPlate(M, { upto: T.done ? M.S.steps.length : T.named ? 2 : 0, pic: T.done ? 3 : 0 }); panel = pigeonTurnPanel(M, T); }
@@ -4576,6 +5666,7 @@ function trender() {
     else el = document.getElementById(focusKey);
     if (el) el.focus();
   }
+  if (TS.focusTap !== undefined) { const t = [...$('topicPane').querySelectorAll('[data-tap]')].find((e) => e.dataset.tap === TS.focusTap); if (t && document.activeElement !== t && t.focus) t.focus({ preventScroll: true }); TS.focusTap = undefined; }
   const firstInput = TS.focusInput && $('topicPane').querySelector('.panel input');
   if (firstInput) { firstInput.focus(); TS.focusInput = false; }
   if (mode === 'write' && !writeTimer && wstate(`${topic}:${TS.pick[topic]}`).start) writeTimer = setInterval(tickWrite, 500);
@@ -4615,16 +5706,19 @@ $('topicPane').addEventListener('change', (ev) => {
   else if (t.id === 'ck') { TS.custom.proofs.kind = t.value; turnSig = ''; trender(); }
 });
 $('topicPane').addEventListener('keydown', (ev) => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('svg [data-tap]')) { ev.preventDefault(); ev.target.closest('[data-tap]').dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
   if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return;
   ev.preventDefault();
   if (ev.target.closest('.custom')) $('topicPane').querySelector('[data-act="custom"]').click();
   else { const b = $('topicPane').querySelector('[data-turn="check"]'); if (b) b.click(); }
 });
 $('topicPane').addEventListener('click', (ev) => {
-  const b = ev.target.closest('button');
-  if (!b) return;
   const topic = TS.topic;
   const def = TOPIC[topic];
+  const tapped = ev.target.closest('[data-tap]');
+  if (tapped && def.tap && TS.turn) { const M = def.model(); if (!M.error) { def.tap(M, TS.turn, tapped.dataset.tap); TS.focusTap = tapped.dataset.tap; trender(); } return; }
+  const b = ev.target.closest('button');
+  if (!b) return;
   if (b.dataset.tmode || b.closest('#tpick')) tstop();
   if (b.dataset.tmode) { TS.mode[topic] = b.dataset.tmode; TS.k = 0; TS.msg = ''; trender(); return; }
   if (b.dataset.play !== undefined) { if (tplayer) { tstop(); trender(); } else tplay(); return; }
@@ -4661,6 +5755,7 @@ $('topicPane').addEventListener('click', (ev) => {
   if (act === 'again') { TS.turn = turnInit(topic, M); trender(); return; }
   if (act === 'name') { T.named = true; trender(); return; }
   const show = act === 'show';
+  if (def.check) { def.check(M, T, act); TS.focusInput = !!$('topicPane').querySelector('.panel input'); trender(); return; }
   if (topic === 'euclid') euclidTurnCheck(M, T, show);
   else if (topic === 'logic') logicTurnCheck(M, T, show);
   else if (topic === 'proofs') proofsTurnCheck(M, T, show);
@@ -4684,7 +5779,7 @@ topicKey = (ev) => {
 /* ---------- start: the last state, or a link such as #euclid/turn/q1c ---------- */
 trestore();
 (function fromHash() {
-  const m = /^#(graphs|logic|euclid|proofs|pigeonhole)(?:\/(watch|turn|write))?(?:\/([\w-]+))?$/.exec(location.hash || '');
+  const m = new RegExp(`^#(${Object.keys(TOPIC_NAME).join('|')})(?:/(watch|turn|write))?(?:/([\\w-]+))?$`).exec(location.hash || '');
   if (!m) { if (/^#graphs\//.test(location.hash)) TS.topic = 'graphs'; return; }
   TS.topic = m[1];
   if (m[1] !== 'graphs') { if (m[2]) TS.mode[m[1]] = m[2]; if (m[3]) TS.pick[m[1]] = m[3]; }
@@ -4723,6 +5818,21 @@ th{font-weight:700}
 .tag text,.wt,.v .note,.e .note{font-weight:600}
 svg.g circle[fill="var(--paper)"],svg.g circle[fill="#F3F1EA"]{fill:url(#gbead);filter:url(#gsh)}
 svg.g rect[fill="var(--paper)"]{fill:url(#gpane)}
+/* chapters 1-3 (Sets, Relations, Functions): the same glass on the Venn, digraph, Hasse and arrow diagrams */
+svg.m1 text{font-weight:700}
+svg.m1 .vc,svg.m1 .ov,svg.m1 .mb{stroke:#111;stroke-width:1.2}
+svg.m1 .u{stroke:#E3E3E3}
+svg.m1 .shade{fill:#1F4FE0;opacity:.14}
+svg.m1 .vl,svg.m1 .ml{font-weight:900}
+svg.m1 .el circle,svg.m1 .nd circle,svg.m1 .hn circle,svg.m1 .pt circle{fill:url(#gbead);stroke:#1F4FE0;stroke-opacity:.5;filter:url(#gsh)}
+svg.m1 .el.on circle,svg.m1 .hn.on circle,svg.m1 .sel circle{fill:url(#gbeadOn);stroke:none}
+svg.m1 .el.on text,svg.m1 .hn.on text,svg.m1 .sel text{fill:#fff}
+svg.m1 .bad circle{fill:#fff;stroke:#C8102E;stroke-opacity:1;stroke-dasharray:3 2;filter:none}
+svg.m1 .bad text{fill:#C8102E}
+svg.m1 .cnt text{font-weight:900}svg.m1 .cnt.on text{fill:#1F4FE0}
+svg.m1 .ar{stroke:#111}svg.m1 .ar.add,svg.m1 .he.now,svg.m1 .ci{stroke:#1F4FE0}svg.m1 .ah.on{fill:#1F4FE0}
+svg.m1 .ki,svg.m1 .mv{fill:#1F4FE0}
+table.pg td{border-color:#E3E3E3}.pgb{color:#1F4FE0}.pgb.r{background:#F4F4F4;color:#111}
 </style><!--/stoa:theme-->
 </body>
 </html>
