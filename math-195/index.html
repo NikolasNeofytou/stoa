@@ -71,6 +71,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:72ch}
 @media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:24px}}
 @media(max-width:420px){.q{grid-template-columns:40px 44px minmax(0,1fr) 30px;gap:4px 10px}.q .num{font-size:28px}.q .g{width:44px;height:44px}.q .ring{width:30px;height:30px}}
+/* LAPTOP (14 Dec 2026): from 1100px the page is 1280px wide (1440px from 1700px), topics in three columns. Nothing changes under 1100px. */
+@media(min-width:1100px){.wrap{max-width:1280px;padding:0 48px 64px}.qs{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:44px}.q{align-items:start;align-content:start}}
+@media(min-width:1700px){.wrap{max-width:1440px}}
 /* the full-screen view */
 #view{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
 #view.on{display:flex}

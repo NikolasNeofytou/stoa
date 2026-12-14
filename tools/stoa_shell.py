@@ -128,7 +128,8 @@ def apply(rel, trail, title, desc):
         s = s[:i] + theme + s[i:]
     if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
         css = (ROOT / "src" / "labs" / "style.css").read_text()
-        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style>") + "\n"
+        wide = (ROOT / "src" / "labs" / "wide.js").read_text()  # laptop two-pane layout, as in the generated labs
+        theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style><script>{wide}</script>") + "\n"
         i = s.index("</head>")
         s = s[:i] + theme + s[i:]
     p.write_bytes(s.encode("utf-8"))

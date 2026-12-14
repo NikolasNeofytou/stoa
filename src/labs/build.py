@@ -44,7 +44,7 @@ cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
 ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
 circ_js = (here / 'circ.js').read_text()
 calc_js = (here / 'calc.js').read_text()  # MATH-195 graph panels
-due_js = (here / 'due.js').read_text()  # Due today queue, in every lab
+due_js = (here / 'due.js').read_text() + '\n' + (here / 'wide.js').read_text()  # Due today queue + laptop two-pane layout, in every lab
 do_js = (here / 'phys-do.js').read_text()  # PHYS-150 answers by doing, gaps
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
