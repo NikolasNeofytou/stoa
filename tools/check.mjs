@@ -1,4 +1,4 @@
-// Varro's smoke check: every page loads on a phone without script errors or sideways scrolling,
+// Varro's smoke check: every page loads on a phone and on a 1440px laptop without script errors or sideways scrolling,
 // and every local link and file it names exists. Run: node tools/check.mjs  (needs Playwright)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -55,6 +55,33 @@ for (const p of pages) {
   if (w > 500) problems.push(`${p}: no mobile viewport, a phone draws it ${w}px wide and shrinks it`);
   if (sw > w + 1) problems.push(`${p}: scrolls sideways on a phone (${sw}px wide in a ${w}px screen)`);
   for (const e of errs) problems.push(`${p}: script error: ${e}`);
+  await page.close();
+}
+// 3. each page on a laptop (1440px): no script errors, no sideways scroll; labs also with their first item open,
+//    and a two-pane card (laptop layout, src/labs/wide.js) must keep its panes side by side without overlap
+const wide = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+for (const p of pages) {
+  if (p === '404.html') continue;
+  const page = await wide.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message.split('\n')[0]));
+  await page.goto(base + p.replace(/index\.html$/, ''), { waitUntil: 'load', timeout: 60000 });
+  await page.waitForTimeout(500);
+  const look = (when) => page.evaluate(() => {
+    const sw = document.documentElement.scrollWidth, w = innerWidth;
+    const c = document.querySelector('.card.two-up'); let bad = '';
+    if (c) { const l = c.querySelector(':scope>.lhs').getBoundingClientRect(), r = c.querySelector(':scope>.rhs').getBoundingClientRect(); if (r.left < l.right - 60 || r.width < 300) bad = `panes overlap (${Math.round(l.right)} / ${Math.round(r.left)})`; }
+    return { sw, w, bad };
+  }).then(({ sw, w, bad }) => {
+    if (sw > w + 1) problems.push(`${p}${when}: scrolls sideways on a laptop (${sw}px wide in ${w}px)`);
+    if (bad) problems.push(`${p}${when}: ${bad}`);
+  });
+  await look('');
+  if (p.includes('/labs/')) {
+    const b = await page.$('.menu button, .prow .pb button');
+    if (b) { await b.click(); await page.waitForTimeout(500); await look(' (first item open)'); }
+  }
+  for (const e of errs) problems.push(`${p} (laptop): script error: ${e}`);
   await page.close();
 }
 await browser.close();

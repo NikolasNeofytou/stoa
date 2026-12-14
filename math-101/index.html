@@ -68,6 +68,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:72ch}
 @media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:24px}}
 @media(max-width:420px){.q{grid-template-columns:40px 44px minmax(0,1fr) 30px;gap:4px 10px}.q .num{font-size:28px}.q .g{width:44px;height:44px}.q .ring{width:30px;height:30px}}
+/* LAPTOP (14 Dec 2026): from 1100px the page is 1280px wide (1440px from 1700px) and each chapter is one block,
+   its number on the left and its topics in two columns. Under 1100px the chapter wrappers vanish (display:contents), so phones are unchanged. */
+.chap,.chap .cg{display:contents}.chap .cn{display:none}
+@media(min-width:1100px){.wrap{max-width:1280px;padding:0 48px 64px}
+ .qs{display:block}.chap{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 24px;border-bottom:1px solid var(--ink)}
+ .chap .cn{display:block;font:900 64px/1 Inter,sans-serif;letter-spacing:-.05em;padding-top:18px;position:sticky;top:12px;align-self:start}
+ .chap .cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+ .chap .q{grid-template-columns:56px minmax(0,1fr) 34px;align-items:start}.chap .q .num{display:none}.chap .q .ring{grid-column:3}}
+@media(min-width:1700px){.wrap{max-width:1440px}}
 /* the full-screen view */
 #view{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
 #view.on{display:flex}
@@ -177,7 +186,7 @@ const key=i=>T[i][3];
 const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});
 qs.querySelectorAll('.q').forEach(q=>io.observe(q));
-const draw=()=>{qs.innerHTML=T.map((t,i)=>`<article class="q${t[3].startsWith('soon:')?' soon':''}"><span class="num">${(T.findIndex(x=>x[0]===t[0])===i)?'0'+t[0]:''}</span><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3].startsWith('soon:')?t[3].slice(5):''}</span></h3>${t[3].startsWith('soon:')?'':ring(t[3])}<div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('');
+const draw=()=>{qs.innerHTML=T.map((t,i)=>`${i&&T[i-1][0]===t[0]?'':`${i?'</div></section>':''}<section class="chap"><div class="cn" aria-hidden="true">0${t[0]}</div><div class="cg">`}<article class="q${t[3].startsWith('soon:')?' soon':''}"><span class="num">${(T.findIndex(x=>x[0]===t[0])===i)?'0'+t[0]:''}</span><svg class="g" viewBox="0 0 62 62" aria-hidden="true">${G[t[5]]}</svg><h3><span class="n">${t[0]}</span>${esc(t[1])}<span class="pts">${t[3].startsWith('soon:')?t[3].slice(5):''}</span></h3>${t[3].startsWith('soon:')?'':ring(t[3])}<div class="acts">${t[4]?`<button class="drill" type="button" data-i="${i}" data-w="-1">Drill</button>`:''}${t[6].map((w,j)=>`<button class="w" type="button" data-i="${i}" data-w="${j}">${esc(w[0])}</button>`).join('')}</div></article>`).join('')+'</div></section>';
  qs.querySelectorAll('.q').forEach(q=>io.observe(q))};
 draw();
 

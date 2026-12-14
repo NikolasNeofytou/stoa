@@ -149,9 +149,63 @@ svg rect[fill="var(--card)"]{fill:url(#gpane);stroke:#1F4FE0;stroke-opacity:.35;
 /* Due today (13 Dec 2026): the end-of-activity link to the next item in the site's review queue */
 a.next{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;text-align:center;padding:8px 14px}
 .next.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+/* LAPTOP (14 Dec 2026): nothing below applies under 1100px, so phones are untouched. Page up to 1280px (1440px from 1700px);
+   menus in two columns; a card with a picture and a question is two panes (wide.js): picture left and sticky, question right.
+   Cards without a picture stay one column, 880px. The Varro bar lines up with the page edges. */
+@media (min-width:1100px){
+ .wrap{max-width:1280px;padding:28px 48px 80px}
+ body #stoa-bar{padding:0 max(18px,calc((100% - 1280px)/2 + 48px))}
+ h1{font-size:64px}
+ .menu{grid-template-columns:1fr 1fr;column-gap:48px}
+ .card{max-width:880px;margin:0 auto}
+ .card .fig svg{max-width:440px}
+ .card.two-up{max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(400px,1fr);column-gap:56px;align-items:start}
+ .two-up>.lhs{position:sticky;top:16px;padding-right:56px;margin-right:-56px;border-right:1px solid var(--line);min-height:60vh}
+ .two-up>.lhs>.fig{border-bottom:0}
+ .two-up>.lhs .fig svg,.two-up>.lhs .scene svg{max-width:560px}
+ .two-up>.lhs .xfig svg{max-height:66vh}
+ .two-up>.lhs .prop{font-size:20px}
+ .two-up>.lhs>.sheet{margin-top:16px}
+ .two-up>.rhs{padding-top:6px}
+ .two-up>.rhs>.q:first-child{margin-top:0}
+ .two-up>.rhs .q{font-size:30px;line-height:1.12}
+}
+@media (min-width:1700px){
+ .wrap{max-width:1440px}
+ body #stoa-bar{padding:0 calc((100% - 1440px)/2 + 48px)}
+}
 
 :root{}
-.sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}*{border-radius:0!important}.menu button{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}.opts button,.tog button{box-shadow:none!important}</style><!--/stoa:theme-->
+.sub,.facts,.menu small{display:none}th,td,p,span,div,small,b,strong,li,label,input,select{font-family:inherit}*{border-radius:0!important}.menu button{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}.opts button,.tog button{box-shadow:none!important}</style><script>/* LAPTOP LAYOUT (14 Dec 2026): from 1100px wide, a lab card that has a picture and a question becomes two panes,
+   .lhs = figure, problem paper and answer sheet (sticky), .rhs = question, answers, feedback, next. Phones never wrap.
+   Works by watching the page, so the engines and the hand-made labs need no changes; style.css has the layout. */
+(() => {
+  if (!window.matchMedia) return;
+  const mq = matchMedia('(min-width:1100px)'), L = ['fig', 'xfig', 'paper', 'sheet'], ASK = '.q,.opts,.type,form,.score,.bugl,.chips';
+  const isL = (k) => L.some((x) => k.classList.contains(x));
+  const full = (k) => isL(k) && !!(k.textContent.trim() || k.querySelector('svg,canvas,img,pre,table'));
+  const wrap = (c) => {
+    const kids = [...c.children];
+    if (!kids.some(full) || !kids.some((k) => !isL(k) && (k.matches(ASK) || k.querySelector(ASK)))) return;
+    const l = document.createElement('div'), r = document.createElement('div');
+    l.className = 'lhs'; r.className = 'rhs';
+    kids.forEach((k) => (isL(k) ? l : r).appendChild(k));
+    c.append(l, r); c.classList.add('two-up');
+  };
+  const tidy = (c) => { // something appended to a wrapped card later (a Next button) joins its pane
+    const l = c.querySelector(':scope>.lhs'), r = c.querySelector(':scope>.rhs');
+    [...c.children].forEach((k) => { if (k !== l && k !== r) (isL(k) ? l : r).appendChild(k); });
+  };
+  const unwrap = (c) => {
+    [...c.querySelectorAll(':scope>.lhs,:scope>.rhs')].forEach((p) => { p.replaceWith(...p.childNodes); });
+    c.classList.remove('two-up');
+  };
+  const fix = () => document.querySelectorAll('.card').forEach((c) => (!mq.matches ? c.classList.contains('two-up') && unwrap(c) : c.classList.contains('two-up') ? tidy(c) : wrap(c)));
+  const go = () => { fix(); new MutationObserver(fix).observe(document.body, { childList: true, subtree: true }); };
+  (mq.addEventListener ? mq.addEventListener('change', fix) : mq.addListener(fix));
+  document.body ? go() : addEventListener('DOMContentLoaded', go);
+})();
+</script><!--/stoa:theme-->
 </head><body><!--stoa:bar--><nav id="stoa-bar" aria-label="Varro"><a href="../../"><img src="../../assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a><i>›</i><a href="../">MATH-101</a><i>›</i><span aria-current="page">Dijkstra and Kruskal</span></nav><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg><!--/stoa:bar-->
 <div class="wrap" id="app"></div>
 <script>
